@@ -6,4 +6,6 @@ __pycache__/
 venv/
 .DS_Store
 *.db
-data/raw/
+data/
+.pytest_cache/
+*.egg-info/

@@ -1,0 +1,394 @@
+[
+  {
+    "id": "AAA/2019/page_1.pdf-1",
+    "filename": "LEAK_SENTINEL",
+    "pre_text": [
+      "revenue grew during the year ."
+    ],
+    "post_text": [
+      "see note 1 ."
+    ],
+    "table": [
+      [
+        "",
+        "2019",
+        "2018"
+      ],
+      [
+        "revenue",
+        "$ 120",
+        "$ 100"
+      ]
+    ],
+    "table_ori": [
+      [
+        "LEAK_SENTINEL"
+      ]
+    ],
+    "table_retrieved": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "text_retrieved": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "table_retrieved_all": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "text_retrieved_all": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "qa": {
+      "question": "what was the change in revenue from 2018 to 2019?",
+      "program": "subtract(120, 100)",
+      "exe_ans": 20.0,
+      "answer": "LEAK_SENTINEL",
+      "explanation": "LEAK_SENTINEL",
+      "ann_table_rows": [
+        "LEAK_SENTINEL"
+      ],
+      "ann_text_rows": [
+        "LEAK_SENTINEL"
+      ],
+      "steps": [
+        {
+          "res": "LEAK_SENTINEL"
+        }
+      ],
+      "gold_inds": {
+        "table_1": "LEAK_SENTINEL"
+      },
+      "tfidftopn": {
+        "text_1": "LEAK_SENTINEL"
+      },
+      "program_re": "LEAK_SENTINEL",
+      "model_input": [
+        [
+          "table_1",
+          "LEAK_SENTINEL"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "BBB/2018/page_7.pdf-2",
+    "filename": "LEAK_SENTINEL",
+    "pre_text": [
+      "costs are shown below ."
+    ],
+    "post_text": [],
+    "table": [
+      [
+        "",
+        "2018",
+        "2017"
+      ],
+      [
+        "cost",
+        "50",
+        "40"
+      ]
+    ],
+    "table_ori": [
+      [
+        "LEAK_SENTINEL"
+      ]
+    ],
+    "table_retrieved": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "text_retrieved": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "table_retrieved_all": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "text_retrieved_all": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "qa": {
+      "question": "what was the average cost?",
+      "program": "table_average(cost, none)",
+      "exe_ans": 45.0,
+      "answer": "LEAK_SENTINEL",
+      "explanation": "LEAK_SENTINEL",
+      "ann_table_rows": [
+        "LEAK_SENTINEL"
+      ],
+      "ann_text_rows": [
+        "LEAK_SENTINEL"
+      ],
+      "steps": [
+        {
+          "res": "LEAK_SENTINEL"
+        }
+      ],
+      "gold_inds": {
+        "table_1": "LEAK_SENTINEL"
+      },
+      "tfidftopn": {
+        "text_1": "LEAK_SENTINEL"
+      },
+      "program_re": "LEAK_SENTINEL",
+      "model_input": [
+        [
+          "table_1",
+          "LEAK_SENTINEL"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "CCC/2017/page_3.pdf-1",
+    "filename": "LEAK_SENTINEL",
+    "pre_text": [],
+    "post_text": [
+      "amounts are in millions ."
+    ],
+    "table": [
+      [
+        "",
+        "2017"
+      ],
+      [
+        "income",
+        "30"
+      ],
+      [
+        "expense",
+        "10"
+      ]
+    ],
+    "table_ori": [
+      [
+        "LEAK_SENTINEL"
+      ]
+    ],
+    "table_retrieved": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "text_retrieved": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "table_retrieved_all": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "text_retrieved_all": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "qa": {
+      "question": "did income exceed expense?",
+      "program": "greater(30, 10)",
+      "exe_ans": "yes",
+      "answer": "LEAK_SENTINEL",
+      "explanation": "LEAK_SENTINEL",
+      "ann_table_rows": [
+        "LEAK_SENTINEL"
+      ],
+      "ann_text_rows": [
+        "LEAK_SENTINEL"
+      ],
+      "steps": [
+        {
+          "res": "LEAK_SENTINEL"
+        }
+      ],
+      "gold_inds": {
+        "table_1": "LEAK_SENTINEL"
+      },
+      "tfidftopn": {
+        "text_1": "LEAK_SENTINEL"
+      },
+      "program_re": "LEAK_SENTINEL",
+      "model_input": [
+        [
+          "table_1",
+          "LEAK_SENTINEL"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "DDD/2016/page_9.pdf-4",
+    "filename": "LEAK_SENTINEL",
+    "pre_text": [
+      "total assets were 200 ."
+    ],
+    "post_text": [
+      "current assets were 25 ."
+    ],
+    "table": [
+      [
+        "item",
+        "amount"
+      ],
+      [
+        "current assets",
+        "25"
+      ],
+      [
+        "total assets",
+        "200"
+      ]
+    ],
+    "table_ori": [
+      [
+        "LEAK_SENTINEL"
+      ]
+    ],
+    "table_retrieved": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "text_retrieved": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "table_retrieved_all": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "text_retrieved_all": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "qa": {
+      "question": "what percentage of assets were current?",
+      "program": "divide(25, 200)",
+      "exe_ans": 0.125,
+      "answer": "LEAK_SENTINEL",
+      "explanation": "LEAK_SENTINEL",
+      "ann_table_rows": [
+        "LEAK_SENTINEL"
+      ],
+      "ann_text_rows": [
+        "LEAK_SENTINEL"
+      ],
+      "steps": [
+        {
+          "res": "LEAK_SENTINEL"
+        }
+      ],
+      "gold_inds": {
+        "table_1": "LEAK_SENTINEL"
+      },
+      "tfidftopn": {
+        "text_1": "LEAK_SENTINEL"
+      },
+      "program_re": "LEAK_SENTINEL",
+      "model_input": [
+        [
+          "table_1",
+          "LEAK_SENTINEL"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "EEE/2015/page_2.pdf-3",
+    "filename": "LEAK_SENTINEL",
+    "pre_text": [
+      "debt consists of two notes ."
+    ],
+    "post_text": [
+      "both mature later ."
+    ],
+    "table": [
+      [
+        "note",
+        "amount"
+      ],
+      [
+        "note a",
+        "70"
+      ],
+      [
+        "note b",
+        "30"
+      ]
+    ],
+    "table_ori": [
+      [
+        "LEAK_SENTINEL"
+      ]
+    ],
+    "table_retrieved": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "text_retrieved": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "table_retrieved_all": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "text_retrieved_all": [
+      {
+        "ind": "LEAK_SENTINEL"
+      }
+    ],
+    "qa": {
+      "question": "what was total debt?",
+      "program": "add(70, 30)",
+      "exe_ans": 100.0,
+      "answer": "LEAK_SENTINEL",
+      "explanation": "LEAK_SENTINEL",
+      "ann_table_rows": [
+        "LEAK_SENTINEL"
+      ],
+      "ann_text_rows": [
+        "LEAK_SENTINEL"
+      ],
+      "steps": [
+        {
+          "res": "LEAK_SENTINEL"
+        }
+      ],
+      "gold_inds": {
+        "table_1": "LEAK_SENTINEL"
+      },
+      "tfidftopn": {
+        "text_1": "LEAK_SENTINEL"
+      },
+      "program_re": "LEAK_SENTINEL",
+      "model_input": [
+        [
+          "table_1",
+          "LEAK_SENTINEL"
+        ]
+      ]
+    }
+  }
+]
