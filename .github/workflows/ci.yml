@@ -39,3 +39,19 @@ jobs:
           key: finqa-${{ hashFiles('src/veriquant/data.py') }}
       - run: veriquant data
       - run: pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach --wait --wait-timeout 120
+      - name: The API is up and reports a missing key as an upstream error
+        run: |
+          curl --fail --silent --show-error localhost:8000/health
+          status=$(curl --silent --output body.json --write-out '%{http_code}' \
+            --json '{"question": "what is the net change in net revenue during 2015?", "company": "ETR", "year": 2016}' \
+            localhost:8000/ask)
+          cat body.json
+          test "$status" = 502
+      - if: failure()
+        run: docker compose logs
