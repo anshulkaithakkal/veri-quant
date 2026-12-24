@@ -14,10 +14,6 @@ from veriquant.dsl import (
     table_op,
 )
 
-pytestmark = pytest.mark.xfail(
-    raises=NotImplementedError, strict=True, reason="executor not implemented yet"
-)
-
 REAL_DATA = Path(__file__).parent.parent / DATA_PATH
 
 TABLE = (
@@ -131,6 +127,9 @@ def test_resolve_arg_percent(arg: str, expected: float) -> None:
         "const_",
         "const_abc",
         "%",
+        "1e5",
+        "1_000",
+        "#" + "9" * 5000,
     ],
 )
 def test_resolve_arg_rejects(arg: str) -> None:
@@ -251,6 +250,11 @@ def test_table_op_rejects(op: str, row: str) -> None:
         table_op(op, row, TABLE)
 
 
+def test_table_sum_overflow_is_a_dsl_error() -> None:
+    with pytest.raises(DSLError):
+        table_op("table_sum", "big", (("big", "9" * 308, "9" * 308),))
+
+
 def test_table_op_rejects_row_without_values() -> None:
     with pytest.raises(DSLError):
         table_op("table_sum", "empty", (("empty",),))
@@ -301,42 +305,26 @@ def test_execute_rejects(program: str, table) -> None:
     assert isinstance(error.value, ValueError)
 
 
-# --- gold sanity check (real data) --------------------------------------------
+# --- gold programs (real data) -------------------------------------------------
 
 
 @pytest.mark.dataset
 @pytest.mark.skipif(not REAL_DATA.exists(), reason="run `veriquant data` first")
-def test_gold_programs_reproduce_exe_ans() -> None:
-    """Our executor must reproduce FinQA's own answers from the gold programs.
-
-    Tight on purpose: exe_ans is rounded to 5 decimals, so that is the only
-    difference allowed. The loose 1e-2 eval tolerance would hide executor bugs.
-    """
+def test_gold_programs_reproduce_every_gold_answer() -> None:
+    # exe_ans is rounded to 5 decimals, so that is the only difference allowed.
     gold = load_gold(REAL_DATA)
-    examples = load_examples(REAL_DATA)
-    mismatches: list[str] = []
-
-    for example in examples:
+    mismatches = []
+    for example in load_examples(REAL_DATA):
         expected = gold[example.id].exe_ans
-        program = gold[example.id].program
         try:
-            got: float | str = execute(program, example.table)
+            got = execute(gold[example.id].program, example.table)
         except DSLError as error:
-            mismatches.append(f"{example.id} | {program} | error: {error} | expected {expected!r}")
-            continue
-        if isinstance(expected, str) or isinstance(got, str):
-            ok = got == expected
-        else:
-            ok = math.isclose(got, expected, rel_tol=0, abs_tol=1e-5)
-        if not ok:
-            mismatches.append(f"{example.id} | {program} | got {got!r} | expected {expected!r}")
-
-    total = len(examples)
-    matched = total - len(mismatches)
-    rate = matched / total
-    print(f"\nmatched {matched}/{total} ({rate:.2%})")
-    for line in mismatches[:10]:
-        print("  " + line)
-
-    # Starting floor. Raise it to the observed rate after the first real run.
-    assert rate >= 0.95
+            got = f"error: {error}"
+        same = (
+            got == expected
+            if isinstance(expected, str) or isinstance(got, str)
+            else math.isclose(got, expected, rel_tol=0, abs_tol=1e-5)
+        )
+        if not same:
+            mismatches.append((example.id, gold[example.id].program, got, expected))
+    assert mismatches == []
