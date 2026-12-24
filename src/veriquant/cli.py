@@ -115,6 +115,34 @@ def _load(args: argparse.Namespace) -> int:
     return 0
 
 
+def _index(args: argparse.Namespace) -> int:
+    from veriquant.retrieve import INDEX_DIR, Retriever, load_embedder
+
+    pages = data.load_pages().values()
+    Retriever.build(load_embedder(), pages).save()
+    print(f"indexed {len(pages)} report pages in {INDEX_DIR}")
+    return 0
+
+
+def _recall(args: argparse.Namespace) -> int:
+    from veriquant.retrieve import EMBEDDING_MODEL, Retriever, load_embedder, recall
+
+    retriever = Retriever.load(load_embedder())
+    examples = data.load_examples()
+    ks = (1, 5, 10)
+    results = {
+        "embedding_model": EMBEDDING_MODEL,
+        "questions": len(examples),
+        "all_pages": recall(retriever, examples, ks, filtered=False),
+        "same_company_and_year": recall(retriever, examples, ks, filtered=True),
+    }
+    text = json.dumps(results, indent=2) + "\n"
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "retrieval.json").write_text(text, encoding="utf-8", newline="\n")
+    print(text, end="")
+    return 0
+
+
 def _add_model_options(command: argparse.ArgumentParser) -> None:
     command.add_argument("--model", default=MODEL, help="default: %(default)s")
     command.add_argument("--effort", default=EFFORT, help="default: %(default)s")
@@ -150,6 +178,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     command = commands.add_parser("load", help="load the FinQA report pages into Postgres")
     command.set_defaults(run=_load)
+
+    command = commands.add_parser("index", help="build the FAISS index of report pages")
+    command.set_defaults(run=_index)
+
+    command = commands.add_parser("recall", help="measure how often retrieval finds the page")
+    command.add_argument("--out", type=Path, default=Path("results"))
+    command.set_defaults(run=_recall)
 
     return parser
 
