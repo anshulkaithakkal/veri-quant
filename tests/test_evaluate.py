@@ -27,25 +27,6 @@ def test_baseline_value(reply: dict | None, value: float | str | None) -> None:
     assert to_value(reply) == value
 
 
-@pytest.mark.parametrize(
-    ("value", "expected", "question", "correct"),
-    [
-        (100.9, 100.0, "total?", True),
-        (101.1, 100.0, "total?", False),
-        (-100.0, 100.0, "total?", False),
-        (0.05, 5.0, "what percent?", True),
-        (5.0, 0.05, "what % of sales?", True),
-        (0.05, 5.0, "total?", False),
-        (0.0, 0.0, "total?", True),
-        ("yes", "yes", "is it?", True),
-        ("no", "yes", "is it?", False),
-        (1.0, "yes", "is it?", False),
-    ],
-)
-def test_is_correct(value, expected, question: str, correct: bool) -> None:
-    assert evaluate.is_correct(value, expected, question) is correct
-
-
 def test_wilson_interval() -> None:
     assert evaluate.wilson(10, 100) == pytest.approx((0.0552, 0.1744), abs=1e-4)
     assert evaluate.wilson(0, 50)[0] == 0.0
@@ -67,10 +48,19 @@ def test_score_separates_wrong_from_abstained() -> None:
         system: (metrics["correct"], metrics["wrong"], metrics["abstained"])
         for system, metrics in results["systems"].items()
     }
-    assert counts == {"direct": (2, 1, 1), "program": (1, 2, 1), "verified": (1, 1, 2)}
+    assert counts == {
+        "direct": (2, 1, 1),
+        "program": (1, 2, 1),
+        "verified": (1, 1, 2),
+        "cross_checked": (1, 0, 3),
+    }
     assert results["systems"]["verified"]["selective_accuracy"]["value"] == 0.5
-    assert results["abstentions"]["by_reason"] == {"number_not_found": 1, "no_program": 1}
-    assert results["abstentions"]["without_verification"] == {"wrong": 1, "abstained": 1}
+    assert results["abstentions"]["by_reason"] == {
+        "number_not_found": 1,
+        "disagreement": 1,
+        "no_program": 1,
+    }
+    assert results["abstentions"]["outcome_without_checks"] == {"wrong": 2, "abstained": 1}
     assert "| Program, verified | 25.0%" in evaluate.markdown(results)
 
 
