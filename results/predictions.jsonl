@@ -1,0 +1,1147 @@
+{"id": "ETR/2016/page_23.pdf-2", "direct": {"kind": "number", "value": 94.0}, "program": "subtract(5829, 5735)"}
+{"id": "INTC/2015/page_41.pdf-4", "direct": {"kind": "percent", "value": 14.46}, "program": "divide(8.1, 56.0)"}
+{"id": "ADI/2011/page_61.pdf-2", "direct": {"kind": "percent", "value": 9.862}, "program": "subtract(153.7, 139.9), divide(#0, 139.9)"}
+{"id": "FIS/2010/page_70.pdf-2", "direct": {"kind": "percent", "value": 2.899}, "program": "divide(121.4, 4187.8)"}
+{"id": "MAS/2017/page_27.pdf-2", "direct": {"kind": "percent", "value": 111.97}, "program": "subtract(318.46, 206.49), divide(#0, const_100)"}
+{"id": "SYY/2006/page_71.pdf-1", "direct": {"kind": "percent", "value": 8.607}, "program": "subtract(100690000, 92710000), divide(#0, 92710000)"}
+{"id": "AES/2010/page_227.pdf-3", "direct": {"kind": "percent", "value": 10.04}, "program": "divide(463, 4612)"}
+{"id": "GS/2015/page_188.pdf-2", "direct": {"kind": "percent", "value": 11.689}, "program": "divide(301, 2575)"}
+{"id": "MO/2016/page_19.pdf-1", "direct": {"kind": "yes", "value": null}, "program": "greater(286.61, 198.09)"}
+{"id": "CMCSA/2015/page_112.pdf-2", "direct": {"kind": "number", "value": -35.0}, "program": "subtract(1136, 1171)"}
+{"id": "STT/2007/page_111.pdf-3", "direct": {"kind": "percent", "value": -4.365}, "program": "subtract(4711, 4926), divide(#0, 4926)"}
+{"id": "UAA/2016/page_42.pdf-2", "direct": {"kind": "percent", "value": 22.43}, "program": "divide(817388, 3644331)"}
+{"id": "GIS/2018/page_110.pdf-2", "direct": {"kind": "percent", "value": 24.57}, "program": "divide(137.4, 559.3)"}
+{"id": "JKHY/2019/page_18.pdf-3", "direct": {"kind": "no", "value": null}, "program": "greater(281.09, 286.22)"}
+{"id": "AWK/2014/page_121.pdf-2", "direct": {"kind": "percent", "value": 1.7145}, "program": "subtract(6348, 6241), divide(#0, 6241)"}
+{"id": "MRO/2011/page_108.pdf-1", "direct": {"kind": "number", "value": 3297.667}, "program": "table_average(net change for the year, none)"}
+{"id": "RCL/2012/page_75.pdf-1", "direct": {"kind": "number", "value": 65.0}, "program": "divide(455, 7)"}
+{"id": "ETR/2017/page_372.pdf-1", "direct": {"kind": "number", "value": 704.25}, "program": "add(705.4, 703.1), divide(#0, const_2)"}
+{"id": "ADBE/2008/page_89.pdf-3", "direct": {"kind": "percent", "value": 10.96}, "program": "divide(15.3, 139.5)"}
+{"id": "JPM/2010/page_273.pdf-2", "direct": {"kind": "number", "value": 68.9}, "program": "add(25.0, 9.7), add(24.0, 10.2), add(#0, #1)"}
+{"id": "PNC/2012/page_68.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "FIS/2016/page_31.pdf-2", "direct": {"kind": "percent", "value": 113.63}, "program": "subtract(311.81, 198.18)"}
+{"id": "AMT/2016/page_49.pdf-1", "direct": {"kind": "percent", "value": -8.51}, "program": "subtract(93.21, 101.88), divide(#0, 101.88)"}
+{"id": "MAR/2018/page_43.pdf-2", "direct": {"kind": "percent", "value": 1.741}, "program": "divide(230, 13208)"}
+{"id": "AAL/2016/page_8.pdf-4", "direct": {"kind": "number", "value": 1.591716}, "program": "divide(26900, 16900)"}
+{"id": "ETFC/2007/page_18.pdf-1", "direct": {"kind": "number", "value": 2.6386}, "program": "divide(219000, 83000)"}
+{"id": "GPN/2010/page_87.pdf-3", "direct": {"kind": "percent", "value": 34.81}, "program": "divide(6.3, 18.1)"}
+{"id": "ADBE/2008/page_89.pdf-2", "direct": {"kind": "percent", "value": -30.85}, "program": "subtract(139549, 201808), divide(#0, 201808)"}
+{"id": "DG/2005/page_44.pdf-2", "direct": {"kind": "number", "value": 2.1}, "program": "add(0.5, 0.6), add(#0, 0.6), add(#1, 0.2), add(#2, 0.2)"}
+{"id": "ALXN/2016/page_153.pdf-2", "direct": {"kind": "percent", "value": 68.69}, "program": "add(2014, 150), add(#0, 175), add(#1, 2756), divide(3500, #2)"}
+{"id": "UNP/2015/page_56.pdf-1", "direct": {"kind": "percent", "value": 16.42}, "program": "divide(3581, 21813)"}
+{"id": "C/2009/page_45.pdf-1", "direct": {"kind": "percent", "value": 28.24}, "program": "divide(896, 3173)"}
+{"id": "AAPL/2006/page_100.pdf-3", "direct": {"kind": "number", "value": 829}, "program": "table_max(provision for income taxes, none)"}
+{"id": "JPM/2018/page_90.pdf-1", "direct": {"kind": "percent", "value": 5.543}, "program": "divide(3087, 55687)"}
+{"id": "PNC/2012/page_65.pdf-4", "direct": {"kind": "number", "value": 50685}, "program": "subtract(51052, 367)"}
+{"id": "ABMD/2008/page_86.pdf-1", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "ETFC/2012/page_24.pdf-1", "direct": {"kind": "percent", "value": 64.96}, "program": "divide(165000, 254000)"}
+{"id": "ETFC/2007/page_18.pdf-2", "direct": {"kind": "percent", "value": 75.8}, "program": "divide(166000, 219000)"}
+{"id": "GS/2017/page_179.pdf-4", "direct": {"kind": "number", "value": 12.1}, "program": "add(4.6, 5.5), add(#0, 2.0)"}
+{"id": "MKTX/2004/page_99.pdf-3", "direct": {"kind": "number", "value": 3876875}, "program": "add(1939734, 1937141)"}
+{"id": "ETR/2013/page_21.pdf-3", "direct": {"kind": "number", "value": -191}, "program": "subtract(1854, 2045)"}
+{"id": "GS/2013/page_220.pdf-2", "direct": {"kind": "percent", "value": 12.16}, "program": "subtract(248.36, 100), subtract(236.20, 100), subtract(#0, #1), divide(#2, const_100)"}
+{"id": "FBHS/2017/page_83.pdf-1", "direct": {"kind": "number", "value": 9294571.92}, "program": "multiply(160196, 58.02)"}
+{"id": "ZBH/2008/page_57.pdf-2", "direct": {"kind": "percent", "value": 45.1}, "program": "divide(460.1, 1020.1)"}
+{"id": "K/2006/page_52.pdf-2", "direct": {"kind": "number", "value": 892.3}, "program": "add(957.4, 769.1), add(#0, 950.4), divide(#1, const_3)"}
+{"id": "GPN/2014/page_92.pdf-1", "direct": {"kind": "number", "value": 31.32382}, "program": "multiply(766801, 40.85), divide(#0, const_1000000)"}
+{"id": "FIS/2017/page_64.pdf-3", "direct": {"kind": "percent", "value": 42.89}, "program": "subtract(1909, 1336), divide(#0, 1336)"}
+{"id": "BLL/2010/page_37.pdf-2", "direct": {"kind": "percent", "value": 7.951}, "program": "subtract(515.2, 559.7), divide(#0, 559.7)"}
+{"id": "PNC/2012/page_65.pdf-1", "direct": {"kind": "percent", "value": 16.86}, "program": "divide(10.4, 61.4)"}
+{"id": "SNA/2018/page_31.pdf-1", "direct": {"kind": "percent", "value": 32.54}, "program": "divide(205000, 630000)"}
+{"id": "FIS/2016/page_45.pdf-4", "direct": {"kind": "percent", "value": -2.918}, "program": "subtract(1131, 1165), divide(#0, 1165)"}
+{"id": "ETFC/2011/page_144.pdf-2", "direct": {"kind": "number", "value": 38.6}, "program": "divide(19.3, 0.5)"}
+{"id": "STT/2009/page_127.pdf-4", "direct": {"kind": "number", "value": 299999990.4}, "program": "multiply(5576208, 53.80)"}
+{"id": "ILMN/2008/page_82.pdf-1", "direct": {"kind": "number", "value": 7.4745}, "program": "multiply(3.0, const_1000000), divide(#0, 401362)"}
+{"id": "ETR/2004/page_239.pdf-3", "direct": {"kind": "percent", "value": 12.2}, "program": "subtract(426.6, 380.2), divide(#0, 380.2)"}
+{"id": "HOLX/2007/page_126.pdf-2", "direct": {"kind": "percent", "value": 3.825}, "program": "divide(2800, 73200)"}
+{"id": "FBHS/2017/page_83.pdf-2", "direct": {"kind": "percent", "value": 10.56}, "program": "subtract(63.43, 57.37), divide(#0, 57.37)"}
+{"id": "UA/2007/page_70.pdf-2", "direct": {"kind": "percent", "value": 9.583}, "program": "divide(10.8, 112.7)"}
+{"id": "FIS/2012/page_48.pdf-1", "direct": {"kind": "percent", "value": 41.94}, "program": "subtract(26.4, 18.6), divide(#0, 18.6)"}
+{"id": "AON/2015/page_96.pdf-1", "direct": {"kind": "number", "value": 468878.7}, "program": "add(411636, 2779), add(439000, 642), add(556000, 172110), add(#0, #1), add(#3, #2), divide(#4, const_3)"}
+{"id": "CME/2010/page_91.pdf-1", "direct": {"kind": "percent", "value": 27.27}, "program": "subtract(11.2, 8.8), divide(#0, 8.8)"}
+{"id": "HIG/2004/page_140.pdf-1", "direct": {"kind": "number", "value": 9.8}, "program": "divide(294, 30)"}
+{"id": "CME/2010/page_123.pdf-2", "direct": {"kind": "number", "value": 373153158.3}, "program": "multiply(1211143, 308.10)"}
+{"id": "AON/2007/page_175.pdf-2", "direct": {"kind": "number", "value": 18.0}, "program": "subtract(134, 116)"}
+{"id": "ETR/2013/page_21.pdf-2", "direct": {"kind": "percent", "value": 101.6}, "program": "subtract(2045, 1854), divide(194, #0)"}
+{"id": "ABMD/2005/page_29.pdf-2", "direct": {"kind": "yes", "value": null}, "program": "greater(28000, 19000)"}
+{"id": "NWS/2017/page_119.pdf-2", "direct": {"kind": "percent", "value": 53.7}, "program": "divide(116, 216)"}
+{"id": "PNC/2012/page_65.pdf-3", "direct": {"kind": "percent", "value": 82.69}, "program": "divide(49447, 59801)"}
+{"id": "AES/2010/page_227.pdf-4", "direct": {"kind": "number", "value": 60.375}, "program": "multiply(690, 8.75%)"}
+{"id": "PNC/2012/page_68.pdf-4", "direct": {"kind": "percent", "value": 28.71}, "program": "divide(843, 2936)"}
+{"id": "GIS/2017/page_31.pdf-1", "direct": {"kind": "percent", "value": 7.288}, "program": "divide(604.2, 12067.3)"}
+{"id": "PM/2017/page_32.pdf-1", "direct": {"kind": "percent", "value": -17.59}, "program": "subtract(164, 199), divide(#0, 199)"}
+{"id": "CME/2010/page_123.pdf-4", "direct": {"kind": "percent", "value": 99.51}, "program": "divide(1211143, 1217121)"}
+{"id": "HUM/2014/page_44.pdf-1", "direct": {"kind": "percent", "value": 60.8}, "program": "subtract(201, 125), divide(#0, 125)"}
+{"id": "VNO/2014/page_57.pdf-1", "direct": {"kind": "percent", "value": 101.0}, "program": "subtract(201, 100)"}
+{"id": "MSI/2014/page_76.pdf-3", "direct": {"kind": "percent", "value": 15.76}, "program": "subtract(11.02, 9.52), divide(#0, 9.52)"}
+{"id": "MRO/2008/page_45.pdf-1", "direct": {"kind": "number", "value": 1026}, "program": "add(176, 850)"}
+{"id": "CB/2010/page_83.pdf-1", "direct": {"kind": "number", "value": -26.0}, "program": "subtract(21, 47)"}
+{"id": "GS/2017/page_86.pdf-2", "direct": {"kind": "number", "value": 160035}, "program": "add(78227, 81808)"}
+{"id": "BLL/2012/page_31.pdf-3", "direct": {"kind": "percent", "value": 110.49}, "program": "subtract(207.62, 97.13)"}
+{"id": "BLL/2012/page_31.pdf-4", "direct": {"kind": "number", "value": 99.86}, "program": "subtract(207.62, 107.76)"}
+{"id": "MRO/2007/page_136.pdf-2", "direct": {"kind": "number", "value": 26.43}, "program": null}
+{"id": "AMT/2012/page_50.pdf-3", "direct": {"kind": "number", "value": 6.4851}, "program": "divide(102400, 15790)"}
+{"id": "AWK/2012/page_117.pdf-4", "direct": {"kind": "percent", "value": 41.08}, "program": "divide(74360, 180993)"}
+{"id": "SNA/2007/page_49.pdf-4", "direct": {"kind": "percent", "value": 2.778}, "program": "subtract(1.11, 1.08), divide(#0, 1.08)"}
+{"id": "GS/2015/page_188.pdf-1", "direct": {"kind": "percent", "value": 45.05}, "program": "divide(1160, 2575)"}
+{"id": "UPS/2012/page_32.pdf-4", "direct": {"kind": "percent", "value": 7.756}, "program": "subtract(86.42, 80.20), divide(#0, 80.20)"}
+{"id": "AON/2015/page_96.pdf-3", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "STT/2009/page_127.pdf-2", "direct": {"kind": "number", "value": 300.0}, "program": "subtract(368, 68)"}
+{"id": "RSG/2018/page_94.pdf-1", "direct": {"kind": "percent", "value": 11.83}, "program": "subtract(34.3, 38.9), divide(#0, 38.9)"}
+{"id": "MRO/2004/page_46.pdf-1", "direct": {"kind": "percent", "value": 93.57}, "program": "divide(42749, 45686)"}
+{"id": "IP/2006/page_30.pdf-1", "direct": {"kind": "percent", "value": 7.157}, "program": "divide(496, 6930)"}
+{"id": "APD/2016/page_40.pdf-2", "direct": {"kind": "number", "value": 822.1}, "program": "table_average(operating income, none)"}
+{"id": "CDNS/2018/page_66.pdf-4", "direct": {"kind": "number", "value": 85929}, "program": "add(91640, 2638), subtract(#0, 8349)"}
+{"id": "CDNS/2015/page_30.pdf-2", "direct": {"kind": "percent", "value": 25.9}, "program": "subtract(137.90, const_100), divide(#0, const_100)"}
+{"id": "AAPL/2006/page_131.pdf-2", "direct": {"kind": "number", "value": 362400}, "program": "multiply(362400, const_1)"}
+{"id": "L/2009/page_84.pdf-4", "direct": {"kind": "percent", "value": 21.48}, "program": "subtract(121.48, const_100), divide(#0, const_100)"}
+{"id": "ECL/2016/page_52.pdf-4", "direct": {"kind": "number", "value": 192.0}, "program": "subtract(746, 554)"}
+{"id": "ETR/2011/page_301.pdf-1", "direct": {"kind": "percent", "value": 62.55}, "program": "subtract(23596, 63003), divide(#0, 63003)"}
+{"id": "AWK/2013/page_122.pdf-3", "direct": {"kind": "percent", "value": 4.161}, "program": "divide(7532, 180993)"}
+{"id": "DISCA/2014/page_64.pdf-1", "direct": {"kind": "percent", "value": 124.65}, "program": "subtract(224.65, const_100), divide(#0, const_100)"}
+{"id": "C/2009/page_45.pdf-2", "direct": {"kind": "percent", "value": 29.65}, "program": "divide(988, 3332)"}
+{"id": "GPN/2013/page_92.pdf-1", "direct": {"kind": "percent", "value": 19.37}, "program": "divide(11057, 57096)"}
+{"id": "GPN/2010/page_89.pdf-4", "direct": {"kind": "percent", "value": -6.43}, "program": "multiply(762, 42), multiply(713, 42), subtract(#1, #0), divide(#2, #0)"}
+{"id": "AON/2010/page_86.pdf-1", "direct": {"kind": "percent", "value": 55.05}, "program": "divide(2715, 4932)"}
+{"id": "EOG/2018/page_75.pdf-1", "direct": {"kind": "number", "value": 338928}, "program": "table_average(ending balance, none)"}
+{"id": "CME/2010/page_69.pdf-2", "direct": {"kind": "percent", "value": 67.54}, "program": "multiply(1.4, const_1000), divide(945.5, #0)"}
+{"id": "GS/2014/page_51.pdf-2", "direct": {"kind": "percent", "value": -9.731}, "program": "subtract(230667, 255534), divide(#0, 255534)"}
+{"id": "UNP/2007/page_25.pdf-1", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "AES/2002/page_128.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "AMT/2016/page_49.pdf-3", "direct": {"kind": "percent", "value": -8.451}, "program": "subtract(108.11, 118.09), divide(#0, 118.09)"}
+{"id": "ADBE/1999/page_64.pdf-3", "direct": {"kind": "number", "value": -8095}, "program": "subtract(772, 8867)"}
+{"id": "GPN/2008/page_78.pdf-2", "direct": {"kind": "percent", "value": 81.57}, "program": "divide(13536, 16594)"}
+{"id": "PNC/2012/page_68.pdf-1", "direct": {"kind": "percent", "value": 45.86}, "program": "subtract(2220, 1522), divide(#0, 1522)"}
+{"id": "MRO/2013/page_19.pdf-3", "direct": {"kind": "number", "value": 1.293}, "program": "table_average(worldwide, none), divide(#0, const_1000)"}
+{"id": "C/2008/page_22.pdf-2", "direct": {"kind": "number", "value": 445}, "program": "add(367, 78)"}
+{"id": "UPS/2007/page_49.pdf-1", "direct": {"kind": "number", "value": 28809}, "program": "table_sum(total, none)"}
+{"id": "NCLH/2018/page_64.pdf-1", "direct": {"kind": "percent", "value": 4.828}, "program": "subtract(30.4, 29.0), divide(#0, 29.0)"}
+{"id": "MKTX/2012/page_42.pdf-1", "direct": {"kind": "number", "value": 13.6}, "program": "subtract(37.79, 24.19)"}
+{"id": "PNC/2014/page_111.pdf-2", "direct": {"kind": "number", "value": -85.0}, "program": "subtract(717, 802)"}
+{"id": "AWK/2014/page_121.pdf-1", "direct": {"kind": "number", "value": 17290}, "program": "subtract(53818, 36528)"}
+{"id": "AAL/2013/page_172.pdf-4", "direct": {"kind": "percent", "value": 22.97}, "program": "divide(1246, 5424)"}
+{"id": "ECL/2016/page_52.pdf-1", "direct": {"kind": "percent", "value": 43.73}, "program": "subtract(327, 184), divide(#0, 327)"}
+{"id": "JPM/2010/page_281.pdf-3", "direct": {"kind": "percent", "value": 79.59}, "program": "divide(521.3, 655.0)"}
+{"id": "CME/2017/page_40.pdf-2", "direct": {"kind": "percent", "value": 15.79}, "program": "divide(208.14, const_100), divide(const_1, 5), exp(#0, #1), subtract(#2, const_1)"}
+{"id": "AMT/2012/page_50.pdf-1", "direct": {"kind": "percent", "value": 16.53}, "program": "divide(102400, 619314)"}
+{"id": "SNA/2012/page_110.pdf-2", "direct": {"kind": "number", "value": -198.0}, "program": "subtract(509, 707)"}
+{"id": "GPN/2010/page_89.pdf-3", "direct": {"kind": "number", "value": 26.8}, "program": "add(12.1, 9.0), add(#0, 5.7)"}
+{"id": "C/2018/page_175.pdf-3", "direct": {"kind": "percent", "value": 57.23}, "program": "divide(5186, 9062)"}
+{"id": "AMT/2012/page_118.pdf-2", "direct": {"kind": "number", "value": 189.625}, "program": "multiply(151.7, const_1000), divide(#0, 800)"}
+{"id": "DISCA/2011/page_49.pdf-1", "direct": {"kind": "percent", "value": 196.67}, "program": "subtract(296.67, const_100), divide(#0, const_100)"}
+{"id": "ZBH/2007/page_67.pdf-2", "direct": {"kind": "percent", "value": 313.1}, "program": "subtract(25.2, 6.1), divide(#0, 6.1)"}
+{"id": "RSG/2016/page_145.pdf-1", "direct": {"kind": "number", "value": 1.0}, "program": "divide(120000, 120000)"}
+{"id": "ZBH/2009/page_58.pdf-2", "direct": {"kind": "percent", "value": 40.29}, "program": "divide(1095.6, 2719.3)"}
+{"id": "DRE/2008/page_46.pdf-2", "direct": {"kind": "number", "value": 1.5633}, "program": "divide(217692, 139255)"}
+{"id": "IP/2006/page_75.pdf-2", "direct": {"kind": "percent", "value": 19.53}, "program": "table_sum(lease obligations ( a ), none), divide(117, #0)"}
+{"id": "DRE/2002/page_15.pdf-2", "direct": {"kind": "percent", "value": -26.07}, "program": "subtract(15.6, 21.1), divide(#0, 21.1)"}
+{"id": "MRO/2003/page_84.pdf-3", "direct": {"kind": "percent", "value": 39.02}, "program": "subtract(57, 41), divide(#0, 41)"}
+{"id": "AON/2007/page_171.pdf-1", "direct": {"kind": "number", "value": 284}, "program": "subtract(-726, -1010)"}
+{"id": "K/2013/page_23.pdf-1", "direct": {"kind": "number", "value": 2185.503}, "program": "divide(2098, 2014), multiply(#0, 2098)"}
+{"id": "AMT/2003/page_102.pdf-2", "direct": {"kind": "percent", "value": 48.52}, "program": "subtract(109435, 73684), divide(#0, 73684)"}
+{"id": "JPM/2018/page_90.pdf-5", "direct": {"kind": "number", "value": 11.0}, "program": "subtract(2.36%, 2.25%), multiply(#0, const_10000)"}
+{"id": "AMT/2014/page_160.pdf-4", "direct": {"kind": "yes", "value": null}, "program": null}
+{"id": "PNC/2007/page_92.pdf-2", "direct": {"kind": "number", "value": 7947.0}, "program": "add(9557, 6337), divide(#0, const_2)"}
+{"id": "ETR/2016/page_23.pdf-3", "direct": {"kind": "number", "value": 5547.0}, "program": "subtract(5829, 187), subtract(#0, 95)"}
+{"id": "IP/2006/page_31.pdf-2", "direct": {"kind": "percent", "value": 19.35}, "program": "divide(895, 4625)"}
+{"id": "HST/2018/page_135.pdf-1", "direct": {"kind": "number", "value": 0}, "program": "subtract(11, 11)"}
+{"id": "PNC/2012/page_174.pdf-5", "direct": {"kind": "percent", "value": 18.92}, "program": "divide(541, 2859)"}
+{"id": "CME/2017/page_40.pdf-5", "direct": {"kind": "yes", "value": null}, "program": "greater(370.32, 208.14)"}
+{"id": "CMCSA/2015/page_67.pdf-2", "direct": {"kind": "percent", "value": 33.26}, "program": "divide(2047, 6154)"}
+{"id": "ANET/2015/page_156.pdf-2", "direct": {"kind": "number", "value": 1336}, "program": "multiply(1336, const_1)"}
+{"id": "AMAT/2013/page_37.pdf-2", "direct": {"kind": "percent", "value": 38.29}, "program": "divide(138.29, const_100), multiply(#0, 100000), subtract(#1, 100000)"}
+{"id": "PNC/2012/page_247.pdf-3", "direct": {"kind": "percent", "value": 2.5}, "program": "subtract(3.9, 4.0), divide(#0, 4.0)"}
+{"id": "HOLX/2006/page_100.pdf-1", "direct": {"kind": "percent", "value": 22.04}, "program": "divide(6900, 31300)"}
+{"id": "UPS/2007/page_98.pdf-1", "direct": {"kind": "number", "value": 115.56}, "program": "multiply(1.8, 64.20)"}
+{"id": "CB/2010/page_83.pdf-2", "direct": {"kind": "percent", "value": -55.32}, "program": "subtract(21, 47), divide(#0, 47)"}
+{"id": "GPN/2018/page_94.pdf-1", "direct": {"kind": "number", "value": 95983.54}, "program": "multiply(1226, 78.29)"}
+{"id": "BLK/2014/page_120.pdf-2", "direct": {"kind": "percent", "value": 28.57}, "program": "add(126, 111), add(#0, 112), divide(#1, 1178)"}
+{"id": "AWK/2014/page_121.pdf-4", "direct": {"kind": "percent", "value": 1.1973}, "program": "divide(6498, 542705)"}
+{"id": "DG/2010/page_136.pdf-1", "direct": {"kind": "percent", "value": 33.33}, "program": "divide(const_1, 3)"}
+{"id": "MKTX/2004/page_99.pdf-1", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "DG/2007/page_67.pdf-1", "direct": {"kind": "number", "value": -9.2}, "program": "subtract(0.2, 9.4)"}
+{"id": "EOG/2018/page_75.pdf-2", "direct": {"kind": "percent", "value": 41.38}, "program": "divide(12, 29)"}
+{"id": "AES/2001/page_33.pdf-2", "direct": {"kind": "number", "value": 12.3}, "program": "subtract(52.25, 39.95)"}
+{"id": "CMCSA/2015/page_67.pdf-1", "direct": {"kind": "percent", "value": 34.46}, "program": "divide(2424, 7034)"}
+{"id": "SLG/2001/page_48.pdf-3", "direct": {"kind": "number", "value": 231341.67}, "program": "add(257685, 230323), add(#0, 206017), divide(#1, const_3)"}
+{"id": "JKHY/2017/page_26.pdf-1", "direct": {"kind": "percent", "value": 7.427}, "program": "subtract(161.43, 150.27), divide(#0, 150.27)"}
+{"id": "CE/2016/page_19.pdf-3", "direct": {"kind": "number", "value": -41.0}, "program": "subtract(78, 119)"}
+{"id": "GS/2012/page_189.pdf-2", "direct": {"kind": "number", "value": 39.0}, "program": "table_max(tier 2 capital, none)"}
+{"id": "FIS/2016/page_45.pdf-2", "direct": {"kind": "percent", "value": 3.135}, "program": "divide(332, 10591)"}
+{"id": "SNA/2007/page_69.pdf-3", "direct": {"kind": "percent", "value": 5.714}, "program": "subtract(-3.7, -3.5), divide(#0, -3.5)"}
+{"id": "IPG/2017/page_92.pdf-2", "direct": {"kind": "percent", "value": 31.77}, "program": "subtract(53.9, 79.0), divide(#0, 79.0)"}
+{"id": "GS/2017/page_132.pdf-2", "direct": {"kind": "number", "value": 15395}, "program": "table_min(cash instruments, none)"}
+{"id": "ETR/2008/page_298.pdf-3", "direct": {"kind": "number", "value": 43920}, "program": "subtract(11589, 55509)"}
+{"id": "MRO/2013/page_19.pdf-1", "direct": {"kind": "number", "value": 2.983}, "program": "add(189, 2605), add(#0, 189), divide(#1, const_1000)"}
+{"id": "LMT/2012/page_73.pdf-3", "direct": {"kind": "percent", "value": -7.771}, "program": "subtract(335.9, 364.2), divide(#0, 364.2)"}
+{"id": "ZBH/2015/page_57.pdf-2", "direct": {"kind": "number", "value": -2.0}, "program": "subtract(31.9, 33.9)"}
+{"id": "ADBE/2008/page_89.pdf-4", "direct": {"kind": "no", "value": null}, "program": "greater(57.7, 68.9)"}
+{"id": "MRO/2003/page_45.pdf-2", "direct": {"kind": "number", "value": 1056}, "program": "table_sum(distillates, none), divide(#0, const_1000)"}
+{"id": "ABMD/2012/page_41.pdf-2", "direct": {"kind": "yes", "value": null}, "program": "greater(162.45, 74.40)"}
+{"id": "BLL/2012/page_31.pdf-2", "direct": {"kind": "percent", "value": 7.76}, "program": "subtract(107.76, const_100), divide(#0, const_100)"}
+{"id": "AON/2007/page_188.pdf-4", "direct": {"kind": "number", "value": 20}, "program": "subtract(24, 4)"}
+{"id": "MRO/2004/page_46.pdf-3", "direct": {"kind": "number", "value": 1723732.78}, "program": "multiply(45686, 37.73)"}
+{"id": "L/2009/page_84.pdf-3", "direct": {"kind": "percent", "value": 28.16}, "program": "subtract(128.16, 100.00), divide(#0, 100.00)"}
+{"id": "IP/2006/page_38.pdf-1", "direct": {"kind": "percent", "value": 21.86}, "program": "divide(692, 3165)"}
+{"id": "AWK/2012/page_117.pdf-2", "direct": {"kind": "number", "value": 22415}, "program": "subtract(180993, 158578)"}
+{"id": "V/2014/page_126.pdf-2", "direct": {"kind": "percent", "value": 13.02}, "program": "subtract(44.11, 39.03), divide(#0, 39.03)"}
+{"id": "UA/2007/page_70.pdf-1", "direct": {"kind": "percent", "value": 27.4}, "program": "divide(14684, 53584)"}
+{"id": "SLG/2011/page_91.pdf-1", "direct": {"kind": "number", "value": 72075000}, "program": "add(49250000, 22825000)"}
+{"id": "LMT/2016/page_49.pdf-4", "direct": {"kind": "number", "value": 1214.7}, "program": "table_average(operating profit, none)"}
+{"id": "JPM/2008/page_87.pdf-2", "direct": {"kind": "number", "value": 1400}, "program": "subtract(4.7, 3.3), multiply(#0, const_1000)"}
+{"id": "HWM/2018/page_96.pdf-2", "direct": {"kind": "number", "value": 16.43}, "program": "multiply(11, 33.32), multiply(13, 26.93), subtract(#0, #1)"}
+{"id": "PKG/2013/page_88.pdf-2", "direct": {"kind": "number", "value": 151945}, "program": "multiply(151945, const_1)"}
+{"id": "AES/2001/page_33.pdf-1", "direct": {"kind": "number", "value": 6.2}, "program": "subtract(17.80, 11.60)"}
+{"id": "GS/2018/page_78.pdf-4", "direct": {"kind": "percent", "value": 86.96}, "program": "divide(20, 23)"}
+{"id": "STT/2006/page_95.pdf-3", "direct": {"kind": "percent", "value": 615.4}, "program": "subtract(-186, -26), divide(#0, -26)"}
+{"id": "ECL/2016/page_52.pdf-2", "direct": {"kind": "percent", "value": 7.667}, "program": "divide(510, 6652)"}
+{"id": "HOLX/2009/page_151.pdf-1", "direct": {"kind": "number", "value": 60829.2}, "program": "multiply(2770, 21.96)"}
+{"id": "RSG/2018/page_94.pdf-2", "direct": {"kind": "percent", "value": 72.71}, "program": "divide(78.6, 108.1)"}
+{"id": "MMM/2007/page_23.pdf-1", "direct": {"kind": "percent", "value": 88.83}, "program": "divide(1.074, 1.209)"}
+{"id": "LMT/2014/page_91.pdf-2", "direct": {"kind": "number", "value": 382.7}, "program": null}
+{"id": "FBHS/2017/page_22.pdf-1", "direct": {"kind": "number", "value": 4.9057}, "program": "divide(2467.1, 502.9)"}
+{"id": "AAPL/2003/page_48.pdf-2", "direct": {"kind": "number", "value": 1.7}, "program": "subtract(7.2, 5.5)"}
+{"id": "AMT/2007/page_29.pdf-4", "direct": {"kind": "percent", "value": 35.03}, "program": "divide(57100, 163000)"}
+{"id": "IPG/2006/page_77.pdf-4", "direct": {"kind": "percent", "value": 11.11}, "program": "subtract(250.0, 250.0), divide(#0, 250.0)"}
+{"id": "CDNS/2018/page_66.pdf-1", "direct": {"kind": "percent", "value": 80.99}, "program": "subtract(772709, 426932), divide(#0, 426932)"}
+{"id": "AAL/2016/page_8.pdf-3", "direct": {"kind": "percent", "value": 18.806}, "program": "divide(23000, 122300)"}
+{"id": "CDW/2017/page_38.pdf-1", "direct": {"kind": "percent", "value": 16.13}, "program": "divide(2449.9, 15191.5)"}
+{"id": "AMT/2006/page_113.pdf-4", "direct": {"kind": "number", "value": 2.6333}, "program": "add(1.0, 2.3), add(#0, 4.6), divide(#1, const_3)"}
+{"id": "C/2008/page_44.pdf-2", "direct": {"kind": "percent", "value": 250.5}, "program": "subtract(438, -291), divide(#0, -291)"}
+{"id": "CME/2010/page_91.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "ADI/2019/page_29.pdf-2", "direct": {"kind": "number", "value": 38.81}, "program": "multiply(342313, 113.39), divide(#0, const_1000000)"}
+{"id": "ABMD/2007/page_78.pdf-2", "direct": {"kind": "number", "value": 11.08}, "program": "subtract(8.75, 6.91), divide(#0, 6.91), add(#1, const_1), multiply(8.75, #2)"}
+{"id": "AMT/2007/page_29.pdf-3", "direct": {"kind": "number", "value": 150}, "program": "subtract(200, 50)"}
+{"id": "DVN/2012/page_77.pdf-2", "direct": {"kind": "percent", "value": 57.66}, "program": "divide(6725, 11664)"}
+{"id": "ETR/2016/page_374.pdf-2", "direct": {"kind": "percent", "value": 1.307}, "program": "subtract(705.4, 696.3), divide(#0, 696.3)"}
+{"id": "IPG/2017/page_92.pdf-1", "direct": {"kind": "number", "value": 37.1}, "program": "subtract(41.9, 4.8)"}
+{"id": "DRE/2002/page_15.pdf-3", "direct": {"kind": "percent", "value": 11.11}, "program": "divide(5080, 45708)"}
+{"id": "GPN/2010/page_87.pdf-1", "direct": {"kind": "number", "value": 11.8}, "program": "subtract(18.1, 6.3)"}
+{"id": "MSI/2012/page_87.pdf-4", "direct": {"kind": "percent", "value": -18.52}, "program": "subtract(2.2, 2.7), divide(#0, 2.7)"}
+{"id": "GS/2013/page_63.pdf-1", "direct": {"kind": "number", "value": 925031}, "program": "add(911507, 938555), divide(#0, const_2)"}
+{"id": "ADI/2010/page_80.pdf-2", "direct": {"kind": "percent", "value": 10.25}, "program": "subtract(6850, 6213), divide(#0, 6213)"}
+{"id": "MMM/2013/page_75.pdf-2", "direct": {"kind": "percent", "value": 33.33}, "program": "subtract(-1.6, -1.2), divide(#0, -1.2)"}
+{"id": "UPS/2007/page_98.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "GPN/2008/page_78.pdf-4", "direct": {"kind": "percent", "value": 81.57}, "program": "divide(13536, 16594)"}
+{"id": "MRO/2006/page_93.pdf-4", "direct": {"kind": "number", "value": 31}, "program": "add(19, 12)"}
+{"id": "CMCSA/2008/page_36.pdf-2", "direct": {"kind": "percent", "value": 18.47}, "program": "divide(1024, 5545)"}
+{"id": "GS/2018/page_78.pdf-3", "direct": {"kind": "number", "value": 1.136}, "program": "add(const_1, 25%), divide(1.42, #0)"}
+{"id": "ABC/2005/page_49.pdf-4", "direct": {"kind": "percent", "value": 90.0}, "program": "divide(630, 700)"}
+{"id": "TFX/2017/page_78.pdf-1", "direct": {"kind": "percent", "value": 32.01}, "program": "add(1708928, 3629455), divide(1708928, #0)"}
+{"id": "UNP/2018/page_74.pdf-1", "direct": {"kind": "percent", "value": -9.785}, "program": "subtract(378, 419), divide(#0, 419)"}
+{"id": "STT/2009/page_25.pdf-2", "direct": {"kind": "percent", "value": -22.58}, "program": "subtract(24, 31), divide(#0, 31)"}
+{"id": "CDW/2015/page_93.pdf-4", "direct": {"kind": "number", "value": 172.2}, "program": "add(171.8, 0.4)"}
+{"id": "IP/2006/page_31.pdf-1", "direct": {"kind": "percent", "value": 19.39}, "program": "divide(955, 4925)"}
+{"id": "SNA/2012/page_110.pdf-3", "direct": {"kind": "number", "value": 34551.09}, "program": "multiply(707, 48.87)"}
+{"id": "CDW/2015/page_93.pdf-1", "direct": {"kind": "number", "value": 19.67}, "program": "add(19.8, 21.9), add(#0, 17.3), divide(#1, const_3)"}
+{"id": "JPM/2010/page_120.pdf-1", "direct": {"kind": "percent", "value": 5.677}, "program": "subtract(687125, 650212), divide(#0, 650212)"}
+{"id": "IP/2006/page_35.pdf-2", "direct": {"kind": "percent", "value": 12.7}, "program": "divide(126, 992)"}
+{"id": "LMT/2016/page_49.pdf-2", "direct": {"kind": "number", "value": 5590.0}, "program": "subtract(6608, 1018)"}
+{"id": "PKG/2005/page_74.pdf-2", "direct": {"kind": "number", "value": 36.9}, "program": "add(17.6, 19.3)"}
+{"id": "ETR/2017/page_143.pdf-1", "direct": {"kind": "number", "value": 4781374}, "program": "add(760000, 857679), add(#0, 898500), add(#1, 960764), add(#2, 1304431)"}
+{"id": "ETR/2016/page_23.pdf-1", "direct": {"kind": "percent", "value": 1.639}, "program": "subtract(5829, 5735), divide(#0, 5735)"}
+{"id": "STT/2006/page_95.pdf-4", "direct": {"kind": "percent", "value": 23.53}, "program": "subtract(63, 51), divide(#0, 51)"}
+{"id": "MSI/2007/page_70.pdf-1", "direct": {"kind": "number", "value": 6055.667}, "program": "table_average(segment net sales, none)"}
+{"id": "AMAT/2018/page_33.pdf-1", "direct": {"kind": "percent", "value": -3.33}, "program": "subtract(96.67, const_100), divide(#0, const_100)"}
+{"id": "GS/2012/page_189.pdf-3", "direct": {"kind": "number", "value": -3155}, "program": "subtract(109669, 112824)"}
+{"id": "IP/2006/page_75.pdf-1", "direct": {"kind": "percent", "value": 24.04}, "program": "table_sum(lease obligations ( a ), none), divide(144, #0)"}
+{"id": "RCL/2016/page_6.pdf-1", "direct": {"kind": "number", "value": 1687.919}, "program": "divide(503000, 298)"}
+{"id": "AAL/2016/page_8.pdf-2", "direct": {"kind": "percent", "value": 24.33}, "program": "divide(24700, 101500)"}
+{"id": "ZBH/2009/page_58.pdf-4", "direct": {"kind": "percent", "value": 41.47}, "program": "divide(1127.6, 2719.3)"}
+{"id": "PPG/2006/page_42.pdf-1", "direct": {"kind": "number", "value": 6.25}, "program": "subtract(5, 4), divide(#0, 4), add(const_1, #1), multiply(5, #2)"}
+{"id": "PKG/2013/page_88.pdf-1", "direct": {"kind": "number", "value": 14.09}, "program": "divide(2140954, 151945)"}
+{"id": "AMT/2003/page_102.pdf-3", "direct": {"kind": "percent", "value": 21.84}, "program": "divide(808043, 3700106)"}
+{"id": "ETR/2015/page_17.pdf-2", "direct": {"kind": "percent", "value": 1.639}, "program": "subtract(5829, 5735), divide(#0, 5735)"}
+{"id": "ILMN/2008/page_86.pdf-3", "direct": {"kind": "percent", "value": 11.24}, "program": "subtract(23778, 21376), divide(#0, 21376)"}
+{"id": "INTC/2015/page_41.pdf-2", "direct": {"kind": "percent", "value": 64.09}, "program": "divide(30.7, 47.9)"}
+{"id": "AMT/2014/page_160.pdf-3", "direct": {"kind": "percent", "value": 18.19}, "program": "subtract(495.2, 419.0), divide(#0, 419.0)"}
+{"id": "JPM/2014/page_70.pdf-2", "direct": {"kind": "percent", "value": 46.32}, "program": "divide(43634, 94205)"}
+{"id": "PPG/2012/page_29.pdf-2", "direct": {"kind": "number", "value": 92.0}, "program": "divide(92, 1)"}
+{"id": "AAPL/2004/page_68.pdf-1", "direct": {"kind": "number", "value": 2.7}, "program": "subtract(8.2, 5.5)"}
+{"id": "STT/2009/page_127.pdf-3", "direct": {"kind": "percent", "value": 68.57}, "program": "subtract(-1636, -5205), divide(#0, -5205)"}
+{"id": "DISCA/2011/page_49.pdf-3", "direct": {"kind": "percent", "value": 131.4}, "program": "subtract(235.63, 104.23), divide(#0, 104.23)"}
+{"id": "ETR/2016/page_150.pdf-1", "direct": {"kind": "number", "value": 100.9}, "program": "add(21.7, 22.3), add(#0, 22.7), add(#1, 23.2), add(#2, 11)"}
+{"id": "WRK/2018/page_107.pdf-4", "direct": {"kind": "percent", "value": 55.39}, "program": "add(127.1, 70.4), subtract(#0, 127.1), divide(#1, 127.1)"}
+{"id": "GS/2018/page_69.pdf-4", "direct": {"kind": "number", "value": 674}, "program": "table_max(provision for credit losses, none)"}
+{"id": "AMT/2007/page_29.pdf-2", "direct": {"kind": "percent", "value": 64.97}, "program": "subtract(163000, 57100), divide(#0, 163000)"}
+{"id": "SLG/2001/page_48.pdf-2", "direct": {"kind": "number", "value": 231341.67}, "program": "add(257685, 230323), add(#0, 206017), divide(#1, const_3)"}
+{"id": "AAL/2010/page_72.pdf-3", "direct": {"kind": "number", "value": 747.0}, "program": "add(574, 173)"}
+{"id": "MRO/2017/page_96.pdf-1", "direct": {"kind": "percent", "value": 4.7}, "program": "table_max(ultimate trend rate, none)"}
+{"id": "IPG/2008/page_72.pdf-1", "direct": {"kind": "percent", "value": 88.58}, "program": "divide(131.8, 148.8)"}
+{"id": "ETR/2015/page_17.pdf-4", "direct": {"kind": "number", "value": 2.61}, "program": "subtract(107, 66), divide(107, #0)"}
+{"id": "STT/2007/page_111.pdf-2", "direct": {"kind": "percent", "value": 8.639}, "program": "subtract(572.93, 527.37), divide(#0, 527.37)"}
+{"id": "UNP/2007/page_25.pdf-2", "direct": {"kind": "percent", "value": 13.78}, "program": "subtract(3277, 2880), divide(#0, 2880)"}
+{"id": "BLL/2012/page_31.pdf-1", "direct": {"kind": "percent", "value": 107.6}, "program": "subtract(207.62, const_100), divide(#0, const_100)"}
+{"id": "C/2015/page_96.pdf-1", "direct": {"kind": "percent", "value": -5.114}, "program": "subtract(378.5, 398.9), divide(#0, 398.9)"}
+{"id": "AMT/2008/page_107.pdf-1", "direct": {"kind": "percent", "value": 47.89}, "program": "subtract(10.5, 7.1), divide(#0, 7.1)"}
+{"id": "PPG/2008/page_52.pdf-1", "direct": {"kind": "number", "value": 120}, "program": "add(99, 21)"}
+{"id": "BLK/2015/page_124.pdf-1", "direct": {"kind": "percent", "value": 46.55}, "program": "divide(560, 1203)"}
+{"id": "FIS/2006/page_31.pdf-1", "direct": {"kind": "percent", "value": 9.005}, "program": "add(57, 26), add(#0, 22), add(#1, 19), add(#2, 9), add(#3, 9), add(#4, 8), add(#5, 8), add(#6, 8), add(#7, 7), add(#8, 63), divide(19, #9)"}
+{"id": "ZBH/2008/page_57.pdf-4", "direct": {"kind": "percent", "value": 14.64}, "program": "divide(149.3, 1020.1)"}
+{"id": "GS/2017/page_179.pdf-3", "direct": {"kind": "no", "value": null}, "program": "greater(4.6, 29.0)"}
+{"id": "JPM/2009/page_175.pdf-5", "direct": {"kind": "number", "value": 58665.0}, "program": "add(384102, 121417), add(381415, 65439), subtract(#0, #1)"}
+{"id": "RCL/2012/page_75.pdf-2", "direct": {"kind": "percent", "value": 3.816}, "program": "subtract(459.8, 442.9), divide(#0, 442.9)"}
+{"id": "KHC/2018/page_132.pdf-3", "direct": {"kind": "number", "value": 6}, "program": "subtract(1220, 1214)"}
+{"id": "IP/2006/page_35.pdf-1", "direct": {"kind": "percent", "value": 11.5}, "program": "divide(116, 1009)"}
+{"id": "AMT/2014/page_160.pdf-1", "direct": {"kind": "percent", "value": 32.27}, "program": "subtract(655.0, 495.2), divide(#0, 495.2)"}
+{"id": "C/2009/page_243.pdf-2", "direct": {"kind": "number", "value": 1.5625}, "program": "divide(2.5, 1.6)"}
+{"id": "MKTX/2004/page_99.pdf-4", "direct": {"kind": "number", "value": 353582}, "program": "add(64001, 289581)"}
+{"id": "BLK/2012/page_33.pdf-1", "direct": {"kind": "percent", "value": 26.86}, "program": "subtract(752707, 593356), divide(#0, 593356)"}
+{"id": "AMT/2014/page_160.pdf-2", "direct": {"kind": "percent", "value": 61.05}, "program": "divide(4214600, 6903188)"}
+{"id": "AWK/2017/page_148.pdf-1", "direct": {"kind": "percent", "value": 8.353}, "program": "subtract(850, 779), divide(#0, 850)"}
+{"id": "GRMN/2008/page_73.pdf-1", "direct": {"kind": "percent", "value": 85.89}, "program": "divide(13789, 16054)"}
+{"id": "GS/2013/page_72.pdf-2", "direct": {"kind": "percent", "value": -18.31}, "program": "subtract(58219, 71267), divide(#0, 71267)"}
+{"id": "ZBH/2008/page_57.pdf-1", "direct": {"kind": "percent", "value": 45.1}, "program": "divide(460.1, 1020.1)"}
+{"id": "LMT/2014/page_50.pdf-1", "direct": {"kind": "percent", "value": 13.26}, "program": "subtract(20500, 18100), divide(#0, 18100)"}
+{"id": "PNC/2012/page_247.pdf-1", "direct": {"kind": "percent", "value": 30.47}, "program": "divide(3.9, 12.8)"}
+{"id": "GS/2014/page_165.pdf-2", "direct": {"kind": "number", "value": 19.0}, "program": "subtract(289, 270)"}
+{"id": "AMT/2005/page_102.pdf-3", "direct": {"kind": "percent", "value": -7.33}, "program": "subtract(17.7, 19.1), divide(#0, 19.1)"}
+{"id": "AON/2015/page_96.pdf-2", "direct": {"kind": "number", "value": 79.33}, "program": "table_average(aggregate intrinsic value of stock options exercised, none)"}
+{"id": "ADI/2010/page_60.pdf-1", "direct": {"kind": "percent", "value": 10.79}, "program": "subtract(42.1, 38), divide(#0, 38)"}
+{"id": "C/2008/page_44.pdf-1", "direct": {"kind": "percent", "value": -51.42}, "program": "subtract(-291, -599), divide(#0, -599)"}
+{"id": "ADBE/1999/page_64.pdf-1", "direct": {"kind": "number", "value": 0.4}, "program": "add(0.3, 0.1)"}
+{"id": "SLG/2011/page_91.pdf-4", "direct": {"kind": "number", "value": 5.6}, "program": "add(3.4, 2.2)"}
+{"id": "GS/2013/page_126.pdf-1", "direct": {"kind": "percent", "value": -2.882}, "program": "subtract(911507, 938555), divide(#0, 938555)"}
+{"id": "ETR/2004/page_281.pdf-1", "direct": {"kind": "percent", "value": 69.0}, "program": "multiply(42.5, const_1000), divide(#0, 61592)"}
+{"id": "AES/2001/page_85.pdf-1", "direct": {"kind": "percent", "value": 12.0}, "program": "divide(2672, 22258)"}
+{"id": "ABC/2005/page_49.pdf-1", "direct": {"kind": "number", "value": 16.904}, "program": null}
+{"id": "UNP/2018/page_74.pdf-2", "direct": {"kind": "percent", "value": 4.73}, "program": "subtract(155, 148), divide(#0, 148)"}
+{"id": "MSI/2014/page_76.pdf-1", "direct": {"kind": "percent", "value": -7.917}, "program": "subtract(22.1%, 24.0%), divide(#0, 24.0%)"}
+{"id": "ETFC/2012/page_24.pdf-2", "direct": {"kind": "number", "value": 2.3738}, "program": "divide(254000, 107000)"}
+{"id": "UA/2011/page_69.pdf-1", "direct": {"kind": "percent", "value": 33.96}, "program": "subtract(3.5%, 5.3%), divide(#0, 5.3%)"}
+{"id": "RL/2008/page_23.pdf-1", "direct": {"kind": "percent", "value": 13.92}, "program": "divide(22, 158)"}
+{"id": "PNC/2012/page_100.pdf-1", "direct": {"kind": "number", "value": -36.0}, "program": "subtract(74, 110)"}
+{"id": "HWM/2015/page_173.pdf-1", "direct": {"kind": "number", "value": 6}, "program": "subtract(8, 2)"}
+{"id": "ECL/2017/page_94.pdf-1", "direct": {"kind": "percent", "value": 21.3}, "program": "subtract(35.0%, 13.7%)"}
+{"id": "NKE/2009/page_43.pdf-1", "direct": {"kind": "number", "value": 421.4}, "program": "add(342.9, 78.5)"}
+{"id": "CME/2017/page_40.pdf-1", "direct": {"kind": "percent", "value": 29.93}, "program": "divide(370.32, const_100), divide(const_1, const_5), exp(#0, #1), subtract(#2, const_1)"}
+{"id": "MMM/2015/page_93.pdf-2", "direct": {"kind": "number", "value": 1.257}, "program": null}
+{"id": "GS/2013/page_126.pdf-2", "direct": {"kind": "percent", "value": -5.959}, "program": "subtract(355173, 377677), divide(#0, 377677)"}
+{"id": "AON/2007/page_188.pdf-2", "direct": {"kind": "percent", "value": 81.43}, "program": "divide(57, 70)"}
+{"id": "GS/2017/page_132.pdf-3", "direct": {"kind": "percent", "value": -17.52}, "program": "subtract(19201, 23280), divide(#0, 23280)"}
+{"id": "UNP/2010/page_21.pdf-1", "direct": {"kind": "percent", "value": 39.34}, "program": "divide(1205260, 3063816)"}
+{"id": "ADBE/2008/page_74.pdf-2", "direct": {"kind": "yes", "value": null}, "program": "greater(4, 1)"}
+{"id": "MRK/2013/page_125.pdf-4", "direct": {"kind": "percent", "value": 44.58}, "program": "multiply(1.2, const_1000), subtract(665, #0), divide(#1, #0)"}
+{"id": "SYY/2006/page_71.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "JPM/2009/page_175.pdf-1", "direct": {"kind": "number", "value": 257839}, "program": "subtract(318063, 60224)"}
+{"id": "MMM/2007/page_84.pdf-1", "direct": {"kind": "number", "value": 2.7438}, "program": "divide(332, 121)"}
+{"id": "MAS/2017/page_27.pdf-4", "direct": {"kind": "number", "value": 1.32151}, "program": "divide(200.79, 151.94)"}
+{"id": "IPG/2006/page_77.pdf-2", "direct": {"kind": "number", "value": 1.0}, "program": "multiply(400, 4.50%), multiply(400, 4.25%), subtract(#0, #1)"}
+{"id": "JPM/2008/page_87.pdf-1", "direct": {"kind": "percent", "value": 62.0}, "program": "divide(6.2, 10.0)"}
+{"id": "AMT/2008/page_107.pdf-4", "direct": {"kind": "number", "value": -13636}, "program": "subtract(7327, 20963)"}
+{"id": "RSG/2009/page_140.pdf-1", "direct": {"kind": "percent", "value": 93.33}, "program": "subtract(2.9%, 1.5%), divide(#0, 1.5%)"}
+{"id": "SLB/2012/page_56.pdf-1", "direct": {"kind": "number", "value": 1152}, "program": "subtract(1328, 176)"}
+{"id": "TMUS/2017/page_29.pdf-2", "direct": {"kind": "number", "value": 82352.94}, "program": "divide(1400000, 17)"}
+{"id": "UPS/2016/page_114.pdf-2", "direct": {"kind": "number", "value": -17.0}, "program": "subtract(190, 207)"}
+{"id": "MRO/2017/page_96.pdf-3", "direct": {"kind": "percent", "value": 8.083}, "program": "table_average(initial health care trend rate, none)"}
+{"id": "GS/2013/page_220.pdf-1", "direct": {"kind": "percent", "value": 148.36}, "program": "subtract(248.36, 100), divide(#0, 100)"}
+{"id": "LKQ/2016/page_87.pdf-1", "direct": {"kind": "percent", "value": 13.4}, "program": "subtract(168.4, 148.5), divide(#0, 148.5)"}
+{"id": "SNA/2013/page_84.pdf-1", "direct": {"kind": "percent", "value": 2.726}, "program": "divide(14.9, 546.5)"}
+{"id": "DVN/2015/page_79.pdf-3", "direct": {"kind": "percent", "value": -9.028}, "program": "subtract(26.2%, 28.8%), divide(#0, 28.8%)"}
+{"id": "FIS/2017/page_64.pdf-4", "direct": {"kind": "percent", "value": 26.92}, "program": "divide(35, 130)"}
+{"id": "LMT/2014/page_77.pdf-3", "direct": {"kind": "number", "value": 1.6169}, "program": "multiply(1.3, const_1000000000), multiply(804, const_1000000), divide(#0, #1)"}
+{"id": "ETFC/2012/page_43.pdf-1", "direct": {"kind": "number", "value": -10.6}, "program": "subtract(-19.8, -9.2)"}
+{"id": "HWM/2017/page_42.pdf-2", "direct": {"kind": "percent", "value": 12.2}, "program": "divide(177.79, 100), divide(const_1, 5), exp(#0, #1), subtract(#2, const_1)"}
+{"id": "GRMN/2006/page_68.pdf-2", "direct": {"kind": "percent", "value": 98.75}, "program": "divide(265409, 268766)"}
+{"id": "JPM/2003/page_106.pdf-1", "direct": {"kind": "number", "value": 0.766}, "program": "divide(18.0, 23.5)"}
+{"id": "PNC/2012/page_247.pdf-2", "direct": {"kind": "number", "value": 45.0}, "program": "add(43, 47), divide(#0, const_2)"}
+{"id": "SLG/2011/page_91.pdf-3", "direct": {"kind": "number", "value": 639993}, "program": "add(66299, 153644), add(#0, 420050)"}
+{"id": "PNC/2012/page_65.pdf-5", "direct": {"kind": "number", "value": 275600}, "program": "add(48609, 12066), divide(#0, 22%)"}
+{"id": "MS/2013/page_132.pdf-1", "direct": {"kind": "percent", "value": 18.02}, "program": "add(9981, 6788), divide(#0, 93033)"}
+{"id": "GPN/2010/page_89.pdf-2", "direct": {"kind": "number", "value": 29.95}, "program": "multiply(713, 42)"}
+{"id": "TFX/2015/page_89.pdf-1", "direct": {"kind": "percent", "value": 79.46}, "program": "divide(5009, 6304)"}
+{"id": "ETR/2011/page_17.pdf-3", "direct": {"kind": "percent", "value": -2.91}, "program": "subtract(4904, 5051), divide(#0, 5051)"}
+{"id": "CDW/2015/page_93.pdf-3", "direct": {"kind": "number", "value": 172.2}, "program": "add(171.8, 0.4)"}
+{"id": "FIS/2016/page_31.pdf-1", "direct": {"kind": "percent", "value": 211.8}, "program": "subtract(311.81, const_100), divide(#0, const_100)"}
+{"id": "IP/2009/page_84.pdf-1", "direct": {"kind": "percent", "value": 22.02}, "program": "subtract(205, 168), divide(#0, 168)"}
+{"id": "CDW/2017/page_38.pdf-2", "direct": {"kind": "percent", "value": 16.64}, "program": "divide(2327.2, 13981.9)"}
+{"id": "SYY/2005/page_70.pdf-2", "direct": {"kind": "percent", "value": 71.9}, "program": "subtract(46957000, 27316000), divide(#0, 27316000)"}
+{"id": "CB/2008/page_229.pdf-4", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "GS/2013/page_72.pdf-1", "direct": {"kind": "number", "value": -13048}, "program": "subtract(58219, 71267)"}
+{"id": "GIS/2019/page_68.pdf-1", "direct": {"kind": "percent", "value": 1.696}, "program": "subtract(17057.4, 16772.9), divide(#0, 16772.9)"}
+{"id": "CME/2017/page_89.pdf-3", "direct": {"kind": "number", "value": 2.6}, "program": "multiply(2.6, const_1)"}
+{"id": "AWK/2013/page_122.pdf-2", "direct": {"kind": "percent", "value": 0.136}, "program": "divide(242, 177947)"}
+{"id": "V/2008/page_180.pdf-2", "direct": {"kind": "percent", "value": 22.01}, "program": "divide(1088, 4944)"}
+{"id": "AAL/2010/page_72.pdf-1", "direct": {"kind": "number", "value": 5.014}, "program": "divide(4959, 989)"}
+{"id": "ETR/2004/page_212.pdf-1", "direct": {"kind": "percent", "value": -4.355}, "program": "subtract(931.3, 973.7), divide(#0, 973.7)"}
+{"id": "MRO/2004/page_46.pdf-4", "direct": {"kind": "number", "value": 39.786}, "program": "multiply(6015, 40.51), multiply(5145, 38.94), add(#0, #1), add(6015, 5145), divide(#2, #3)"}
+{"id": "AES/2001/page_33.pdf-4", "direct": {"kind": "number", "value": 39.485}, "program": "add(44.72, 34.25), divide(#0, const_2)"}
+{"id": "LMT/2014/page_50.pdf-2", "direct": {"kind": "number", "value": -1600.0}, "program": "subtract(18900, 20500)"}
+{"id": "AMAT/2013/page_37.pdf-1", "direct": {"kind": "percent", "value": 18.21}, "program": "subtract(118.21, const_100), divide(#0, const_100)"}
+{"id": "C/2009/page_63.pdf-3", "direct": {"kind": "percent", "value": 56.37}, "program": "divide(47162, 83659)"}
+{"id": "ADBE/2008/page_74.pdf-1", "direct": {"kind": "percent", "value": 25.0}, "program": "divide(const_1, 4)"}
+{"id": "HIG/2011/page_53.pdf-3", "direct": {"kind": "unknown", "value": null}, "program": "add(169, 138)"}
+{"id": "BLL/2010/page_37.pdf-3", "direct": {"kind": "percent", "value": -7.951}, "program": "subtract(515.2, 559.7), divide(#0, 559.7)"}
+{"id": "JPM/2005/page_80.pdf-1", "direct": {"kind": "number", "value": 218.5}, "program": "add(172, 265), divide(#0, const_2)"}
+{"id": "CDNS/2015/page_30.pdf-3", "direct": {"kind": "percent", "value": 90.62}, "program": "subtract(314.36, 223.74), divide(#0, const_100)"}
+{"id": "RSG/2013/page_123.pdf-1", "direct": {"kind": "percent", "value": 3.957}, "program": "subtract(28.9%, 27.8%), divide(#0, 27.8%)"}
+{"id": "ECL/2017/page_69.pdf-1", "direct": {"kind": "percent", "value": 10.42}, "program": "subtract(7167.1, 6490.8), divide(#0, 6490.8)"}
+{"id": "GS/2013/page_85.pdf-1", "direct": {"kind": "percent", "value": 25.09}, "program": "divide(45826, 182650)"}
+{"id": "GS/2018/page_69.pdf-3", "direct": {"kind": "number", "value": 30.88}, "program": "add(const_1, 6%), divide(32.73, #0)"}
+{"id": "JPM/2010/page_281.pdf-2", "direct": {"kind": "percent", "value": 74.37}, "program": "divide(472.7, 635.6)"}
+{"id": "AMT/2006/page_113.pdf-1", "direct": {"kind": "percent", "value": -70.3}, "program": "subtract(665, 2239), divide(#0, 2239)"}
+{"id": "ETR/2004/page_212.pdf-4", "direct": {"kind": "percent", "value": 44.1}, "program": "subtract(973.7, 931.3), divide(18.7, #0)"}
+{"id": "ECL/2017/page_79.pdf-1", "direct": {"kind": "percent", "value": 70.48}, "program": "add(252.0, 65.7), add(#0, 16.1), divide(#1, 473.6)"}
+{"id": "CME/2010/page_69.pdf-1", "direct": {"kind": "number", "value": 3.222}, "program": "multiply(2.9, const_1000), divide(#0, 900.1)"}
+{"id": "JPM/2015/page_137.pdf-1", "direct": {"kind": "number", "value": -19298}, "program": "subtract(59677, 78975)"}
+{"id": "AWK/2018/page_146.pdf-4", "direct": {"kind": "number", "value": 1.3}, "program": "add(0.6, 0.7)"}
+{"id": "GIS/2018/page_110.pdf-3", "direct": {"kind": "percent", "value": 20.69}, "program": "divide(115.7, 559.3)"}
+{"id": "GPN/2013/page_87.pdf-1", "direct": {"kind": "number", "value": 24684}, "program": "multiply(561, 44)"}
+{"id": "GPN/2013/page_92.pdf-2", "direct": {"kind": "percent", "value": -18.74}, "program": "subtract(8985, 11057), divide(#0, 11057)"}
+{"id": "ETR/2017/page_143.pdf-2", "direct": {"kind": "percent", "value": 12.85}, "program": "subtract(857679, 760000), divide(#0, 760000)"}
+{"id": "DISH/2011/page_122.pdf-3", "direct": {"kind": "number", "value": 1.78}, "program": "divide(153258, 86080)"}
+{"id": "HWM/2018/page_96.pdf-1", "direct": {"kind": "number", "value": 241.1}, "program": "multiply(9, 26.79)"}
+{"id": "CE/2009/page_65.pdf-2", "direct": {"kind": "number", "value": -305}, "program": "subtract(-677, -372)"}
+{"id": "FIS/2012/page_48.pdf-3", "direct": {"kind": "percent", "value": 2.652}, "program": "subtract(27.1, 26.4), divide(#0, 26.4)"}
+{"id": "GS/2013/page_149.pdf-4", "direct": {"kind": "number", "value": 18178}, "program": "table_min(collateral posted, none)"}
+{"id": "BLL/2006/page_67.pdf-2", "direct": {"kind": "percent", "value": 29.84}, "program": "divide(239.5, 802.6)"}
+{"id": "FIS/2016/page_9.pdf-4", "direct": {"kind": "percent", "value": 35.78}, "program": "divide(2360, 6596)"}
+{"id": "GS/2018/page_69.pdf-2", "direct": {"kind": "number", "value": 2.593}, "program": "add(const_1, 13%), divide(2.93, #0)"}
+{"id": "DVN/2012/page_77.pdf-1", "direct": {"kind": "percent", "value": 10.716}, "program": "add(500, 750), divide(#0, 11664)"}
+{"id": "ECL/2017/page_94.pdf-2", "direct": {"kind": "percent", "value": 10.6}, "program": "subtract(35.0%, 24.4%)"}
+{"id": "SNA/2013/page_83.pdf-1", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "FIS/2006/page_31.pdf-2", "direct": {"kind": "percent", "value": 72.26}, "program": "add(57, 26), add(#0, 22), add(#1, 19), add(#2, 9), add(#3, 8), add(#4, 7), add(#5, 63), add(#6, 81), divide(#6, #7)"}
+{"id": "AMT/2012/page_144.pdf-2", "direct": {"kind": "number", "value": 0.7}, "program": "add(0.6, 0.1)"}
+{"id": "GPN/2013/page_92.pdf-3", "direct": {"kind": "percent", "value": 19.37}, "program": "divide(11057, 57096)"}
+{"id": "V/2014/page_126.pdf-1", "direct": {"kind": "number", "value": 498.0}, "program": "add(172, 179), add(#0, 147)"}
+{"id": "SLG/2011/page_91.pdf-2", "direct": {"kind": "percent", "value": -30.43}, "program": "subtract(1.6, 2.3), divide(#0, 2.3)"}
+{"id": "ILMN/2008/page_86.pdf-4", "direct": {"kind": "number", "value": 1.2}, "program": "subtract(2.6, 1.4)"}
+{"id": "MAS/2012/page_26.pdf-1", "direct": {"kind": "percent", "value": 48.0}, "program": "divide(24, 50)"}
+{"id": "UPS/2010/page_52.pdf-4", "direct": {"kind": "percent", "value": 72.1}, "program": "add(10558, 6426), divide(#0, 23556)"}
+{"id": "AMT/2012/page_118.pdf-1", "direct": {"kind": "number", "value": 44055}, "program": "add(5536, 38519)"}
+{"id": "AON/2007/page_188.pdf-1", "direct": {"kind": "percent", "value": 32.08}, "program": "subtract(70, 53), divide(#0, 53)"}
+{"id": "CDW/2015/page_70.pdf-2", "direct": {"kind": "number", "value": 6.3}, "program": "table_min(foreign currency translation, none)"}
+{"id": "LMT/2014/page_77.pdf-2", "direct": {"kind": "number", "value": -4.1}, "program": "subtract(322.4, 326.5)"}
+{"id": "GPN/2008/page_78.pdf-1", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "AON/2007/page_171.pdf-2", "direct": {"kind": "number", "value": 166}, "program": "subtract(284, 118)"}
+{"id": "HOLX/2009/page_127.pdf-2", "direct": {"kind": "percent", "value": 34.02}, "program": "divide(2094800, 6156900)"}
+{"id": "PNC/2015/page_93.pdf-2", "direct": {"kind": "percent", "value": 72.2}, "program": "divide(5758, 7975)"}
+{"id": "C/2008/page_65.pdf-1", "direct": {"kind": "percent", "value": -6.793}, "program": "subtract(621.6, 666.9), divide(#0, 666.9)"}
+{"id": "AMT/2006/page_113.pdf-2", "direct": {"kind": "number", "value": -1574}, "program": "subtract(665, 2239)"}
+{"id": "DVN/2018/page_35.pdf-2", "direct": {"kind": "percent", "value": 940.0}, "program": "subtract(156, 15), divide(#0, 15)"}
+{"id": "AWK/2018/page_146.pdf-3", "direct": {"kind": "number", "value": 75.0}, "program": "divide(45, 0.6)"}
+{"id": "HIG/2011/page_53.pdf-1", "direct": {"kind": "unknown", "value": null}, "program": "divide(57, 320)"}
+{"id": "NWS/2017/page_119.pdf-1", "direct": {"kind": "number", "value": 9.75}, "program": "divide(39, 4)"}
+{"id": "MRO/2008/page_45.pdf-4", "direct": {"kind": "number", "value": 7403}, "program": "table_sum(total, none)"}
+{"id": "JPM/2014/page_122.pdf-1", "direct": {"kind": "percent", "value": 5.268}, "program": "subtract(324502, 308263), divide(#0, 308263)"}
+{"id": "MO/2016/page_19.pdf-2", "direct": {"kind": "yes", "value": null}, "program": "greater(286.61, 192.56)"}
+{"id": "TFX/2015/page_89.pdf-2", "direct": {"kind": "percent", "value": 3.665}, "program": "divide(231, 6304)"}
+{"id": "AMT/2008/page_94.pdf-2", "direct": {"kind": "number", "value": 4331309}, "program": "subtract(4333146, 1837)"}
+{"id": "AMT/2006/page_104.pdf-3", "direct": {"kind": "percent", "value": -18.73}, "program": "subtract(325.1, 400.0), divide(#0, 400.0)"}
+{"id": "RSG/2015/page_98.pdf-1", "direct": {"kind": "percent", "value": 20.05}, "program": "subtract(46.7, 38.9), divide(#0, 38.9)"}
+{"id": "MO/2014/page_62.pdf-2", "direct": {"kind": "percent", "value": 1.696}, "program": "divide(86, 5070)"}
+{"id": "NCLH/2018/page_64.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "STT/2006/page_95.pdf-1", "direct": {"kind": "percent", "value": 41.06}, "program": "subtract(25.25, 17.90), divide(#0, 17.90)"}
+{"id": "PNC/2012/page_174.pdf-3", "direct": {"kind": "number", "value": 448.0}, "program": "subtract(1589, 1141)"}
+{"id": "MAS/2017/page_27.pdf-3", "direct": {"kind": "percent", "value": 21.59}, "program": "subtract(206.49, 169.82), divide(#0, 169.82)"}
+{"id": "HOLX/2009/page_127.pdf-1", "direct": {"kind": "number", "value": 3671500}, "program": "multiply(3671500, const_1)"}
+{"id": "AOS/2010/page_18.pdf-1", "direct": {"kind": "number", "value": 55.0}, "program": "subtract(178.8, 123.8)"}
+{"id": "GPN/2013/page_87.pdf-2", "direct": {"kind": "number", "value": 13.4}, "program": "divide(33.5, 2.5)"}
+{"id": "STT/2011/page_69.pdf-2", "direct": {"kind": "number", "value": 28000}, "program": "divide(1400, 5%)"}
+{"id": "HUM/2009/page_105.pdf-1", "direct": {"kind": "percent", "value": -20.67}, "program": "subtract(14.24, 17.95), divide(#0, 17.95)"}
+{"id": "HIG/2004/page_140.pdf-3", "direct": {"kind": "number", "value": -23.0}, "program": "add(-54, 30), add(#0, 1)"}
+{"id": "GS/2018/page_69.pdf-1", "direct": {"kind": "number", "value": 7.66}, "program": "multiply(7.66, const_1)"}
+{"id": "EL/2008/page_59.pdf-1", "direct": {"kind": "number", "value": 606.5}, "program": "divide(47.0, 7.75%)"}
+{"id": "PNC/2012/page_100.pdf-2", "direct": {"kind": "number", "value": 92.0}, "program": "add(74, 110), divide(#0, const_2)"}
+{"id": "UAA/2016/page_42.pdf-3", "direct": {"kind": "percent", "value": 17.17}, "program": "subtract(917491, 783031), divide(#0, 783031)"}
+{"id": "HII/2015/page_88.pdf-1", "direct": {"kind": "percent", "value": 2.5}, "program": "divide(const_1, 40)"}
+{"id": "MRO/2004/page_125.pdf-2", "direct": {"kind": "percent", "value": 11.35}, "program": "subtract(802, 711), divide(#0, 802)"}
+{"id": "GPN/2013/page_87.pdf-3", "direct": {"kind": "number", "value": 6.82}, "program": "multiply(941, 44), multiply(1096, 44), subtract(#1, #0)"}
+{"id": "AWK/2013/page_122.pdf-1", "direct": {"kind": "number", "value": 178189}, "program": "add(177947, 242)"}
+{"id": "MRO/2017/page_96.pdf-2", "direct": {"kind": "percent", "value": 3.3}, "program": "subtract(8.00%, 4.70%)"}
+{"id": "AAL/2013/page_172.pdf-1", "direct": {"kind": "percent", "value": 15.65}, "program": "divide(849, 5424)"}
+{"id": "HII/2015/page_121.pdf-2", "direct": {"kind": "percent", "value": 5.591}, "program": "divide(96, 1717)"}
+{"id": "DG/2010/page_136.pdf-2", "direct": {"kind": "percent", "value": 10.0}, "program": "divide(const_1, 10)"}
+{"id": "MRO/2007/page_136.pdf-1", "direct": {"kind": "number", "value": 74}, "program": "add(29, 32), add(#0, 13)"}
+{"id": "DXC/2018/page_56.pdf-3", "direct": {"kind": "percent", "value": 78.41}, "program": "divide(17944, 22885)"}
+{"id": "GS/2015/page_188.pdf-4", "direct": {"kind": "number", "value": 5.73}, "program": "add(2.86, 2.87)"}
+{"id": "AAL/2016/page_8.pdf-1", "direct": {"kind": "percent", "value": 13.2}, "program": "divide(13400, 101500)"}
+{"id": "ETR/2013/page_21.pdf-4", "direct": {"kind": "percent", "value": 17.28}, "program": "subtract(2045, 1854), divide(33, #0)"}
+{"id": "JPM/2018/page_90.pdf-6", "direct": {"kind": "percent", "value": 9.006}, "program": "divide(4630, 51410)"}
+{"id": "UNP/2011/page_33.pdf-1", "direct": {"kind": "percent", "value": 65.1}, "program": "subtract(70.6%, 5.5%)"}
+{"id": "AMT/2012/page_118.pdf-4", "direct": {"kind": "number", "value": 1692}, "program": "add(800, 700), add(#0, 192)"}
+{"id": "JPM/2008/page_117.pdf-1", "direct": {"kind": "number", "value": 35.0}, "program": "add(32, 38), divide(#0, const_2)"}
+{"id": "C/2008/page_65.pdf-2", "direct": {"kind": "percent", "value": 80.47}, "program": "subtract(22.366, 12.393), divide(#0, 12.393)"}
+{"id": "DG/2009/page_77.pdf-1", "direct": {"kind": "percent", "value": 5.0}, "program": "divide(const_1, 20)"}
+{"id": "DRE/2002/page_15.pdf-1", "direct": {"kind": "percent", "value": -44.57}, "program": "subtract(5080, 9165), divide(#0, 9165)"}
+{"id": "SNA/2007/page_69.pdf-1", "direct": {"kind": "percent", "value": 41.67}, "program": "subtract(1.7, 1.2), divide(#0, 1.2)"}
+{"id": "HOLX/2006/page_71.pdf-1", "direct": {"kind": "number", "value": 65452145.04}, "program": "multiply(3650734, 16.85), multiply(567331, 6.94), add(#0, #1)"}
+{"id": "ETR/2011/page_17.pdf-2", "direct": {"kind": "number", "value": 86.0}, "program": "add(13, 24), add(#0, 49)"}
+{"id": "CDNS/2015/page_30.pdf-4", "direct": {"kind": "percent", "value": 214.36}, "program": "subtract(314.36, const_100), divide(#0, const_100)"}
+{"id": "GS/2017/page_132.pdf-1", "direct": {"kind": "number", "value": 5190}, "program": "table_max(derivatives, none)"}
+{"id": "MO/2014/page_39.pdf-1", "direct": {"kind": "percent", "value": 92.84}, "program": "divide(765, 824)"}
+{"id": "UNP/2009/page_35.pdf-2", "direct": {"kind": "percent", "value": 74.35}, "program": "add(1.3, 2.0), divide(#0, const_2), subtract(76.0, #1)"}
+{"id": "AWK/2018/page_146.pdf-1", "direct": {"kind": "number", "value": 20}, "program": "add(12, 4), add(#0, 4)"}
+{"id": "HII/2015/page_121.pdf-1", "direct": {"kind": "percent", "value": 5.646}, "program": "divide(90, 1594)"}
+{"id": "GS/2018/page_78.pdf-2", "direct": {"kind": "number", "value": 5.813}, "program": "add(const_1, 7%), divide(6.22, #0)"}
+{"id": "IP/2009/page_45.pdf-1", "direct": {"kind": "percent", "value": 40.8}, "program": "divide(574, 1407)"}
+{"id": "PNC/2012/page_247.pdf-4", "direct": {"kind": "number", "value": 45.0}, "program": "add(43, 47), divide(#0, const_2)"}
+{"id": "AMT/2016/page_49.pdf-2", "direct": {"kind": "number", "value": 46184055450}, "program": "multiply(108.11, 427195037)"}
+{"id": "RCL/2012/page_75.pdf-3", "direct": {"kind": "percent", "value": 15.53}, "program": "subtract(459.8, 398.0), divide(#0, 398.0)"}
+{"id": "GS/2017/page_132.pdf-4", "direct": {"kind": "number", "value": -4079}, "program": "subtract(19201, 23280)"}
+{"id": "ZBH/2009/page_58.pdf-1", "direct": {"kind": "percent", "value": 41.47}, "program": "divide(1127.6, 2719.3)"}
+{"id": "AMAT/2018/page_33.pdf-2", "direct": {"kind": "percent", "value": 98.27}, "program": "subtract(198.27, const_100), divide(#0, const_100)"}
+{"id": "BLK/2012/page_145.pdf-2", "direct": {"kind": "percent", "value": 9.3705}, "program": "subtract(6275, 5687), divide(#0, 6275)"}
+{"id": "SNA/2007/page_29.pdf-1", "direct": {"kind": "number", "value": 0.8571}, "program": "divide(130.66, 152.42)"}
+{"id": "MSI/2008/page_69.pdf-2", "direct": {"kind": "percent", "value": 83.1}, "program": "subtract(-2199, -1201), divide(#0, -1201)"}
+{"id": "STT/2006/page_95.pdf-2", "direct": {"kind": "percent", "value": 46.79}, "program": "divide(197, 227)"}
+{"id": "AMT/2007/page_29.pdf-1", "direct": {"kind": "number", "value": 91300}, "program": "add(19600, 13900), add(#0, 57800)"}
+{"id": "BLL/2011/page_32.pdf-3", "direct": {"kind": "number", "value": 448.5}, "program": "multiply(897, 50), divide(#0, const_100)"}
+{"id": "MRO/2008/page_45.pdf-3", "direct": {"kind": "percent", "value": 58.04}, "program": "divide(1451, 2500)"}
+{"id": "MRK/2013/page_3.pdf-1", "direct": {"kind": "percent", "value": -6.842}, "program": "subtract(44033, 47267), divide(#0, 47267)"}
+{"id": "CE/2013/page_16.pdf-1", "direct": {"kind": "percent", "value": 10.84}, "program": "subtract(92, 83), divide(#0, 83)"}
+{"id": "ETR/2008/page_442.pdf-2", "direct": {"kind": "percent", "value": 33.33}, "program": "divide(8000, 24000)"}
+{"id": "CB/2008/page_229.pdf-2", "direct": {"kind": "number", "value": 77.0}, "program": "add(90, 77), add(#0, 64), divide(#1, const_3)"}
+{"id": "AMT/2010/page_99.pdf-2", "direct": {"kind": "percent", "value": 1.34}, "program": "divide(74896, 5587388)"}
+{"id": "GS/2014/page_74.pdf-2", "direct": {"kind": "percent", "value": 25.28}, "program": "divide(45410, 179633)"}
+{"id": "AON/2018/page_87.pdf-4", "direct": {"kind": "percent", "value": 0.3571}, "program": "subtract(279, 280), divide(#0, 280)"}
+{"id": "GPN/2008/page_78.pdf-3", "direct": {"kind": "percent", "value": 81.57}, "program": "divide(13536, 16594)"}
+{"id": "GS/2012/page_142.pdf-4", "direct": {"kind": "number", "value": 35066}, "program": "greater(27885, 35066), table_max(net derivative liabilities under bilateral agreements, none)"}
+{"id": "GS/2013/page_149.pdf-3", "direct": {"kind": "number", "value": 27885}, "program": "table_max(net derivative liabilities under bilateral agreements, none)"}
+{"id": "BLL/2010/page_35.pdf-4", "direct": {"kind": "number", "value": 280.0}, "program": "multiply(280, const_1)"}
+{"id": "MRO/2013/page_19.pdf-4", "direct": {"kind": "percent", "value": 24.74}, "program": "divide(145, 586)"}
+{"id": "APD/2018/page_121.pdf-2", "direct": {"kind": "number", "value": 1.9}, "program": "subtract(4.1, 2.2)"}
+{"id": "AWK/2014/page_121.pdf-3", "direct": {"kind": "number", "value": 17290}, "program": "subtract(195237, 195237)"}
+{"id": "HUM/2017/page_118.pdf-2", "direct": {"kind": "number", "value": 0.84375}, "program": "divide(54, 64)"}
+{"id": "UPS/2010/page_52.pdf-3", "direct": {"kind": "percent", "value": 12.58}, "program": "divide(2963, 23556)"}
+{"id": "DISCA/2014/page_64.pdf-2", "direct": {"kind": "percent", "value": 133.86}, "program": "subtract(233.86, const_100), divide(#0, const_100)"}
+{"id": "AAPL/2006/page_100.pdf-1", "direct": {"kind": "number", "value": 829}, "program": "multiply(829, const_1)"}
+{"id": "K/2013/page_23.pdf-2", "direct": {"kind": "percent", "value": 1.041}, "program": "divide(34, 3266)"}
+{"id": "APD/2016/page_40.pdf-1", "direct": {"kind": "percent", "value": 4.9}, "program": "subtract(26.8%, 21.9%)"}
+{"id": "GS/2013/page_63.pdf-2", "direct": {"kind": "number", "value": -27048}, "program": "subtract(911507, 938555)"}
+{"id": "ABMD/2012/page_41.pdf-1", "direct": {"kind": "yes", "value": null}, "program": "greater(162.45, 127.66)"}
+{"id": "RSG/2018/page_135.pdf-1", "direct": {"kind": "number", "value": 4.556}, "program": "divide(82%, 18%)"}
+{"id": "ETR/2004/page_212.pdf-2", "direct": {"kind": "percent", "value": -3.157}, "program": "divide(-29.4, 931.3)"}
+{"id": "V/2008/page_180.pdf-3", "direct": {"kind": "number", "value": 3138}, "program": "add(1088, 1105), add(#0, 945)"}
+{"id": "AMT/2008/page_94.pdf-3", "direct": {"kind": "percent", "value": -53.02}, "program": "subtract(161.9, 344.6), divide(#0, 344.6)"}
+{"id": "C/2009/page_243.pdf-1", "direct": {"kind": "number", "value": 0.8387}, "program": "divide(5.2, 6.2)"}
+{"id": "EMR/2017/page_78.pdf-1", "direct": {"kind": "number", "value": 8.617}, "program": "add(17984, 2248), divide(174335, #0)"}
+{"id": "ILMN/2003/page_58.pdf-3", "direct": {"kind": "percent", "value": 30.76}, "program": "subtract(43.81, 74.57)"}
+{"id": "AMT/2003/page_27.pdf-3", "direct": {"kind": "percent", "value": 33.33}, "program": "divide(10000, 30000)"}
+{"id": "RSG/2010/page_98.pdf-2", "direct": {"kind": "number", "value": 3.395}, "program": "divide(172.8, 50.9)"}
+{"id": "MS/2007/page_179.pdf-2", "direct": {"kind": "percent", "value": 7.339}, "program": "divide(123, 1676)"}
+{"id": "NKE/2009/page_43.pdf-2", "direct": {"kind": "percent", "value": 81.37}, "program": "add(342.9, 78.5), divide(342.9, #0)"}
+{"id": "JPM/2012/page_140.pdf-1", "direct": {"kind": "percent", "value": 13.61}, "program": "subtract(434814, 382739), divide(#0, 382739)"}
+{"id": "GS/2014/page_74.pdf-1", "direct": {"kind": "percent", "value": 25.09}, "program": "divide(45826, 182650)"}
+{"id": "AMT/2006/page_104.pdf-2", "direct": {"kind": "percent", "value": 18.725}, "program": "divide(74.9, 400.0)"}
+{"id": "AOS/2010/page_18.pdf-2", "direct": {"kind": "number", "value": 65.2}, "program": "subtract(178.8, 113.6)"}
+{"id": "DRE/2008/page_46.pdf-1", "direct": {"kind": "number", "value": 0.38537}, "program": "divide(56616, 146915)"}
+{"id": "ETR/2011/page_301.pdf-3", "direct": {"kind": "number", "value": 12.007}, "program": "divide(23596, const_1000), divide(63003, const_1000), divide(50131, const_1000), divide(11589, const_1000)"}
+{"id": "PKG/2005/page_74.pdf-1", "direct": {"kind": "percent", "value": 63.84}, "program": "divide(2408, 3772)"}
+{"id": "SNA/2007/page_29.pdf-3", "direct": {"kind": "percent", "value": 22.16}, "program": "subtract(182.87, 149.70), divide(#0, 149.70)"}
+{"id": "PPG/2006/page_42.pdf-2", "direct": {"kind": "number", "value": 0}, "program": "subtract(10, 10)"}
+{"id": "HUM/2009/page_105.pdf-2", "direct": {"kind": "percent", "value": 38.97}, "program": "subtract(39.2%, 28.2%), divide(#0, 28.2%)"}
+{"id": "HOLX/2009/page_151.pdf-2", "direct": {"kind": "number", "value": 45627.03}, "program": "multiply(1461, 31.23)"}
+{"id": "RSG/2010/page_98.pdf-1", "direct": {"kind": "number", "value": 51.0}, "program": "subtract(65.7, 14.7)"}
+{"id": "AMT/2012/page_50.pdf-2", "direct": {"kind": "number", "value": 7.663}, "program": "multiply(102400, 74.83)"}
+{"id": "JPM/2003/page_106.pdf-4", "direct": {"kind": "number", "value": 5.8}, "program": "subtract(17.5, 11.7)"}
+{"id": "GS/2015/page_188.pdf-3", "direct": {"kind": "percent", "value": 45.05}, "program": "divide(1160, 2575)"}
+{"id": "GS/2013/page_220.pdf-4", "direct": {"kind": "percent", "value": 148.36}, "program": "divide(248.36, const_100), subtract(#0, const_1)"}
+{"id": "DVN/2018/page_35.pdf-3", "direct": {"kind": "percent", "value": 940.0}, "program": "subtract(156, 15), divide(#0, 15)"}
+{"id": "AAL/2010/page_72.pdf-2", "direct": {"kind": "percent", "value": 12.38}, "program": "subtract(525, 460), divide(#0, 525)"}
+{"id": "TMUS/2017/page_29.pdf-4", "direct": {"kind": "number", "value": 1.889}, "program": "divide(1700000, 900000)"}
+{"id": "D/2002/page_87.pdf-2", "direct": {"kind": "percent", "value": 7.683}, "program": "divide(643, 8369)"}
+{"id": "AMT/2003/page_102.pdf-1", "direct": {"kind": "percent", "value": 2.163}, "program": "divide(4.8, 221.9)"}
+{"id": "BLL/2006/page_67.pdf-4", "direct": {"kind": "percent", "value": 29.84}, "program": "divide(239.5, 802.6)"}
+{"id": "ETR/2008/page_442.pdf-1", "direct": {"kind": "number", "value": 24000}, "program": "add(8000, 8000), add(#0, 8000)"}
+{"id": "GS/2012/page_121.pdf-1", "direct": {"kind": "percent", "value": 1.66}, "program": "subtract(938555, 923225), divide(#0, 923225)"}
+{"id": "MS/2007/page_179.pdf-1", "direct": {"kind": "percent", "value": 14.74}, "program": "divide(247, 1676)"}
+{"id": "AAL/2013/page_18.pdf-3", "direct": {"kind": "percent", "value": 16.35}, "program": "subtract(87, 104), divide(#0, 104)"}
+{"id": "IPG/2008/page_72.pdf-2", "direct": {"kind": "number", "value": 14.0}, "program": "subtract(148.8, 134.8)"}
+{"id": "MRO/2006/page_93.pdf-1", "direct": {"kind": "percent", "value": 62.33}, "program": "subtract(711, 438), divide(#0, 438)"}
+{"id": "UNP/2010/page_21.pdf-2", "direct": {"kind": "percent", "value": 18.38}, "program": "divide(563220, 3063816)"}
+{"id": "MRK/2013/page_125.pdf-3", "direct": {"kind": "number", "value": 3.625}, "program": "divide(319, 88)"}
+{"id": "ABMD/2005/page_29.pdf-1", "direct": {"kind": "percent", "value": 5.85}, "program": "subtract(3.87%, 2.56%), divide(#0, 2.56%), add(#1, const_1), multiply(#2, 3.87%)"}
+{"id": "JPM/2003/page_106.pdf-2", "direct": {"kind": "number", "value": 0.2994}, "program": "divide(5.3, 17.7)"}
+{"id": "MKTX/2012/page_42.pdf-2", "direct": {"kind": "number", "value": 6.59}, "program": "subtract(31.16, 24.57)"}
+{"id": "AON/2015/page_96.pdf-4", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "GS/2014/page_40.pdf-1", "direct": {"kind": "percent", "value": -1.326}, "program": "subtract(22171, 22469), divide(#0, 22469)"}
+{"id": "TMUS/2017/page_29.pdf-3", "direct": {"kind": "number", "value": 83333.33}, "program": "divide(500000, 6)"}
+{"id": "MO/2014/page_39.pdf-2", "direct": {"kind": "percent", "value": 80.58}, "program": "divide(664, 824)"}
+{"id": "BKNG/2016/page_33.pdf-2", "direct": {"kind": "percent", "value": 11.81}, "program": "subtract(272.59, 243.79), divide(#0, 243.79)"}
+{"id": "GRMN/2006/page_68.pdf-1", "direct": {"kind": "number", "value": 9437}, "program": "add(6040, 15477)"}
+{"id": "CME/2017/page_89.pdf-4", "direct": {"kind": "percent", "value": 2.933}, "program": "table_average(state taxes net of federal benefit, none)"}
+{"id": "DISH/2010/page_117.pdf-1", "direct": {"kind": "percent", "value": 50.195}, "program": "divide(390239, 777443)"}
+{"id": "BKR/2017/page_56.pdf-1", "direct": {"kind": "percent", "value": -11.41}, "program": "multiply(7.0, const_1000), divide(-799, #0)"}
+{"id": "MSI/2012/page_87.pdf-2", "direct": {"kind": "percent", "value": -27.55}, "program": "subtract(9.60, 13.25), divide(#0, 13.25)"}
+{"id": "BLL/2010/page_35.pdf-3", "direct": {"kind": "percent", "value": -13.67}, "program": "subtract(634.9, 735.4), divide(#0, 735.4)"}
+{"id": "AES/2010/page_227.pdf-2", "direct": {"kind": "percent", "value": 10.841}, "program": "divide(500, 4612)"}
+{"id": "ADBE/2008/page_74.pdf-3", "direct": {"kind": "no", "value": null}, "program": "greater(5, 6)"}
+{"id": "CME/2010/page_123.pdf-3", "direct": {"kind": "percent", "value": 99.51}, "program": "divide(1211143, 1217121)"}
+{"id": "UA/2011/page_69.pdf-2", "direct": {"kind": "percent", "value": 8.854}, "program": "divide(6882, 77724)"}
+{"id": "NWS/2019/page_116.pdf-2", "direct": {"kind": "number", "value": 76.0}, "program": "subtract(3008, 3084)"}
+{"id": "AMT/2005/page_102.pdf-1", "direct": {"kind": "number", "value": 5.367}, "program": "add(2.3, 4.6), add(#0, 9.2), divide(#1, const_3)"}
+{"id": "ABMD/2008/page_86.pdf-2", "direct": {"kind": "percent", "value": 32.14}, "program": "divide(1.8, 11.2)"}
+{"id": "JPM/2003/page_106.pdf-3", "direct": {"kind": "number", "value": 6.25}, "program": "table_average(structured commercial loan vehicles, none)"}
+{"id": "LMT/2015/page_89.pdf-2", "direct": {"kind": "percent", "value": 1.667}, "program": "subtract(3538, 3480), divide(#0, 3480)"}
+{"id": "HOLX/2003/page_52.pdf-1", "direct": {"kind": "number", "value": 28594940.3}, "program": "multiply(2111138, 9.25), multiply(1116615, 8.12), add(#0, #1)"}
+{"id": "RSG/2015/page_98.pdf-2", "direct": {"kind": "number", "value": 2.1478}, "program": "divide(100.3, 46.7)"}
+{"id": "INTC/2013/page_31.pdf-4", "direct": {"kind": "percent", "value": 9.424}, "program": "subtract(209, 191), divide(#0, 191)"}
+{"id": "DVN/2018/page_35.pdf-4", "direct": {"kind": "percent", "value": 15.38}, "program": "subtract(2.6, 2.2), divide(#0, 2.6)"}
+{"id": "GS/2015/page_171.pdf-2", "direct": {"kind": "percent", "value": -5.497}, "program": "subtract(120905, 127938), divide(#0, 127938)"}
+{"id": "C/2008/page_65.pdf-3", "direct": {"kind": "percent", "value": 15.42}, "program": "subtract(666.9, 577.8), divide(#0, 577.8)"}
+{"id": "UPS/2010/page_52.pdf-2", "direct": {"kind": "percent", "value": 14.92}, "program": "divide(3515, 23556)"}
+{"id": "SNA/2018/page_31.pdf-3", "direct": {"kind": "number", "value": 53382250}, "program": "multiply(335000, 159.35)"}
+{"id": "GIS/2017/page_31.pdf-2", "direct": {"kind": "percent", "value": 23.15}, "program": "divide(3112.0, 13440.0)"}
+{"id": "AON/2007/page_188.pdf-3", "direct": {"kind": "number", "value": 17.0}, "program": "subtract(70, 53)"}
+{"id": "GS/2017/page_86.pdf-4", "direct": {"kind": "number", "value": 16609}, "program": "subtract(408164, 391555)"}
+{"id": "IPG/2008/page_72.pdf-3", "direct": {"kind": "percent", "value": 10.39}, "program": "subtract(148.8, 134.8), divide(#0, 134.8)"}
+{"id": "PNC/2008/page_122.pdf-2", "direct": {"kind": "number", "value": 797.7}, "program": "table_average(liabilities, none)"}
+{"id": "PNC/2012/page_100.pdf-3", "direct": {"kind": "number", "value": 184}, "program": "add(74, 110)"}
+{"id": "ETR/2004/page_239.pdf-4", "direct": {"kind": "percent", "value": 2.696}, "program": "add(7.1, 4.4), divide(#0, 426.6)"}
+{"id": "AAL/2014/page_15.pdf-4", "direct": {"kind": "number", "value": 1.5679}, "program": "divide(25400, 16200)"}
+{"id": "GS/2017/page_179.pdf-2", "direct": {"kind": "percent", "value": 11.54}, "program": "subtract(2.90, 2.60), divide(#0, 2.60)"}
+{"id": "RSG/2010/page_57.pdf-2", "direct": {"kind": "number", "value": 1.33488}, "program": "divide(86.1, 64.5)"}
+{"id": "HIG/2011/page_53.pdf-2", "direct": {"kind": "number", "value": 320.0}, "program": "add(271, 39), add(#0, 57)"}
+{"id": "ABMD/2012/page_79.pdf-1", "direct": {"kind": "number", "value": 6.5}, "program": "add(1.6, 2.7), add(#0, 2.2)"}
+{"id": "LMT/2014/page_91.pdf-1", "direct": {"kind": "number", "value": 382.7}, "program": "add(385, 383), add(#0, 380), divide(#1, const_3)"}
+{"id": "ETR/2013/page_21.pdf-1", "direct": {"kind": "percent", "value": -9.34}, "program": "subtract(1854, 2045), divide(#0, 2045)"}
+{"id": "UPS/2012/page_32.pdf-3", "direct": {"kind": "percent", "value": 26.46}, "program": "subtract(79.67, 63.00), divide(#0, 63.00)"}
+{"id": "GRMN/2008/page_85.pdf-2", "direct": {"kind": "percent", "value": 10.22}, "program": "subtract(214.4, 126.6), subtract(126.6, 70.5), subtract(#0, #1)"}
+{"id": "FIS/2012/page_48.pdf-2", "direct": {"kind": "percent", "value": 2.652}, "program": "subtract(27.1, 26.4), divide(#0, 26.4)"}
+{"id": "DG/2005/page_44.pdf-3", "direct": {"kind": "number", "value": 0.5}, "program": "subtract(5.8, 6.3)"}
+{"id": "AWK/2012/page_117.pdf-1", "direct": {"kind": "number", "value": 121321}, "program": "add(74360, 46961), divide(#0, const_1000)"}
+{"id": "ILMN/2003/page_58.pdf-2", "direct": {"kind": "number", "value": 0.68498}, "program": "divide(63.84, 93.20)"}
+{"id": "SNA/2018/page_31.pdf-2", "direct": {"kind": "number", "value": 13435200}, "program": "multiply(90000, 149.28)"}
+{"id": "PNC/2007/page_92.pdf-1", "direct": {"kind": "percent", "value": 18.75}, "program": "divide(2.7, 14.4)"}
+{"id": "AAPL/2005/page_43.pdf-2", "direct": {"kind": "percent", "value": 2.421}, "program": "divide(165, 6816)"}
+{"id": "RSG/2016/page_139.pdf-2", "direct": {"kind": "percent", "value": 50.19}, "program": "divide(451.7, 900.0)"}
+{"id": "UAA/2016/page_42.pdf-4", "direct": {"kind": "percent", "value": 25.43}, "program": "subtract(1279337, 1019953), divide(#0, 1019953)"}
+{"id": "STT/2009/page_127.pdf-1", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "MS/2013/page_132.pdf-2", "direct": {"kind": "number", "value": 3.135}, "program": "multiply(9.5, 33%)"}
+{"id": "AAL/2014/page_15.pdf-2", "direct": {"kind": "percent", "value": 19.86}, "program": "divide(22500, 113300)"}
+{"id": "MRO/2004/page_125.pdf-1", "direct": {"kind": "number", "value": 5970.333}, "program": "table_average(end of year, none)"}
+{"id": "DRE/2002/page_15.pdf-4", "direct": {"kind": "percent", "value": 7.012}, "program": "subtract(35.1, 32.8), divide(#0, 32.8)"}
+{"id": "JPM/2014/page_70.pdf-1", "direct": {"kind": "percent", "value": 44.84}, "program": "divide(43319, 96606)"}
+{"id": "SNA/2007/page_49.pdf-3", "direct": {"kind": "number", "value": 41.96}, "program": "multiply(109.8, const_1000000), divide(#0, 2616618)"}
+{"id": "SNA/2007/page_29.pdf-2", "direct": {"kind": "percent", "value": 34.76}, "program": "subtract(198.05, 146.97), divide(#0, 146.97)"}
+{"id": "APD/2018/page_30.pdf-2", "direct": {"kind": "percent", "value": 14.56}, "program": "subtract(4.25, 3.71)"}
+{"id": "ETR/2011/page_301.pdf-2", "direct": {"kind": "number", "value": 12872}, "program": "subtract(63003, 50131)"}
+{"id": "BLL/2011/page_32.pdf-2", "direct": {"kind": "number", "value": 7657.1}, "program": "table_average(net sales, none)"}
+{"id": "JPM/2010/page_120.pdf-2", "direct": {"kind": "percent", "value": 11.212}, "program": "subtract(222510, 200077), divide(#0, 200077)"}
+{"id": "UPS/2012/page_32.pdf-1", "direct": {"kind": "percent", "value": 21.46}, "program": "subtract(121.46, const_100), divide(#0, const_100)"}
+{"id": "GS/2017/page_179.pdf-1", "direct": {"kind": "percent", "value": 1.961}, "program": "subtract(2.60, 2.55), divide(#0, 2.55)"}
+{"id": "BLL/2010/page_35.pdf-1", "direct": {"kind": "number", "value": 0.6349}, "program": "divide(635, 1000)"}
+{"id": "JPM/2012/page_140.pdf-2", "direct": {"kind": "percent", "value": 9.9955}, "program": "subtract(306222, 278395), divide(#0, 278395)"}
+{"id": "MRO/2013/page_39.pdf-1", "direct": {"kind": "yes", "value": null}, "program": "greater(76%, 63%)"}
+{"id": "SLG/2001/page_48.pdf-1", "direct": {"kind": "no", "value": null}, "program": "greater(-4096, 891)"}
+{"id": "MSI/2007/page_70.pdf-3", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "PPG/2018/page_85.pdf-1", "direct": {"kind": "yes", "value": null}, "program": "greater(291, 180)"}
+{"id": "PPG/2012/page_29.pdf-1", "direct": {"kind": "number", "value": 1073}, "program": "add(358, 355), add(#0, 360)"}
+{"id": "GS/2012/page_142.pdf-3", "direct": {"kind": "percent", "value": -16.23}, "program": "subtract(24296, 29002), divide(#0, 29002)"}
+{"id": "CME/2017/page_89.pdf-1", "direct": {"kind": "percent", "value": -2.1}, "program": "subtract(32.9%, 35.0%)"}
+{"id": "CME/2017/page_89.pdf-2", "direct": {"kind": "percent", "value": 3.4}, "program": "subtract(36.3%, 32.9%)"}
+{"id": "AON/2007/page_171.pdf-4", "direct": {"kind": "percent", "value": 60.0}, "program": "subtract(24, 15), divide(#0, 15)"}
+{"id": "ETR/2015/page_17.pdf-1", "direct": {"kind": "percent", "value": 1.639}, "program": "subtract(5829, 5735), divide(#0, 5735)"}
+{"id": "GS/2012/page_142.pdf-1", "direct": {"kind": "percent", "value": -20.48}, "program": "subtract(27885, 35066), divide(#0, 35066)"}
+{"id": "LMT/2012/page_73.pdf-1", "direct": {"kind": "number", "value": 0.597}, "program": "divide(8.0, 13.4)"}
+{"id": "MS/2013/page_139.pdf-2", "direct": {"kind": "number", "value": 2413}, "program": "add(1597, 816)"}
+{"id": "ILMN/2008/page_86.pdf-1", "direct": {"kind": "percent", "value": 11.24}, "program": "subtract(23778, 21376), divide(#0, 21376)"}
+{"id": "GS/2017/page_86.pdf-3", "direct": {"kind": "number", "value": 70843}, "program": "subtract(1341016, 1270173)"}
+{"id": "EL/2008/page_59.pdf-2", "direct": {"kind": "percent", "value": 51.28}, "program": "divide(34, 66.3)"}
+{"id": "CE/2016/page_19.pdf-4", "direct": {"kind": "percent", "value": 38.37}, "program": "subtract(119, 86), divide(#0, 86)"}
+{"id": "JKHY/2019/page_18.pdf-1", "direct": {"kind": "percent", "value": 17.27}, "program": "subtract(177.26, 151.16), divide(#0, 151.16)"}
+{"id": "SNA/2007/page_69.pdf-2", "direct": {"kind": "percent", "value": 2.976}, "program": "subtract(17.3, 16.8), divide(#0, 16.8)"}
+{"id": "L/2009/page_84.pdf-2", "direct": {"kind": "percent", "value": -37.0}, "program": "subtract(80.74, 128.16), divide(#0, 128.16)"}
+{"id": "FBHS/2017/page_22.pdf-2", "direct": {"kind": "number", "value": 792.5}, "program": "multiply(5283.3, 15%)"}
+{"id": "IPG/2006/page_77.pdf-1", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "AAL/2015/page_114.pdf-1", "direct": {"kind": "percent", "value": 65.27}, "program": "divide(1733, 2655)"}
+{"id": "AMT/2014/page_149.pdf-1", "direct": {"kind": "yes", "value": null}, "program": "subtract(11.2, 15.9)"}
+{"id": "C/2009/page_63.pdf-4", "direct": {"kind": "percent", "value": 97.21}, "program": "divide(59656, 61368)"}
+{"id": "GS/2014/page_40.pdf-2", "direct": {"kind": "percent", "value": -2.121}, "program": "subtract(22469, 22956), divide(#0, 22956)"}
+{"id": "HOLX/2008/page_143.pdf-2", "direct": {"kind": "percent", "value": 3.128}, "program": "divide(6900, 220600)"}
+{"id": "ALXN/2016/page_153.pdf-1", "direct": {"kind": "number", "value": 3081}, "program": "add(2014, 150), add(#0, 175), add(#1, 2756)"}
+{"id": "MRK/2013/page_3.pdf-2", "direct": {"kind": "percent", "value": -1.623}, "program": "subtract(47267, 48047), divide(#0, 48047)"}
+{"id": "RL/2008/page_23.pdf-2", "direct": {"kind": "percent", "value": 2.532}, "program": "divide(4, 158)"}
+{"id": "AAL/2010/page_72.pdf-4", "direct": {"kind": "percent", "value": 3.804}, "program": "subtract(708, 736), divide(#0, 736)"}
+{"id": "ZBH/2008/page_57.pdf-3", "direct": {"kind": "percent", "value": 76.0}, "program": "add(531.8, 243.5), divide(#0, 1020.1)"}
+{"id": "AMT/2016/page_125.pdf-4", "direct": {"kind": "number", "value": 6.3}, "program": "add(9.2, 3.2), add(#0, 6.5), divide(#1, const_3)"}
+{"id": "DISCA/2011/page_49.pdf-2", "direct": {"kind": "percent", "value": 117.56}, "program": "subtract(217.56, const_100), divide(#0, const_100)"}
+{"id": "AES/2001/page_85.pdf-4", "direct": {"kind": "percent", "value": 8.172}, "program": "divide(1819, 22258)"}
+{"id": "ETR/2017/page_143.pdf-3", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "MSI/2014/page_76.pdf-2", "direct": {"kind": "percent", "value": -6.667}, "program": "subtract(1.4, 1.5), divide(#0, 1.5)"}
+{"id": "BLK/2017/page_121.pdf-2", "direct": {"kind": "percent", "value": 0.5356}, "program": "divide(27, 5041)"}
+{"id": "UPS/2016/page_114.pdf-1", "direct": {"kind": "number", "value": -6}, "program": "subtract(68, 74)"}
+{"id": "AMT/2003/page_27.pdf-1", "direct": {"kind": "percent", "value": 33.33}, "program": "divide(10000, 30000)"}
+{"id": "CE/2013/page_16.pdf-2", "direct": {"kind": "percent", "value": 6.41}, "program": "subtract(83, 78), divide(#0, 78)"}
+{"id": "MKTX/2012/page_42.pdf-3", "direct": {"kind": "number", "value": 9.48}, "program": "subtract(29.26, 19.78)"}
+{"id": "PNC/2012/page_174.pdf-4", "direct": {"kind": "number", "value": 1167.0}, "program": "add(587, 580)"}
+{"id": "PPG/2008/page_52.pdf-2", "direct": {"kind": "percent", "value": 10.1}, "program": "subtract(99, 89), divide(#0, 99)"}
+{"id": "ADBE/1999/page_64.pdf-2", "direct": {"kind": "percent", "value": 50.0}, "program": "multiply(0.4, const_1000), divide(#0, 772)"}
+{"id": "IPG/2006/page_77.pdf-3", "direct": {"kind": "percent", "value": 11.11}, "program": "subtract(250.0, 250.0), divide(#0, 250.0)"}
+{"id": "RSG/2012/page_93.pdf-2", "direct": {"kind": "percent", "value": 41.43}, "program": "subtract(29.7, 21.0), divide(#0, 21.0)"}
+{"id": "JPM/2018/page_90.pdf-3", "direct": {"kind": "number", "value": 2229188}, "program": "multiply(2229188, const_1)"}
+{"id": "BKNG/2016/page_33.pdf-3", "direct": {"kind": "percent", "value": 115.27}, "program": "subtract(313.45, const_100), divide(#0, const_100), subtract(198.18, const_100), divide(#2, const_100), subtract(#1, #3)"}
+{"id": "PNC/2012/page_68.pdf-5", "direct": {"kind": "percent", "value": 20.9}, "program": "divide(772, 3693)"}
+{"id": "C/2009/page_63.pdf-2", "direct": {"kind": "percent", "value": 56.37}, "program": "divide(47162, 83659)"}
+{"id": "CB/2008/page_229.pdf-3", "direct": {"kind": "percent", "value": 9.77}, "program": "divide(684, 7001)"}
+{"id": "HIG/2011/page_53.pdf-4", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "BLL/2006/page_67.pdf-1", "direct": {"kind": "percent", "value": 32.33}, "program": "divide(259.5, 802.6)"}
+{"id": "GS/2013/page_63.pdf-3", "direct": {"kind": "number", "value": 2751}, "program": "subtract(78467, 75716)"}
+{"id": "C/2008/page_22.pdf-3", "direct": {"kind": "percent", "value": 16.52}, "program": "divide(96, 581)"}
+{"id": "HIG/2004/page_140.pdf-2", "direct": {"kind": "number", "value": 324}, "program": "add(30, 294)"}
+{"id": "FIS/2016/page_9.pdf-1", "direct": {"kind": "percent", "value": 80.08}, "program": "subtract(4250, 2360), divide(#0, 2360)"}
+{"id": "C/2008/page_22.pdf-1", "direct": {"kind": "percent", "value": 36.83}, "program": "subtract(581, 367), divide(#0, 581)"}
+{"id": "TMUS/2017/page_29.pdf-1", "direct": {"kind": "number", "value": 21311.48}, "program": "divide(1300000, 61)"}
+{"id": "GPN/2010/page_89.pdf-1", "direct": {"kind": "percent", "value": 47.1}, "program": "subtract(762, 518), divide(#0, 518)"}
+{"id": "BLL/2010/page_37.pdf-4", "direct": {"kind": "number", "value": 765.2}, "program": "add(515.2, 250)"}
+{"id": "HOLX/2007/page_126.pdf-1", "direct": {"kind": "number", "value": 32100}, "program": "add(12300, 17000), add(#0, 2800)"}
+{"id": "GS/2013/page_149.pdf-1", "direct": {"kind": "percent", "value": -20.47}, "program": "subtract(22176, 27885), divide(#0, 27885)"}
+{"id": "AWK/2012/page_117.pdf-3", "direct": {"kind": "number", "value": 40.264}, "program": "subtract(158578, 118314)"}
+{"id": "CDNS/2015/page_30.pdf-1", "direct": {"kind": "percent", "value": 17.61}, "program": "subtract(117.61, 100), divide(#0, const_100)"}
+{"id": "AAL/2014/page_15.pdf-1", "direct": {"kind": "percent", "value": 28.95}, "program": "divide(32800, 113300)"}
+{"id": "DRE/2008/page_46.pdf-4", "direct": {"kind": "percent", "value": -31.42}, "program": "subtract(22.7, 33.1), divide(#0, 33.1)"}
+{"id": "INTC/2015/page_41.pdf-3", "direct": {"kind": "percent", "value": 35.91}, "program": "divide(17.2, 47.9)"}
+{"id": "BLK/2014/page_120.pdf-1", "direct": {"kind": "percent", "value": 52.04}, "program": "divide(613, 1178)"}
+{"id": "GS/2013/page_85.pdf-3", "direct": {"kind": "percent", "value": 27.3}, "program": "divide(46984, 172095)"}
+{"id": "C/2018/page_175.pdf-1", "direct": {"kind": "percent", "value": 25.35}, "program": "subtract(5301, 4229), divide(#0, 4229)"}
+{"id": "GS/2012/page_189.pdf-4", "direct": {"kind": "percent", "value": -2.797}, "program": "subtract(109669, 112824), divide(#0, 112824)"}
+{"id": "CMCSA/2015/page_112.pdf-1", "direct": {"kind": "number", "value": -530.0}, "program": "subtract(1171, 1701)"}
+{"id": "GIS/2019/page_68.pdf-2", "direct": {"kind": "percent", "value": 1.696}, "program": "subtract(17057.4, 16772.9), divide(#0, 16772.9)"}
+{"id": "LMT/2014/page_91.pdf-4", "direct": {"kind": "number", "value": 0.15413}, "program": "divide(2070, 13430)"}
+{"id": "D/2002/page_87.pdf-1", "direct": {"kind": "number", "value": 70.0}, "program": "add(34, 23), add(#0, 13)"}
+{"id": "IP/2006/page_30.pdf-2", "direct": {"kind": "percent", "value": 6.485}, "program": "divide(465, 7170)"}
+{"id": "MMM/2013/page_75.pdf-1", "direct": {"kind": "number", "value": 1.0861}, "program": "divide(517, 476)"}
+{"id": "AAL/2013/page_172.pdf-3", "direct": {"kind": "percent", "value": 15.65}, "program": "divide(849, 5424)"}
+{"id": "AMT/2007/page_127.pdf-4", "direct": {"kind": "percent", "value": 35.83}, "program": "subtract(33.93, 24.98), divide(#0, 24.98)"}
+{"id": "SLB/2012/page_56.pdf-2", "direct": {"kind": "number", "value": 78}, "program": "add(27, 37), add(#0, 14)"}
+{"id": "LMT/2015/page_89.pdf-3", "direct": {"kind": "percent", "value": 4.1705}, "program": "subtract(11.24, 10.79), divide(#0, 10.79)"}
+{"id": "AES/2002/page_128.pdf-4", "direct": {"kind": "number", "value": 25.33}, "program": "add(54, 58), add(#0, 54), divide(#1, const_3)"}
+{"id": "VRTX/2006/page_111.pdf-2", "direct": {"kind": "percent", "value": 9.242}, "program": "divide(19733, 213520)"}
+{"id": "AON/2007/page_171.pdf-3", "direct": {"kind": "number", "value": 67.0}, "program": "table_average(net unrealized investment gains, none)"}
+{"id": "ETFC/2011/page_144.pdf-1", "direct": {"kind": "number", "value": 1.692}, "program": "divide(110000, 65000)"}
+{"id": "AES/2001/page_33.pdf-3", "direct": {"kind": "number", "value": 50.725}, "program": "add(60.15, 41.30), divide(#0, const_2)"}
+{"id": "DRE/2008/page_46.pdf-3", "direct": {"kind": "number", "value": 139.8}, "program": "table_average(basic net income available for common shareholders, none), divide(#0, const_1000)"}
+{"id": "DVN/2014/page_87.pdf-2", "direct": {"kind": "number", "value": 932.0}, "program": "multiply(932, 0.44%)"}
+{"id": "AMT/2016/page_49.pdf-4", "direct": {"kind": "number", "value": 2792124.42}, "program": "divide(427195037, 153)"}
+{"id": "AMT/2007/page_127.pdf-1", "direct": {"kind": "percent", "value": -43.34}, "program": "subtract(5.15, 9.09), divide(#0, 9.09)"}
+{"id": "VNO/2014/page_57.pdf-2", "direct": {"kind": "percent", "value": 105.0}, "program": "subtract(205, 100)"}
+{"id": "AMT/2008/page_94.pdf-1", "direct": {"kind": "percent", "value": 45.3}, "program": "divide(1962822, 4333146)"}
+{"id": "PNC/2015/page_93.pdf-1", "direct": {"kind": "percent", "value": 40.88}, "program": "divide(3321, 8124)"}
+{"id": "IPG/2017/page_92.pdf-4", "direct": {"kind": "percent", "value": 45.08}, "program": "divide(121.0, 268.4)"}
+{"id": "ETR/2004/page_281.pdf-2", "direct": {"kind": "percent", "value": 62.95}, "program": "divide(12.0, 19064), multiply(#0, const_1000)"}
+{"id": "ETFC/2012/page_43.pdf-2", "direct": {"kind": "percent", "value": 115.2}, "program": "subtract(-19.8, -9.2), divide(#0, -9.2)"}
+{"id": "AAL/2013/page_172.pdf-2", "direct": {"kind": "number", "value": 2.672}, "program": "divide(3329, 1246)"}
+{"id": "DISH/2011/page_122.pdf-1", "direct": {"kind": "number", "value": 174239}, "program": "subtract(153258, 86080)"}
+{"id": "MSI/2012/page_87.pdf-3", "direct": {"kind": "number", "value": 33.085}, "program": "add(30.56, 35.61), divide(#0, const_2)"}
+{"id": "MSI/2008/page_69.pdf-3", "direct": {"kind": "percent", "value": 9.478}, "program": "divide(2690, 28383)"}
+{"id": "FIS/2016/page_9.pdf-2", "direct": {"kind": "percent", "value": 18.72}, "program": "subtract(4566, 3846), divide(#0, 3846)"}
+{"id": "ADBE/2008/page_74.pdf-4", "direct": {"kind": "percent", "value": 20.0}, "program": "divide(const_1, 5)"}
+{"id": "MRO/2003/page_45.pdf-1", "direct": {"kind": "number", "value": 82.855}, "program": "table_sum(asphalt, none), divide(#0, const_1000)"}
+{"id": "AAPL/2006/page_100.pdf-2", "direct": {"kind": "number", "value": 480}, "program": "multiply(480, const_1)"}
+{"id": "RSG/2016/page_139.pdf-1", "direct": {"kind": "percent", "value": 17.32}, "program": "subtract(48.56, 41.39), divide(#0, 41.39)"}
+{"id": "RSG/2013/page_123.pdf-2", "direct": {"kind": "percent", "value": 10.48}, "program": "subtract(5.27, 4.77), divide(#0, 4.77)"}
+{"id": "UNP/2009/page_42.pdf-2", "direct": {"kind": "number", "value": 2061}, "program": "subtract(2975, 914)"}
+{"id": "AMT/2016/page_125.pdf-2", "direct": {"kind": "percent", "value": 282.55}, "program": "subtract(107551, 28114), divide(#0, 28114)"}
+{"id": "AMT/2014/page_149.pdf-2", "direct": {"kind": "number", "value": 33.458}, "program": "add(28524, 4934), divide(#0, const_1000)"}
+{"id": "AAPL/2006/page_131.pdf-1", "direct": {"kind": "number", "value": 599768}, "program": "add(149768, 450000)"}
+{"id": "C/2015/page_96.pdf-3", "direct": {"kind": "number", "value": -32.1}, "program": "subtract(336.5, 368.6)"}
+{"id": "AON/2018/page_87.pdf-3", "direct": {"kind": "number", "value": 229.0}, "program": "add(279, 280), add(#0, 278), divide(#1, const_3)"}
+{"id": "DVN/2014/page_87.pdf-1", "direct": {"kind": "percent", "value": 446.7}, "program": "subtract(164, 30), divide(#0, 30)"}
+{"id": "GIS/2018/page_110.pdf-1", "direct": {"kind": "number", "value": 708.1}, "program": "add(540.8, 167.3)"}
+{"id": "UNP/2006/page_15.pdf-1", "direct": {"kind": "percent", "value": 81.84}, "program": "add(27318, 5021), divide(26466, #0)"}
+{"id": "C/2018/page_175.pdf-2", "direct": {"kind": "percent", "value": 53.82}, "program": "divide(4229, 7857)"}
+{"id": "ANSS/2012/page_93.pdf-1", "direct": {"kind": "percent", "value": 33.26}, "program": "divide(265436, 798018)"}
+{"id": "STT/2011/page_69.pdf-1", "direct": {"kind": "percent", "value": 53.98}, "program": "divide(156, 289)"}
+{"id": "AES/2001/page_85.pdf-2", "direct": {"kind": "number", "value": 14.75}, "program": "multiply(200, 7.375%)"}
+{"id": "LMT/2014/page_91.pdf-3", "direct": {"kind": "number", "value": 10.0}, "program": "subtract(200, 190)"}
+{"id": "GIS/2017/page_31.pdf-4", "direct": {"kind": "number", "value": 1.438}, "program": "divide(21, 14.6)"}
+{"id": "HUM/2017/page_118.pdf-1", "direct": {"kind": "percent", "value": 2.597}, "program": "subtract(77, 75), divide(#0, 77)"}
+{"id": "ABMD/2006/page_43.pdf-1", "direct": {"kind": "percent", "value": 88.93}, "program": "divide(4819, 5419)"}
+{"id": "ANET/2015/page_156.pdf-1", "direct": {"kind": "yes", "value": null}, "program": "divide(5754, const_1000), greater(43.9, #0)"}
+{"id": "MRO/2006/page_93.pdf-3", "direct": {"kind": "percent", "value": 34.91}, "program": "subtract(711, 527), divide(#0, 527)"}
+{"id": "AES/2010/page_227.pdf-1", "direct": {"kind": "percent", "value": 68.34}, "program": "divide(3152, 4612)"}
+{"id": "BLL/2010/page_35.pdf-2", "direct": {"kind": "percent", "value": -49.83}, "program": "subtract(318.5, 634.9), divide(#0, 634.9)"}
+{"id": "NCLH/2018/page_97.pdf-1", "direct": {"kind": "percent", "value": 16.61}, "program": "subtract(37.2, 31.9), divide(#0, 31.9)"}
+{"id": "GS/2015/page_171.pdf-1", "direct": {"kind": "percent", "value": -2.433}, "program": "subtract(86069, 88215), divide(#0, 88215)"}
+{"id": "ETR/2003/page_157.pdf-1", "direct": {"kind": "percent", "value": 33.17}, "program": "divide(4900, 14773)"}
+{"id": "CME/2010/page_123.pdf-5", "direct": {"kind": "number", "value": 373.15}, "program": "multiply(1211143, 308.10), divide(#0, const_1000000)"}
+{"id": "RSG/2012/page_93.pdf-1", "direct": {"kind": "number", "value": -2.8}, "program": "subtract(45.3, 48.1)"}
+{"id": "C/2009/page_197.pdf-1", "direct": {"kind": "percent", "value": 9.375}, "program": "subtract(9.6, 8.7), divide(#0, 9.6)"}
+{"id": "JPM/2008/page_117.pdf-2", "direct": {"kind": "number", "value": 70}, "program": "add(32, 38)"}
+{"id": "EMR/2017/page_78.pdf-2", "direct": {"kind": "number", "value": 251599.67}, "program": "multiply(4999, 50.33)"}
+{"id": "FIS/2012/page_48.pdf-4", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "MRO/2011/page_108.pdf-2", "direct": {"kind": "number", "value": 7231.0}, "program": "table_sum(development costs incurred during the period, none)"}
+{"id": "PNC/2012/page_174.pdf-2", "direct": {"kind": "number", "value": 1167.0}, "program": "add(587, 580)"}
+{"id": "MAS/2012/page_26.pdf-2", "direct": {"kind": "percent", "value": 25.93}, "program": "subtract(79.90, 63.45), divide(#0, 63.45)"}
+{"id": "UPS/2007/page_49.pdf-4", "direct": {"kind": "percent", "value": 12.03}, "program": "add(619, 1782), add(#0, 10527), add(#1, 8026), add(#2, 3828), add(#3, 3465), add(#4, 562), divide(3465, #5)"}
+{"id": "UNP/2011/page_33.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "UPS/2007/page_49.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "MRO/2003/page_84.pdf-2", "direct": {"kind": "percent", "value": 39.02}, "program": "subtract(57, 41), divide(#0, 41)"}
+{"id": "PPG/2018/page_85.pdf-2", "direct": {"kind": "percent", "value": 11.03}, "program": "subtract(151, 136), divide(#0, 136)"}
+{"id": "UPS/2007/page_49.pdf-3", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "UNP/2009/page_42.pdf-1", "direct": {"kind": "number", "value": 2.272727}, "program": "divide(100, 44)"}
+{"id": "ECL/2017/page_79.pdf-2", "direct": {"kind": "percent", "value": 64.1}, "program": "divide(511.7, 798.3)"}
+{"id": "LMT/2012/page_73.pdf-4", "direct": {"kind": "percent", "value": -3.632}, "program": "subtract(323.7, 335.9), divide(#0, 335.9)"}
+{"id": "MO/2014/page_62.pdf-1", "direct": {"kind": "percent", "value": 11.828}, "program": "subtract(5058, 4523), divide(#0, 4523)"}
+{"id": "ECL/2017/page_69.pdf-2", "direct": {"kind": "percent", "value": 12.28}, "program": "subtract(7167.1, 6383.0), divide(#0, 6383.0)"}
+{"id": "MRO/2017/page_96.pdf-4", "direct": {"kind": "percent", "value": 3.75}, "program": "subtract(8.25%, 4.50%)"}
+{"id": "JPM/2018/page_90.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "ETR/2004/page_239.pdf-1", "direct": {"kind": "percent", "value": 8.415}, "program": "divide(35.9, 426.6)"}
+{"id": "AMT/2012/page_50.pdf-4", "direct": {"kind": "number", "value": 46.0}, "program": "multiply(27524, 72.62), multiply(489390, 74.22), multiply(102400, 74.83), add(#0, #1), add(#3, #2)"}
+{"id": "AAL/2013/page_18.pdf-1", "direct": {"kind": "percent", "value": 2.776}, "program": "subtract(8959, 8717), divide(#0, 8717)"}
+{"id": "JPM/2010/page_281.pdf-1", "direct": {"kind": "percent", "value": 47.72}, "program": "divide(214.8, 450.1)"}
+{"id": "LMT/2012/page_73.pdf-2", "direct": {"kind": "percent", "value": -3.383}, "program": "subtract(328.4, 339.9), divide(#0, 339.9)"}
+{"id": "AMT/2008/page_107.pdf-3", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "KHC/2018/page_132.pdf-1", "direct": {"kind": "number", "value": 10}, "program": "add(5, 2), add(#0, 3)"}
+{"id": "AES/2002/page_128.pdf-1", "direct": {"kind": "percent", "value": 8.284}, "program": "divide(14, 169)"}
+{"id": "PKG/2002/page_52.pdf-2", "direct": {"kind": "number", "value": 58.92}, "program": "multiply(6474102, 9.10), divide(#0, const_1000000)"}
+{"id": "DISH/2010/page_117.pdf-2", "direct": {"kind": "percent", "value": 9.772}, "program": "divide(75970, 777443)"}
+{"id": "AAPL/2006/page_100.pdf-4", "direct": {"kind": "percent", "value": 27}, "program": "table_min(effective tax rate, none)"}
+{"id": "SLG/2011/page_91.pdf-6", "direct": {"kind": "percent", "value": 6.75}, "program": "subtract(2912456, 2728290), divide(#0, 2728290)"}
+{"id": "DRE/2007/page_56.pdf-3", "direct": {"kind": "number", "value": 223990.0}, "program": "table_average(basic net income available for common shareholders, none)"}
+{"id": "MRK/2013/page_125.pdf-2", "direct": {"kind": "number", "value": -309.67}, "program": "table_average(settlements, none)"}
+{"id": "ZBH/2007/page_67.pdf-1", "direct": {"kind": "percent", "value": -88.64}, "program": "subtract(1.0, 8.8), divide(#0, 8.8)"}
+{"id": "ETR/2016/page_374.pdf-4", "direct": {"kind": "percent", "value": 1.829}, "program": "divide(12.9, 705.4)"}
+{"id": "CME/2010/page_123.pdf-1", "direct": {"kind": "percent", "value": 0.4912}, "program": "divide(5978, 1217121)"}
+{"id": "UAA/2016/page_42.pdf-1", "direct": {"kind": "number", "value": 0.4024762}, "program": "divide(817388, 2030900)"}
+{"id": "GPN/2018/page_94.pdf-2", "direct": {"kind": "number", "value": 117624.84}, "program": "multiply(1084, 108.51)"}
+{"id": "BLL/2011/page_32.pdf-1", "direct": {"kind": "percent", "value": 13.12}, "program": "subtract(8630.9, 7630.0), divide(#0, 7630.0)"}
+{"id": "ETR/2011/page_17.pdf-1", "direct": {"kind": "percent", "value": -2.91}, "program": "subtract(4904, 5051), divide(#0, 5051)"}
+{"id": "AAL/2013/page_18.pdf-4", "direct": {"kind": "number", "value": 25012.05}, "program": "divide(8304, 33.2%)"}
+{"id": "DG/2007/page_67.pdf-2", "direct": {"kind": "number", "value": 10.2}, "program": "add(0.2, 9.4), add(#0, 0.6)"}
+{"id": "ADI/2010/page_80.pdf-1", "direct": {"kind": "percent", "value": 6.358}, "program": "subtract(1840, 1730), divide(#0, 1730)"}
+{"id": "SNA/2007/page_49.pdf-2", "direct": {"kind": "number", "value": 58378378}, "program": "divide(64.8, 1.11)"}
+{"id": "AAL/2014/page_15.pdf-3", "direct": {"kind": "number", "value": 1.878}, "program": "divide(61600, 32800)"}
+{"id": "CME/2010/page_69.pdf-4", "direct": {"kind": "number", "value": 329.5}, "program": "subtract(750.0, 420.5)"}
+{"id": "AMT/2016/page_125.pdf-3", "direct": {"kind": "number", "value": -3833}, "program": "subtract(28114, 31947)"}
+{"id": "HWM/2015/page_173.pdf-2", "direct": {"kind": "percent", "value": 70.16}, "program": "subtract(-29, -8), divide(#0, 63)"}
+{"id": "BKNG/2016/page_33.pdf-4", "direct": {"kind": "percent", "value": 213.45}, "program": "subtract(313.45, 100.00), divide(#0, 100.00)"}
+{"id": "AAL/2013/page_18.pdf-2", "direct": {"kind": "percent", "value": -3.438}, "program": "subtract(3.09, 3.20), divide(#0, 3.20)"}
+{"id": "PKG/2005/page_74.pdf-4", "direct": {"kind": "number", "value": 3772}, "program": "add(2408, 1364)"}
+{"id": "ETR/2008/page_298.pdf-2", "direct": {"kind": "number", "value": 750}, "program": "add(500, 750)"}
+{"id": "ILMN/2003/page_58.pdf-1", "direct": {"kind": "percent", "value": -56.19}, "program": "subtract(43.81, 100), divide(#0, const_100)"}
+{"id": "JPM/2015/page_82.pdf-2", "direct": {"kind": "percent", "value": 46.51}, "program": "divide(43510, 93543)"}
+{"id": "STT/2011/page_69.pdf-3", "direct": {"kind": "percent", "value": 67.31}, "program": "divide(105, 156)"}
+{"id": "MRO/2013/page_19.pdf-2", "direct": {"kind": "number", "value": 2821}, "program": "subtract(3057, 236)"}
+{"id": "ABMD/2007/page_78.pdf-1", "direct": {"kind": "percent", "value": 74.0}, "program": "table_average(expected volatility, none)"}
+{"id": "ETFC/2018/page_153.pdf-2", "direct": {"kind": "number", "value": 1.1667}, "program": "multiply(4.7, const_1000), divide(7, #0)"}
+{"id": "INTC/2013/page_31.pdf-3", "direct": {"kind": "percent", "value": 114.0}, "program": "subtract(214, 100), divide(#0, const_100)"}
+{"id": "SNA/2013/page_34.pdf-1", "direct": {"kind": "number", "value": 1.1477}, "program": "divide(223.82, 195.02)"}
+{"id": "ADI/2011/page_61.pdf-1", "direct": {"kind": "number", "value": 18.75}, "program": "multiply(375, 5.0%)"}
+{"id": "ALLE/2015/page_24.pdf-2", "direct": {"kind": "number", "value": 5.9}, "program": "subtract(8.8, 2.9)"}
+{"id": "JKHY/2017/page_26.pdf-3", "direct": {"kind": "number", "value": 203.87}, "program": "table_average(peer group, none)"}
+{"id": "UNP/2006/page_15.pdf-2", "direct": {"kind": "percent", "value": 52.95}, "program": "divide(27318, 51596)"}
+{"id": "GS/2012/page_189.pdf-1", "direct": {"kind": "number", "value": 20704}, "program": "greater(20704, 19251), table_max(tier 1 capital, none)"}
+{"id": "ECL/2016/page_52.pdf-3", "direct": {"kind": "percent", "value": 9.179}, "program": "divide(861, 9379)"}
+{"id": "MAS/2012/page_26.pdf-3", "direct": {"kind": "percent", "value": 92.49}, "program": "subtract(92.49, const_100), divide(#0, const_100)"}
+{"id": "AWK/2017/page_148.pdf-2", "direct": {"kind": "percent", "value": 11.71}, "program": "subtract(1135, 1016), divide(#0, 1016)"}
+{"id": "GS/2017/page_86.pdf-1", "direct": {"kind": "percent", "value": 40.0}, "program": "divide(2.0%, 5.0%)"}
+{"id": "FIS/2017/page_64.pdf-1", "direct": {"kind": "percent", "value": -4.138}, "program": "subtract(1830, 1909), divide(#0, 1909)"}
+{"id": "MMM/2007/page_23.pdf-2", "direct": {"kind": "number", "value": 1.591}, "program": "divide(210, 132)"}
+{"id": "FIS/2016/page_9.pdf-3", "direct": {"kind": "percent", "value": 45.99}, "program": "divide(4250, 9241)"}
+{"id": "AON/2018/page_87.pdf-2", "direct": {"kind": "number", "value": 2.0}, "program": "subtract(12, 10)"}
+{"id": "FIS/2016/page_31.pdf-4", "direct": {"kind": "percent", "value": 211.81}, "program": "subtract(311.81, const_100), divide(#0, const_100)"}
+{"id": "GPN/2014/page_92.pdf-2", "direct": {"kind": "number", "value": 365.4316}, "program": "multiply(8945694, 40.85), divide(#0, const_1000000)"}
+{"id": "JPM/2009/page_175.pdf-4", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "UNP/2016/page_52.pdf-1", "direct": {"kind": "percent", "value": 81.24}, "program": "divide(26053, 32070)"}
+{"id": "DVN/2015/page_79.pdf-1", "direct": {"kind": "number", "value": 10.87}, "program": "subtract(81.05, 70.18)"}
+{"id": "C/2018/page_175.pdf-4", "direct": {"kind": "percent", "value": 25.7}, "program": "divide(2435, 9475)"}
+{"id": "ILMN/2008/page_86.pdf-2", "direct": {"kind": "percent", "value": 85.71}, "program": "subtract(2.6, 1.4), divide(#0, 1.4)"}
+{"id": "ETR/2003/page_157.pdf-2", "direct": {"kind": "percent", "value": 19.64}, "program": "divide(2902, 14773)"}
+{"id": "GS/2014/page_165.pdf-4", "direct": {"kind": "percent", "value": 52.06}, "program": "divide(8368, 16075)"}
+{"id": "INTC/2013/page_31.pdf-2", "direct": {"kind": "percent", "value": -22.0}, "program": "subtract(214, 236), divide(#0, const_100)"}
+{"id": "ETR/2008/page_298.pdf-1", "direct": {"kind": "number", "value": 22.5}, "program": "multiply(375, 6.00%)"}
+{"id": "HOLX/2006/page_100.pdf-2", "direct": {"kind": "percent", "value": 6.07}, "program": "divide(1900, 31300)"}
+{"id": "CME/2017/page_40.pdf-3", "direct": {"kind": "number", "value": 1.77919}, "program": "divide(370.32, 208.14)"}
+{"id": "JPM/2015/page_82.pdf-1", "direct": {"kind": "percent", "value": 45.88}, "program": "divide(43634, 95112)"}
+{"id": "HII/2015/page_121.pdf-4", "direct": {"kind": "percent", "value": 7.473}, "program": "divide(144, 1927)"}
+{"id": "STT/2009/page_25.pdf-1", "direct": {"kind": "percent", "value": -43.33}, "program": "subtract(85, 150), divide(#0, 150)"}
+{"id": "DG/2005/page_44.pdf-1", "direct": {"kind": "percent", "value": -7.937}, "program": "subtract(5.8, 6.3), divide(#0, 6.3)"}
+{"id": "AWK/2017/page_148.pdf-3", "direct": {"kind": "percent", "value": 11.71}, "program": "subtract(1135, 1016), divide(#0, 1016)"}
+{"id": "PNC/2012/page_65.pdf-2", "direct": {"kind": "number", "value": 49080}, "program": "subtract(49447, 367)"}
+{"id": "AMT/2006/page_104.pdf-1", "direct": {"kind": "number", "value": 3540009}, "program": null}
+{"id": "IPG/2008/page_72.pdf-4", "direct": {"kind": "percent", "value": 88.58}, "program": "divide(131.8, 148.8)"}
+{"id": "NWS/2019/page_116.pdf-1", "direct": {"kind": "number", "value": 28}, "program": "subtract(210, 182)"}
+{"id": "LMT/2015/page_89.pdf-1", "direct": {"kind": "percent", "value": 6.942}, "program": null}
+{"id": "CDW/2015/page_93.pdf-2", "direct": {"kind": "number", "value": -0.0179}, "program": "divide(17.3, 156.6), divide(21.9, 170.6), subtract(#0, #1)"}
+{"id": "CE/2016/page_19.pdf-2", "direct": {"kind": "number", "value": 33}, "program": "subtract(119, 86)"}
+{"id": "AON/2007/page_175.pdf-1", "direct": {"kind": "number", "value": -71}, "program": "subtract(63, 134)"}
+{"id": "GPN/2010/page_87.pdf-2", "direct": {"kind": "percent", "value": 25.53}, "program": "subtract(18.1, 6.3), subtract(14.6, 5.2), subtract(#0, #1), divide(#2, #1)"}
+{"id": "FIS/2017/page_64.pdf-2", "direct": {"kind": "percent", "value": 29.46}, "program": "divide(38, 129)"}
+{"id": "BLK/2015/page_124.pdf-2", "direct": {"kind": "number", "value": 405.0}, "program": "add(136, 132), add(#0, 137)"}
+{"id": "DVN/2014/page_87.pdf-3", "direct": {"kind": "number", "value": 1.636571}, "program": "divide(1432, 875)"}
+{"id": "WRK/2018/page_107.pdf-3", "direct": {"kind": "number", "value": 197.5}, "program": "add(127.1, 70.4)"}
+{"id": "GS/2014/page_51.pdf-1", "direct": {"kind": "percent", "value": -6.063}, "program": null}
+{"id": "ETR/2015/page_17.pdf-3", "direct": {"kind": "percent", "value": 3.208}, "program": "divide(187, 5829)"}
+{"id": "MS/2013/page_139.pdf-1", "direct": {"kind": "yes", "value": null}, "program": "greater(538, 503)"}
+{"id": "UPS/2010/page_52.pdf-1", "direct": {"kind": "percent", "value": 5.663}, "program": "divide(1334, 23556)"}
+{"id": "LMT/2016/page_49.pdf-3", "direct": {"kind": "number", "value": 6823.33}, "program": "table_average(net sales, none)"}
+{"id": "ETR/2016/page_23.pdf-4", "direct": {"kind": "number", "value": 5675}, "program": "subtract(5829, 154)"}
+{"id": "JPM/2014/page_122.pdf-2", "direct": {"kind": "percent", "value": 5.988}, "program": "subtract(438861, 414067), divide(#0, 414067)"}
+{"id": "DISH/2011/page_122.pdf-2", "direct": {"kind": "percent", "value": 12.27}, "program": "divide(28663, 233584)"}
+{"id": "ETR/2016/page_150.pdf-4", "direct": {"kind": "number", "value": 32.8}, "program": "add(10.6, 11), add(#0, 11.2)"}
+{"id": "SNA/2013/page_83.pdf-2", "direct": {"kind": "percent", "value": -1.6942}, "program": "subtract(243.7, 247.9), divide(#0, 247.9)"}
+{"id": "BLL/2011/page_32.pdf-4", "direct": {"kind": "percent", "value": 13.7}, "program": "subtract(7630.0, 6710.4), divide(#0, 6710.4)"}
+{"id": "CMCSA/2008/page_36.pdf-1", "direct": {"kind": "percent", "value": 16.92}, "program": "divide(1014, 5993)"}
+{"id": "AMT/2005/page_102.pdf-2", "direct": {"kind": "percent", "value": -5.085}, "program": "subtract(16.8, 17.7), divide(#0, 17.7)"}
+{"id": "HII/2015/page_121.pdf-3", "direct": {"kind": "number", "value": 6957}, "program": "table_sum(sales and service revenues, none)"}
+{"id": "AMT/2008/page_107.pdf-2", "direct": {"kind": "percent", "value": -65.05}, "program": "subtract(7327, 20963), divide(#0, 20963)"}
+{"id": "MRO/2004/page_46.pdf-2", "direct": {"kind": "number", "value": 39671}, "program": "add(5145, 34526)"}
+{"id": "BLK/2012/page_33.pdf-2", "direct": {"kind": "percent", "value": 27.4}, "program": "subtract(534648, 419651), divide(#0, 419651)"}
+{"id": "RSG/2009/page_140.pdf-2", "direct": {"kind": "percent", "value": 32.82}, "program": "subtract(6.49, 4.36), divide(#0, 6.49)"}
+{"id": "JPM/2009/page_175.pdf-3", "direct": {"kind": "number", "value": 1.302757}, "program": "divide(121417, 93200)"}
+{"id": "ZBH/2015/page_57.pdf-1", "direct": {"kind": "percent", "value": 31.25}, "program": "divide(14.5, 46.4)"}
+{"id": "DRE/2007/page_56.pdf-1", "direct": {"kind": "percent", "value": 50.03}, "program": "subtract(217692, 145095), divide(#0, 145095)"}
+{"id": "MSI/2007/page_70.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "PNC/2008/page_122.pdf-1", "direct": {"kind": "percent", "value": 11.74}, "program": "divide(250, 2129)"}
+{"id": "ETR/2016/page_374.pdf-1", "direct": {"kind": "number", "value": 58.2}, "program": "multiply(19.4, const_3)"}
+{"id": "DISCA/2011/page_49.pdf-4", "direct": {"kind": "no", "value": null}, "program": null}
+{"id": "CME/2017/page_40.pdf-4", "direct": {"kind": "yes", "value": null}, "program": "greater(370.32, 208.14)"}
+{"id": "RSG/2018/page_135.pdf-2", "direct": {"kind": "percent", "value": 43.33}, "program": "subtract(17%, 30%), divide(#0, 30%)"}
+{"id": "DISH/2011/page_122.pdf-4", "direct": {"kind": "number", "value": 30.0}, "program": "multiply(30, const_1)"}
+{"id": "GS/2018/page_78.pdf-1", "direct": {"kind": "number", "value": 149}, "program": "table_min(alternative investments, none)"}
+{"id": "PNC/2012/page_68.pdf-3", "direct": {"kind": "number", "value": 100.5}, "program": "table_average(other, none)"}
+{"id": "GIS/2015/page_62.pdf-1", "direct": {"kind": "number", "value": -4.7403}, "program": "divide(-36.5, 7.7)"}
+{"id": "DVN/2015/page_79.pdf-2", "direct": {"kind": "number", "value": 2.927}, "program": "table_average(contractual term (years), none)"}
+{"id": "CME/2010/page_69.pdf-3", "direct": {"kind": "number", "value": 27.3175}, "program": "multiply(612.5, 4.46%)"}
+{"id": "ABMD/2012/page_79.pdf-2", "direct": {"kind": "number", "value": 1473}, "program": "multiply(1473, const_1)"}
+{"id": "ANSS/2016/page_47.pdf-1", "direct": {"kind": "percent", "value": 3.079}, "program": "divide(4278, 40859)"}
+{"id": "ETR/2008/page_298.pdf-4", "direct": {"kind": "percent", "value": -79.12}, "program": "subtract(11589, 55509), divide(#0, 55509)"}
+{"id": "DISCA/2014/page_64.pdf-3", "direct": {"kind": "yes", "value": null}, "program": "greater(316.21, 165.76)"}
+{"id": "DXC/2018/page_56.pdf-1", "direct": {"kind": "percent", "value": 78.41}, "program": "divide(17944, 22885)"}
+{"id": "GS/2015/page_171.pdf-3", "direct": {"kind": "percent", "value": 40.56}, "program": "multiply(69.80, const_1000), divide(#0, 172099)"}
+{"id": "DVN/2012/page_77.pdf-3", "direct": {"kind": "number", "value": 6.378}, "program": "divide(3189, 500)"}
+{"id": "V/2010/page_28.pdf-1", "direct": {"kind": "number", "value": 44.9035}, "program": "divide(2793, 62.2)"}
+{"id": "SNA/2013/page_84.pdf-3", "direct": {"kind": "percent", "value": 2.726}, "program": "divide(14.9, 546.5)"}
+{"id": "INTC/2013/page_31.pdf-1", "direct": {"kind": "number", "value": 0.822}, "program": "divide(157, 191)"}
+{"id": "BLL/2006/page_67.pdf-3", "direct": {"kind": "percent", "value": 51.22}, "program": "divide(411.1, 802.6)"}
+{"id": "PNC/2012/page_174.pdf-1", "direct": {"kind": "percent", "value": 20.53}, "program": "divide(587, 2859)"}
+{"id": "MRO/2003/page_45.pdf-3", "direct": {"kind": "percent", "value": 3.743}, "program": "subtract(776, 748), divide(#0, 748)"}
+{"id": "CB/2008/page_229.pdf-1", "direct": {"kind": "percent", "value": -55.44}, "program": "subtract(684, 1535), divide(#0, 1535)"}
+{"id": "SNA/2013/page_84.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "AMT/2016/page_125.pdf-1", "direct": {"kind": "number", "value": 79437}, "program": "subtract(107551, 28114)"}
+{"id": "ETR/2017/page_372.pdf-3", "direct": {"kind": "percent", "value": 0.3261}, "program": "subtract(705.4, 703.1), divide(#0, 705.4)"}
+{"id": "ETR/2004/page_239.pdf-2", "direct": {"kind": "number", "value": 46.4}, "program": "subtract(426.6, 380.2)"}
+{"id": "GS/2014/page_165.pdf-3", "direct": {"kind": "number", "value": 494.0}, "program": "subtract(8368, 7874)"}
+{"id": "MKTX/2004/page_99.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "STT/2011/page_69.pdf-4", "direct": {"kind": "percent", "value": 65.74}, "program": "divide(190, 289)"}
+{"id": "ZBH/2009/page_58.pdf-3", "direct": {"kind": "percent", "value": -44.12}, "program": "subtract(26.6, 47.6), divide(#0, 47.6)"}
+{"id": "MRO/2013/page_39.pdf-3", "direct": {"kind": "percent", "value": 3.091}, "program": "subtract(98.05, 95.11), divide(#0, 95.11)"}
+{"id": "C/2015/page_96.pdf-2", "direct": {"kind": "number", "value": -34.1}, "program": "subtract(378.5, 412.6)"}
+{"id": "PM/2017/page_32.pdf-2", "direct": {"kind": "number", "value": 11.0}, "program": "subtract(3.79%, 3.68%), multiply(#0, const_100)"}
+{"id": "IP/2009/page_84.pdf-2", "direct": {"kind": "percent", "value": 5.366}, "program": "subtract(216, 205), divide(#0, 205)"}
+{"id": "GPN/2013/page_87.pdf-4", "direct": {"kind": "number", "value": 170}, "program": "add(79, 91)"}
+{"id": "JPM/2018/page_90.pdf-4", "direct": {"kind": "number", "value": 14.0}, "program": "subtract(2.50%, 2.36%), multiply(#0, const_10000)"}
+{"id": "MRO/2006/page_93.pdf-2", "direct": {"kind": "no", "value": null}, "program": "greater(527, 711)"}
+{"id": "AAL/2015/page_114.pdf-2", "direct": {"kind": "percent", "value": 7.4953}, "program": "divide(199, 2655)"}
+{"id": "HOLX/2007/page_93.pdf-1", "direct": {"kind": "number", "value": 57.23}, "program": "multiply(2590898, 22.08), divide(#0, const_1000000)"}
+{"id": "DXC/2018/page_56.pdf-2", "direct": {"kind": "percent", "value": 8.783}, "program": "divide(2010, 22885)"}
+{"id": "FIS/2016/page_45.pdf-1", "direct": {"kind": "percent", "value": 70.2}, "program": "subtract(1925, 1131), divide(#0, 1131)"}
+{"id": "RSG/2016/page_135.pdf-1", "direct": {"kind": "number", "value": 2.571}, "program": "divide(72%, 28%)"}
+{"id": "UPS/2012/page_32.pdf-2", "direct": {"kind": "percent", "value": -5.61}, "program": "subtract(121.46, const_100), subtract(127.07, const_100), subtract(#0, #1), divide(#2, const_100)"}
+{"id": "DRE/2005/page_30.pdf-1", "direct": {"kind": "number", "value": 1.719}, "program": "divide(16.5, 9.6)"}
+{"id": "ETFC/2012/page_43.pdf-3", "direct": {"kind": "number", "value": 2.0}, "program": "subtract(16.9, 14.9)"}
+{"id": "ETR/2016/page_374.pdf-3", "direct": {"kind": "number", "value": 9.1}, "program": "subtract(705.4, 696.3)"}
+{"id": "LMT/2014/page_50.pdf-3", "direct": {"kind": "percent", "value": 0.1567}, "program": "subtract(13.1%, 13.0%)"}
+{"id": "MSI/2012/page_87.pdf-1", "direct": {"kind": "percent", "value": 31.5}, "program": "table_average(expected volatility, none)"}
+{"id": "DRE/2005/page_30.pdf-2", "direct": {"kind": "number", "value": 10.626}, "program": "add(10543, 83), divide(#0, const_1000)"}
+{"id": "GS/2013/page_220.pdf-3", "direct": {"kind": "percent", "value": 136.2}, "program": "subtract(236.20, const_100), divide(#0, const_100)"}
+{"id": "MSI/2008/page_69.pdf-1", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "GS/2013/page_85.pdf-2", "direct": {"kind": "number", "value": 179.345}, "program": "add(184.07, 174.62), divide(#0, const_2)"}
+{"id": "MAR/2004/page_45.pdf-1", "direct": {"kind": "number", "value": 68.0}, "program": "subtract(1770, 1702)"}
+{"id": "JPM/2005/page_80.pdf-2", "direct": {"kind": "number", "value": -292}, "program": "add(265, -557)"}
+{"id": "FIS/2016/page_45.pdf-3", "direct": {"kind": "percent", "value": 70.2}, "program": "subtract(1925, 1131), divide(#0, 1131)"}
+{"id": "TFX/2017/page_78.pdf-2", "direct": {"kind": "percent", "value": 67.988}, "program": "add(1708928, 3629455), divide(3629455, #0)"}
+{"id": "CB/2010/page_103.pdf-1", "direct": {"kind": "percent", "value": 18.96}, "program": "subtract(1983, 1667), divide(#0, 1667)"}
+{"id": "HUM/2017/page_118.pdf-4", "direct": {"kind": "number", "value": 81.67}, "program": "add(75, 77), add(#0, 93), divide(#1, const_3)"}
+{"id": "WRK/2018/page_107.pdf-1", "direct": {"kind": "percent", "value": 19.23}, "program": "subtract(127.1, 106.6), divide(#0, 106.6)"}
+{"id": "SNA/2013/page_83.pdf-3", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "WRK/2018/page_107.pdf-5", "direct": {"kind": "percent", "value": -14.64}, "program": "subtract(127.1, 148.9), divide(#0, 148.9)"}
+{"id": "ETR/2017/page_372.pdf-2", "direct": {"kind": "percent", "value": 2.254}, "program": "add(703.1, 18.2), subtract(#0, 705.4), divide(#1, 705.4)"}
+{"id": "ADBE/2008/page_89.pdf-1", "direct": {"kind": "number", "value": -62259}, "program": "subtract(139549, 201808)"}
+{"id": "C/2018/page_176.pdf-2", "direct": {"kind": "number", "value": 952671768.1}, "program": "multiply(12896599, 73.87)"}
+{"id": "DRE/2007/page_56.pdf-2", "direct": {"kind": "number", "value": 1.5633}, "program": "divide(217692, 139255)"}
+{"id": "HUM/2017/page_118.pdf-3", "direct": {"kind": "percent", "value": 26.34}, "program": "add(64, 54), add(#0, 52), add(#1, 19), add(#2, 16), divide(54, #3)"}
+{"id": "AON/2018/page_87.pdf-1", "direct": {"kind": "percent", "value": 40.0}, "program": "subtract(77, 55), divide(#0, 55)"}
+{"id": "IP/2009/page_45.pdf-2", "direct": {"kind": "percent", "value": 21.04}, "program": "divide(199, 946)"}
+{"id": "AON/2010/page_86.pdf-2", "direct": {"kind": "percent", "value": 18.05}, "program": "divide(890, 4932)"}
+{"id": "HOLX/2008/page_143.pdf-1", "direct": {"kind": "number", "value": 23.352}, "program": "divide(205500, 8800)"}
+{"id": "MRO/2003/page_84.pdf-4", "direct": {"kind": "number", "value": 3.5}, "program": "add(6, 1), divide(#0, const_2)"}
+{"id": "UNP/2009/page_35.pdf-1", "direct": {"kind": "number", "value": 92}, "program": "subtract(83, 79), add(83, #0), add(#1, #0)"}
+{"id": "AMT/2012/page_118.pdf-3", "direct": {"kind": "percent", "value": 14.27}, "program": "divide(83539, const_1000), divide(#0, 585.3)"}
+{"id": "MMM/2015/page_93.pdf-1", "direct": {"kind": "number", "value": 4.815}, "program": "divide(987, 205)"}
+{"id": "PKG/2002/page_52.pdf-1", "direct": {"kind": "number", "value": 29.89}, "program": "multiply(6569200, 4.55), divide(#0, const_1000000)"}
+{"id": "MRO/2008/page_45.pdf-2", "direct": {"kind": "percent", "value": 58.04}, "program": "divide(1451, 2500)"}
+{"id": "UNP/2011/page_24.pdf-2", "direct": {"kind": "percent", "value": 14.25}, "program": "divide(837, 5873)"}
+{"id": "WRK/2018/page_107.pdf-2", "direct": {"kind": "number", "value": 197.5}, "program": "add(127.1, 70.4)"}
+{"id": "SNA/2007/page_49.pdf-1", "direct": {"kind": "number", "value": 218.5}, "program": "add(231.1, 203.4), add(#0, 221.1), divide(#1, const_3)"}
+{"id": "UNP/2011/page_24.pdf-1", "direct": {"kind": "yes", "value": null}, "program": "multiply(3.6, const_1000), greater(#0, 1917)"}
+{"id": "GIS/2017/page_31.pdf-3", "direct": {"kind": "number", "value": 1171}, "program": "add(505, 165), add(#0, 501)"}
+{"id": "MRO/2013/page_39.pdf-2", "direct": {"kind": "percent", "value": 3.091}, "program": "subtract(98.05, 95.11), divide(#0, 95.11)"}
+{"id": "JPM/2015/page_137.pdf-2", "direct": {"kind": "percent", "value": 44.18}, "program": "divide(26363, 59677)"}
+{"id": "FIS/2016/page_31.pdf-3", "direct": {"kind": "percent", "value": 98.18}, "program": "divide(198.18, 100), multiply(#0, 100000)"}
+{"id": "ILMN/2008/page_82.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "MAS/2017/page_27.pdf-1", "direct": {"kind": "percent", "value": 218.46}, "program": "subtract(318.46, const_100), divide(#0, const_100)"}
+{"id": "HOLX/2007/page_93.pdf-2", "direct": {"kind": "percent", "value": 88.02}, "program": "divide(2590898, 2943694)"}
+{"id": "GS/2014/page_165.pdf-1", "direct": {"kind": "percent", "value": 49.08}, "program": "divide(7874, 16044)"}
+{"id": "MAR/2018/page_43.pdf-1", "direct": {"kind": "percent", "value": 15.695}, "program": "divide(2073, 13208)"}
+{"id": "AMT/2006/page_104.pdf-4", "direct": {"kind": "number", "value": 253907}, "program": "divide(253907, 3543016)"}
+{"id": "IP/2006/page_38.pdf-2", "direct": {"kind": "percent", "value": 18.22}, "program": "divide(129, 708)"}
+{"id": "ETR/2004/page_212.pdf-3", "direct": {"kind": "number", "value": -42.4}, "program": "subtract(931.3, 973.7)"}
+{"id": "UNP/2015/page_56.pdf-2", "direct": {"kind": "percent", "value": 81.24}, "program": "divide(26064, 32084)"}
+{"id": "DRE/2012/page_40.pdf-1", "direct": {"kind": "percent", "value": 46.8}, "program": "subtract(26643, 50079), divide(#0, 50079)"}
+{"id": "JPM/2010/page_273.pdf-1", "direct": {"kind": "percent", "value": 66.65}, "program": "divide(16568, 24859)"}
+{"id": "ALLE/2015/page_24.pdf-1", "direct": {"kind": "percent", "value": 18.42}, "program": "divide(2.8, 15.2)"}
+{"id": "AES/2002/page_128.pdf-3", "direct": {"kind": "percent", "value": 17.75}, "program": "divide(30, 169)"}
+{"id": "SLG/2011/page_91.pdf-5", "direct": {"kind": "percent", "value": 6.593}, "program": "divide(153644, 2330532)"}
+{"id": "KHC/2018/page_132.pdf-2", "direct": {"kind": "percent", "value": 8.654}, "program": "divide(2.7, 31.2)"}
+{"id": "GS/2012/page_142.pdf-2", "direct": {"kind": "number", "value": 29002}, "program": "table_max(collateral posted, none)"}
+{"id": "SNA/2013/page_34.pdf-3", "direct": {"kind": "percent", "value": 53.24}, "program": "subtract(153.24, const_100), divide(#0, const_100)"}
+{"id": "BKNG/2016/page_33.pdf-1", "direct": {"kind": "number", "value": 1.44754}, "program": "divide(313.45, 216.54)"}
+{"id": "AWK/2013/page_122.pdf-4", "direct": {"kind": "number", "value": 22415}, "program": "subtract(40620, 18205)"}
+{"id": "JPM/2015/page_137.pdf-4", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "IPG/2017/page_92.pdf-3", "direct": {"kind": "percent", "value": 29.43}, "program": "divide(79.0, 268.4)"}
+{"id": "RSG/2010/page_57.pdf-1", "direct": {"kind": "number", "value": 1.307692}, "program": "divide(850.0, 650.0)"}
+{"id": "K/2006/page_52.pdf-3", "direct": {"kind": "percent", "value": 14.768}, "program": "subtract(1410.5, 1229.0), divide(#0, 1229.0)"}
+{"id": "RCL/2016/page_6.pdf-2", "direct": {"kind": "percent", "value": 34.39}, "program": "divide(173000, 503000)"}
+{"id": "ZBH/2015/page_57.pdf-3", "direct": {"kind": "number", "value": 1.0}, "program": "subtract(33.9, 32.9)"}
+{"id": "STT/2014/page_54.pdf-2", "direct": {"kind": "percent", "value": -11.4}, "program": "subtract(101, 114), divide(#0, 114)"}
+{"id": "STT/2007/page_111.pdf-4", "direct": {"kind": "percent", "value": 10.34}, "program": "subtract(558368, 506032), divide(#0, 506032)"}
+{"id": "SNA/2013/page_34.pdf-2", "direct": {"kind": "percent", "value": 45.51}, "program": "subtract(145.51, const_100), divide(#0, const_100)"}
+{"id": "MRK/2013/page_125.pdf-1", "direct": {"kind": "percent", "value": 3.46}, "program": "subtract(4425, 4277), divide(#0, 4277)"}
+{"id": "CDNS/2018/page_66.pdf-2", "direct": {"kind": "percent", "value": 20.13}, "program": "add(91640, 2638), subtract(#0, 8349), divide(#1, 426932)"}
+{"id": "DVN/2018/page_35.pdf-1", "direct": {"kind": "number", "value": 10.4}, "program": "divide(156, 15)"}
+{"id": "C/2008/page_22.pdf-4", "direct": {"kind": "number", "value": 704.0}, "program": "add(581, 123)"}
+{"id": "AMT/2007/page_127.pdf-3", "direct": {"kind": "percent", "value": 63.05}, "program": "subtract(24.98, 15.32), divide(#0, 15.32)"}
+{"id": "AES/2001/page_85.pdf-3", "direct": {"kind": "percent", "value": 57.53}, "program": "divide(12806, 22258)"}
+{"id": "L/2009/page_84.pdf-1", "direct": {"kind": "percent", "value": 60.62}, "program": "subtract(160.62, const_100), divide(#0, const_100)"}
+{"id": "ETR/2016/page_150.pdf-3", "direct": {"kind": "number", "value": 56.3}, "program": "add(10.6, 11), add(#0, 11.2), add(#1, 11.6), add(#2, 11.9)"}
+{"id": "CE/2016/page_19.pdf-1", "direct": {"kind": "number", "value": 283}, "program": "add(78, 119), add(#0, 86)"}
+{"id": "AMT/2006/page_113.pdf-3", "direct": {"kind": "number", "value": -364}, "program": "subtract(301, 665)"}
+{"id": "CDW/2015/page_70.pdf-1", "direct": {"kind": "number", "value": -61.1}, "program": "multiply(-61.1, const_1)"}
+{"id": "NCLH/2018/page_97.pdf-2", "direct": {"kind": "percent", "value": 0.9709}, "program": "subtract(270.4, 267.8), divide(#0, 267.8)"}
+{"id": "AWK/2017/page_148.pdf-4", "direct": {"kind": "percent", "value": 58.97}, "program": "subtract(1.24%, 0.78%), divide(#0, 0.78%)"}
+{"id": "C/2009/page_63.pdf-1", "direct": {"kind": "number", "value": 2.222}, "program": "divide(160, 72)"}
+{"id": "AWK/2018/page_146.pdf-2", "direct": {"kind": "number", "value": 77.14}, "program": "divide(54, 0.7)"}
+{"id": "LMT/2015/page_89.pdf-4", "direct": {"kind": "percent", "value": 0.6857}, "program": "divide(48, 7.0), divide(#0, const_1000)"}
+{"id": "PNC/2014/page_111.pdf-1", "direct": {"kind": "number", "value": 0.044}, "program": "subtract(2.6, 2.6)"}
+{"id": "VRTX/2006/page_111.pdf-1", "direct": {"kind": "percent", "value": -7.394}, "program": "subtract(26.3, 28.4), divide(#0, 28.4)"}
+{"id": "CDNS/2018/page_66.pdf-3", "direct": {"kind": "number", "value": 85929}, "program": "add(91640, 2638), subtract(#0, 8349)"}
+{"id": "BKR/2017/page_56.pdf-2", "direct": {"kind": "percent", "value": 14.24}, "program": "multiply(7.0, const_1000), divide(997, #0)"}
+{"id": "JPM/2009/page_175.pdf-2", "direct": {"kind": "number", "value": 305261}, "program": "subtract(384102, 78841)"}
+{"id": "JKHY/2017/page_26.pdf-2", "direct": {"kind": "percent", "value": 130.1}, "program": "divide(322.60, 271.10)"}
+{"id": "CB/2010/page_103.pdf-2", "direct": {"kind": "percent", "value": 0.3385}, "program": "subtract(2075, 2068), divide(#0, 2068)"}
+{"id": "STT/2007/page_111.pdf-1", "direct": {"kind": "percent", "value": 8.639}, "program": "subtract(572.93, 527.37), divide(#0, 527.37)"}
+{"id": "ETR/2016/page_150.pdf-2", "direct": {"kind": "number", "value": 327.0}, "program": "add(353, 6), subtract(#0, 32)"}
+{"id": "V/2008/page_180.pdf-1", "direct": {"kind": "percent", "value": 22.01}, "program": "divide(1088, 4944)"}
+{"id": "SLB/2015/page_59.pdf-1", "direct": {"kind": "percent", "value": 86.0}, "program": "divide(8.6, 10)"}
+{"id": "UNP/2016/page_52.pdf-2", "direct": {"kind": "percent", "value": 16.24}, "program": "divide(3543, 21813)"}
+{"id": "INTC/2015/page_41.pdf-1", "direct": {"kind": "percent", "value": 85.54}, "program": "divide(47.9, 56.0)"}
+{"id": "AMT/2003/page_102.pdf-4", "direct": {"kind": "percent", "value": 6.25}, "program": "multiply(6.25%, const_1)"}
+{"id": "PKG/2005/page_74.pdf-3", "direct": {"kind": "percent", "value": 36.16}, "program": "divide(1364, 3772)"}
+{"id": "MRO/2003/page_84.pdf-1", "direct": {"kind": "percent", "value": -10.0}, "program": "subtract(50%, 60%)"}
+{"id": "LKQ/2016/page_87.pdf-2", "direct": {"kind": "percent", "value": 25.59}, "program": "subtract(211.5, 168.4), divide(#0, 168.4)"}
+{"id": "GS/2012/page_121.pdf-2", "direct": {"kind": "percent", "value": -2.828}, "program": "subtract(377677, 388669), divide(#0, 388669)"}
+{"id": "MAR/2004/page_45.pdf-2", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "AMT/2007/page_127.pdf-2", "direct": {"kind": "percent", "value": 34.95}, "program": "subtract(5.02%, 3.72%), divide(#0, 3.72%)"}
+{"id": "LMT/2016/page_49.pdf-1", "direct": {"kind": "percent", "value": -2.393}, "program": "subtract(6608, 6770), divide(#0, 6770)"}
+{"id": "JPM/2015/page_137.pdf-3", "direct": {"kind": "number", "value": 42500}, "program": "subtract(59677, 17177)"}
+{"id": "K/2006/page_52.pdf-1", "direct": {"kind": "percent", "value": 67.88}, "program": "divide(957.4, 1410.5)"}
+{"id": "GRMN/2008/page_85.pdf-1", "direct": {"kind": "number", "value": 143.9}, "program": "subtract(214.4, 70.5)"}
+{"id": "BDX/2018/page_106.pdf-1", "direct": {"kind": "percent", "value": -78.08}, "program": "subtract(-16, -73), divide(#0, -73)"}
+{"id": "LMT/2014/page_77.pdf-1", "direct": {"kind": "number", "value": 325.8}, "program": "table_average(weighted average common shares outstanding for diluted computations, none)"}
+{"id": "JKHY/2019/page_18.pdf-2", "direct": {"kind": "percent", "value": 140.29}, "program": "subtract(240.29, const_100), divide(#0, const_100)"}
+{"id": "ANSS/2012/page_93.pdf-2", "direct": {"kind": "percent", "value": 10.71}, "program": "subtract(9.3, 8.4), divide(#0, 8.4)"}
+{"id": "BLL/2010/page_37.pdf-1", "direct": {"kind": "percent", "value": -10.82}, "program": "subtract(559.7, 627.6), divide(#0, 627.6)"}
+{"id": "LMT/2014/page_77.pdf-4", "direct": {"kind": "number", "value": -1.9}, "program": "subtract(326.5, 328.4)"}
+{"id": "SNA/2012/page_110.pdf-1", "direct": {"kind": "percent", "value": -28.01}, "program": "subtract(509, 707), divide(#0, 707)"}
+{"id": "AAPL/2003/page_48.pdf-1", "direct": {"kind": "number", "value": 6.0}, "program": "subtract(7.2, 1.2)"}
+{"id": "GS/2013/page_149.pdf-2", "direct": {"kind": "percent", "value": -25.18}, "program": "subtract(18178, 24296), divide(#0, 24296)"}
+{"id": "PPG/2018/page_85.pdf-3", "direct": {"kind": "percent", "value": 30.93}, "program": "divide(90, 291)"}
+{"id": "HOLX/2009/page_151.pdf-3", "direct": {"kind": "number", "value": 3516}, "program": "multiply(150, 23.44)"}
+{"id": "ABMD/2012/page_79.pdf-3", "direct": {"kind": "percent", "value": 60.88}, "program": "subtract(64350, 40000), divide(#0, 40000)"}
+{"id": "IP/2009/page_84.pdf-3", "direct": {"kind": "percent", "value": 19.9}, "program": "divide(124, 623)"}
+{"id": "MO/2016/page_19.pdf-3", "direct": {"kind": "percent", "value": 43.69}, "program": "subtract(143.69, const_100), divide(#0, const_100)"}
+{"id": "BLK/2012/page_33.pdf-3", "direct": {"kind": "percent", "value": 27.4}, "program": "subtract(534648, 419651), divide(#0, 419651)"}
+{"id": "PPG/2018/page_85.pdf-4", "direct": {"kind": "percent", "value": 51.89}, "program": "divide(151, 291)"}
+{"id": "D/2002/page_87.pdf-3", "direct": {"kind": "percent", "value": 12.0}, "program": "subtract(84, 75), divide(#0, 75)"}
+{"id": "ABMD/2006/page_43.pdf-2", "direct": {"kind": "percent", "value": 88.93}, "program": "divide(4819, 5419)"}
+{"id": "ADI/2010/page_80.pdf-3", "direct": {"kind": "percent", "value": 9.405}, "program": "subtract(8690, 7943), divide(#0, 7943)"}
+{"id": "UNP/2016/page_52.pdf-3", "direct": {"kind": "percent", "value": 14.91}, "program": "table_sum(coal, none), table_sum(total operating revenues, none), divide(#0, #1)"}
+{"id": "ABMD/2008/page_86.pdf-3", "direct": {"kind": "percent", "value": -25.0}, "program": "subtract(168, 224), divide(#0, 224)"}
+{"id": "ALXN/2016/page_153.pdf-3", "direct": {"kind": "percent", "value": 2.256}, "program": "subtract(136, 133), divide(#0, 133)"}
+{"id": "NCLH/2018/page_64.pdf-3", "direct": {"kind": "percent", "value": 49.31}, "program": "add(248107, 433161), divide(#0, 1381518)"}
+{"id": "BLK/2014/page_120.pdf-3", "direct": {"kind": "percent", "value": -3.65}, "program": "subtract(132, 137), divide(#0, 137)"}
+{"id": "UNP/2015/page_56.pdf-3", "direct": {"kind": "percent", "value": 19.898}, "program": "divide(4489, 22560)"}
+{"id": "PPG/2006/page_42.pdf-3", "direct": {"kind": "percent", "value": 150.0}, "program": "subtract(10, 4), divide(#0, 4)"}
+{"id": "ANSS/2016/page_47.pdf-2", "direct": {"kind": "number", "value": 1.3707}, "program": "divide(40859, 29808)"}
+{"id": "BLK/2014/page_120.pdf-4", "direct": {"kind": "percent", "value": 3.008}, "program": "subtract(137, 133), divide(#0, 133)"}
+{"id": "ANSS/2012/page_93.pdf-3", "direct": {"kind": "number", "value": 76787}, "program": "table_max(united states, none), table_min(united states, none), subtract(#0, #1)"}
+{"id": "UNP/2018/page_74.pdf-3", "direct": {"kind": "percent", "value": 17.71}, "program": "divide(159, 898)"}
+{"id": "D/2002/page_87.pdf-4", "direct": {"kind": "percent", "value": -29.91}, "program": "subtract(75, 107), divide(#0, 107)"}
+{"id": "IP/2009/page_84.pdf-4", "direct": {"kind": "number", "value": 7.2}, "program": "add(3.5, 3.7)"}
+{"id": "UNP/2011/page_33.pdf-3", "direct": {"kind": "number", "value": 889.0}, "program": "subtract(18171, 17282)"}
+{"id": "IP/2006/page_35.pdf-3", "direct": {"kind": "percent", "value": 59.68}, "program": "divide(592, 992)"}
+{"id": "UNP/2018/page_74.pdf-4", "direct": {"kind": "percent", "value": 17.26}, "program": "divide(155, 898)"}
+{"id": "IP/2006/page_35.pdf-4", "direct": {"kind": "number", "value": 204.0}, "program": "subtract(558, 354)"}
+{"id": "BLK/2012/page_33.pdf-4", "direct": {"kind": "percent", "value": 26.86}, "program": null}
+{"id": "ABMD/2005/page_29.pdf-3", "direct": {"kind": "percent", "value": -12.33}, "program": "subtract(2.56%, 2.92%), divide(#0, 2.92%)"}
+{"id": "BDX/2018/page_106.pdf-2", "direct": {"kind": "number", "value": 11.0}, "program": "table_max(losses on undesignated foreign exchange derivatives net, none), table_min(losses on undesignated foreign exchange derivatives net, none), subtract(#0, #1)"}
+{"id": "BLK/2015/page_124.pdf-3", "direct": {"kind": "percent", "value": 33.08}, "program": "add(134, 133), add(#0, 131), divide(#1, 1203)"}
+{"id": "BKR/2017/page_56.pdf-3", "direct": {"kind": "number", "value": 296.0}, "program": "add(1277, -466), add(#0, -515)"}
+{"id": "ADI/2019/page_29.pdf-1", "direct": {"kind": "number", "value": 8959853}, "program": "subtract(199231, 194849), multiply(#0, 109.00), subtract(342313, 338534), multiply(#2, 113.39), subtract(1023202, 949531), multiply(#4, 109.32), add(#1, #3), add(#6, #5)"}
+{"id": "ABMD/2005/page_29.pdf-4", "direct": {"kind": "percent", "value": 51.17}, "program": "subtract(3.87%, 2.56%), divide(#0, 2.56%)"}
+{"id": "ABMD/2012/page_79.pdf-4", "direct": {"kind": "percent", "value": 2.564}, "program": "subtract(66000, 64350), divide(#0, 64350)"}
+{"id": "TFX/2017/page_78.pdf-3", "direct": {"kind": "number", "value": 411906847.95}, "program": "multiply(3629455, 113.49)"}
+{"id": "PPG/2006/page_42.pdf-4", "direct": {"kind": "number", "value": 6.0}, "program": "subtract(10, 4)"}
+{"id": "IP/2009/page_45.pdf-3", "direct": {"kind": "number", "value": -24.0}, "program": "subtract(124, 148)"}
+{"id": "UNP/2007/page_25.pdf-3", "direct": {"kind": "number", "value": 253.0}, "program": "subtract(487, 234)"}
+{"id": "ALXN/2016/page_153.pdf-4", "direct": {"kind": "percent", "value": 5.68}, "program": "divide(175, 3081)"}
+{"id": "IP/2006/page_31.pdf-3", "direct": {"kind": "percent", "value": 8.207}, "program": "divide(373, 4545)"}
+{"id": "HOLX/2009/page_127.pdf-3", "direct": {"kind": "percent", "value": 34.02}, "program": "divide(2094800, 6156900)"}
+{"id": "ANSS/2012/page_93.pdf-4", "direct": {"kind": "number", "value": 3.9}, "program": "add(1.3, 1.3), add(#0, 1.3)"}
+{"id": "TFX/2015/page_89.pdf-3", "direct": {"kind": "number", "value": 7989}, "program": "add(6304, 1685)"}
+{"id": "IP/2006/page_30.pdf-3", "direct": {"kind": "percent", "value": 6.597}, "program": "divide(473, 7170)"}
+{"id": "VRTX/2006/page_111.pdf-3", "direct": {"kind": "number", "value": 0.04545}, "program": "divide(4000, 88000)"}
+{"id": "MO/2016/page_19.pdf-4", "direct": {"kind": "percent", "value": 53.55}, "program": "subtract(153.55, const_100), divide(#0, const_100)"}
+{"id": "ADI/2019/page_29.pdf-3", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "ABMD/2012/page_41.pdf-3", "direct": {"kind": "percent", "value": -24.45}, "program": "subtract(75.55, 100), divide(#0, 100)"}
+{"id": "UNP/2015/page_56.pdf-4", "direct": {"kind": "percent", "value": 19.97}, "program": "divide(4074, 20397)"}
+{"id": "BLK/2017/page_121.pdf-3", "direct": {"kind": "percent", "value": 13.62}, "program": "subtract(342, 301), divide(#0, 301)"}
+{"id": "MO/2014/page_62.pdf-3", "direct": {"kind": "percent", "value": 8.4928}, "program": "subtract(4535, 4180), divide(#0, 4180)"}
+{"id": "IP/2006/page_75.pdf-3", "direct": {"kind": "number", "value": 658.0}, "program": "add(217, 216), add(#0, 225)"}
+{"id": "BLK/2012/page_145.pdf-1", "direct": {"kind": "percent", "value": 30.77}, "program": "add(750, 1000), divide(#0, 5700)"}
+{"id": "PPG/2012/page_29.pdf-3", "direct": {"kind": "number", "value": 22.0}, "program": "subtract(56, 34)"}
+{"id": "NCLH/2018/page_64.pdf-4", "direct": {"kind": "number", "value": -57255}, "program": "subtract(165172, 222427)"}
+{"id": "PPG/2008/page_52.pdf-3", "direct": {"kind": "number", "value": -11.0}, "program": "subtract(99, 110)"}
+{"id": "UNP/2010/page_21.pdf-3", "direct": {"kind": "number", "value": 12255264}, "program": "multiply(3063816, const_4)"}
+{"id": "IP/2009/page_45.pdf-4", "direct": {"kind": "percent", "value": 88.82}, "program": "subtract(574, 304), divide(#0, 304)"}
+{"id": "UNP/2007/page_25.pdf-4", "direct": {"kind": "number", "value": 282.0}, "program": "subtract(516, 234)"}
+{"id": "IP/2006/page_38.pdf-3", "direct": {"kind": "percent", "value": 3.324}, "program": "divide(23, 692)"}
+{"id": "ABMD/2007/page_78.pdf-3", "direct": {"kind": "percent", "value": 26.63}, "program": "subtract(8.75, 6.91), divide(#0, 6.91)"}
+{"id": "IP/2006/page_38.pdf-4", "direct": {"kind": "percent", "value": 21.86}, "program": "add(692, 144), add(#0, 2329), divide(692, #1)"}
+{"id": "VRTX/2006/page_111.pdf-4", "direct": {"kind": "number", "value": 1.1284}, "program": "divide(61535, 54533)"}
+{"id": "BLK/2015/page_124.pdf-4", "direct": {"kind": "number", "value": 50}, "program": "multiply(50, const_1)"}
+{"id": "UNP/2006/page_15.pdf-3", "direct": {"kind": "percent", "value": 52.95}, "program": "divide(27318, 51596)"}
+{"id": "LKQ/2016/page_87.pdf-3", "direct": {"kind": "number", "value": 528.4}, "program": "add(211.5, 168.4), add(#0, 148.5)"}
+{"id": "UNP/2011/page_24.pdf-3", "direct": {"kind": "percent", "value": 102.4}, "program": "subtract(1415, 699), divide(#0, 699)"}
+{"id": "ABMD/2006/page_43.pdf-3", "direct": {"kind": "percent", "value": 87.27}, "program": "divide(1371, 1571)"}
+{"id": "UNP/2006/page_15.pdf-4", "direct": {"kind": "percent", "value": 51.84}, "program": "divide(27301, 52667)"}
+{"id": "MO/2014/page_39.pdf-3", "direct": {"kind": "percent", "value": 54.11}, "program": "divide(426.1, 787.5)"}
+{"id": "PPG/2008/page_52.pdf-4", "direct": {"kind": "percent", "value": -10.0}, "program": "subtract(99, 110), divide(#0, 110)"}
+{"id": "UNP/2011/page_33.pdf-4", "direct": {"kind": "number", "value": 1224.0}, "program": "subtract(17282, 16058)"}
+{"id": "BLK/2017/page_121.pdf-1", "direct": {"kind": "percent", "value": 34.36}, "program": "subtract(348, 259), divide(#0, 259)"}
+{"id": "PPG/2012/page_29.pdf-4", "direct": {"kind": "number", "value": 66.0}, "program": "subtract(122, 56)"}
+{"id": "LKQ/2016/page_87.pdf-4", "direct": {"kind": "percent", "value": 11.52}, "program": "divide(136462, 1184594)"}
+{"id": "CMCSA/2008/page_36.pdf-3", "direct": {"kind": "percent", "value": 54.69}, "program": "divide(2321, 4244)"}
+{"id": "NCLH/2018/page_97.pdf-3", "direct": {"kind": "percent", "value": 38.57}, "program": "divide(2549621, 6609866)"}
+{"id": "UNP/2009/page_42.pdf-3", "direct": {"kind": "percent", "value": 21.98}, "program": "divide(5312, 24166)"}
+{"id": "BKR/2017/page_56.pdf-4", "direct": {"kind": "number", "value": -312}, "program": "add(262, -472), add(#0, -102)"}
+{"id": "CMCSA/2015/page_112.pdf-3", "direct": {"kind": "number", "value": -530.0}, "program": "subtract(1171, 1701)"}
+{"id": "ABMD/2007/page_78.pdf-4", "direct": {"kind": "percent", "value": -14.16}, "program": "subtract(6.91, 8.05), divide(#0, 8.05)"}
+{"id": "UNP/2016/page_52.pdf-4", "direct": {"kind": "number", "value": 190.0}, "program": "table_max(chemicals, none), table_min(chemicals, none), subtract(#0, #1)"}
+{"id": "BLK/2012/page_145.pdf-3", "direct": {"kind": "percent", "value": 43.86}, "program": "add(750, 1000), add(#0, 750), divide(#1, 5700)"}
+{"id": "MO/2014/page_62.pdf-4", "direct": {"kind": "percent", "value": 11.8}, "program": "subtract(5070, 4535), divide(#0, 4535)"}
+{"id": "ABMD/2008/page_86.pdf-4", "direct": {"kind": "number", "value": 11.17}, "program": "add(5583333, 5583333), divide(#0, const_1000000)"}
+{"id": "CMCSA/2015/page_67.pdf-3", "direct": {"kind": "percent", "value": 52.57}, "program": "divide(3698, 7034)"}
+{"id": "IP/2006/page_75.pdf-4", "direct": {"kind": "percent", "value": 94.18}, "program": "divide(2329, 2473)"}
+{"id": "UNP/2010/page_21.pdf-4", "direct": {"kind": "number", "value": 3462694.66}, "program": "multiply(1205260, 89.92), multiply(1133106, 92.59), subtract(#0, #1)"}
+{"id": "MO/2014/page_39.pdf-4", "direct": {"kind": "percent", "value": 56.55}, "program": "divide(448.6, 793.3)"}
+{"id": "CMCSA/2015/page_112.pdf-4", "direct": {"kind": "number", "value": 0.1929}, "program": "divide(135, 700)"}
+{"id": "UNP/2011/page_24.pdf-4", "direct": {"kind": "unknown", "value": null}, "program": null}
+{"id": "ABMD/2012/page_41.pdf-4", "direct": {"kind": "percent", "value": -0.98}, "program": "subtract(99.02, 100), divide(#0, 100)"}
+{"id": "UNP/2009/page_42.pdf-4", "direct": {"kind": "percent", "value": 12.31}, "program": "divide(2975, 24166)"}
+{"id": "BDX/2018/page_106.pdf-3", "direct": {"kind": "number", "value": 90.67}, "program": "table_average(other income ( expense ) net, none)"}
+{"id": "HOLX/2009/page_127.pdf-4", "direct": {"kind": "number", "value": 27.81}, "program": "multiply(27.81, const_1)"}
+{"id": "IP/2006/page_30.pdf-4", "direct": {"kind": "number", "value": 3000}, "program": "add(1.5, 1.4), add(#0, 1.5)"}
