@@ -31,6 +31,11 @@ class Example:
     table: tuple[tuple[str, ...], ...]
     question: str
 
+    @property
+    def page(self) -> str:
+        """The report page, shared by all questions about it: the id minus its suffix."""
+        return self.id.rsplit("-", 1)[0]
+
 
 @dataclass(frozen=True)
 class Gold:

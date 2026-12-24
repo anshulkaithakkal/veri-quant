@@ -11,7 +11,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Anshul Kaithakkal" }]
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["anthropic>=2.25,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.9"]
