@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from veriquant.data import DATA_PATH, load_examples, load_gold
+from veriquant.data import TEST, load_examples, load_gold
 from veriquant.dsl import (
     DSLError,
     apply_op,
@@ -14,7 +14,7 @@ from veriquant.dsl import (
     table_op,
 )
 
-REAL_DATA = Path(__file__).parent.parent / DATA_PATH
+REAL_DATA = Path(__file__).parent.parent / TEST.path
 
 TABLE = (
     ("", "2019", "2018", "2017"),
