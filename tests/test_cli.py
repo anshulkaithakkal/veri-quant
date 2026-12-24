@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from fakes import FakeClient
-from veriquant import cli
+from veriquant import cli, data
 from veriquant.data import Example
 from veriquant.generate import generate, render
 from veriquant.llm import LLM
@@ -63,6 +63,25 @@ def test_ask_with_cross_check(client: FakeClient, tmp_path: Path, direct: int, c
     text = tmp_path / "report.txt"
     text.write_text("sales rose from 100 to 120 .", encoding="utf-8")
     assert cli.main(["ask", "change in sales?", "--text", str(text), "--cross-check"]) == code
+
+
+def test_ask_about_a_page_downloads_the_data_once(
+    client: FakeClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = Path(__file__).parent / "fixtures" / "mini_finqa.json"
+    page = next(iter(data.load_pages(fixture)))
+    downloads = []
+
+    def download(split: data.Split) -> None:
+        downloads.append(split.name)
+        split.path.write_bytes(fixture.read_bytes())
+
+    monkeypatch.setattr(data, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(data, "download", download)
+    client.texts = ['{"program": "add(const_1, const_1)"}'] * 2
+    for _ in range(2):
+        assert cli.main(["ask", "anything?", "--page", page]) == 0
+    assert downloads == ["test"]
 
 
 def test_ask_needs_a_report(capsys) -> None:

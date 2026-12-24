@@ -45,7 +45,7 @@ and others as 5, so for questions about percentages either form is accepted. The
 and the cross-check were settled on FinQA's dev split before the test set was run.
 
 `veriquant score` recomputes the table from the saved model output in `results/`,
-without an API key.
+without an API key. Run it from a clone of this repository.
 
 ### Retrieval
 
@@ -64,17 +64,21 @@ above uses the page FinQA supplies, not retrieval.
 Requires Python 3.11 or newer.
 
 ```
-git clone https://github.com/anshulkaithakkal/veri-quant
-cd veri-quant
-python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e .
-veriquant data                 # download FinQA, 25 MB
+pip install git+https://github.com/anshulkaithakkal/veri-quant
 ```
 
-Asking questions needs access to the Claude API: run `ant auth login`
+Asking questions needs access to the Claude API. Run `ant auth login`
 ([install the CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)),
-or set `ANTHROPIC_API_KEY`.
+set `ANTHROPIC_API_KEY`, or put `ANTHROPIC_API_KEY=...` in `.veriquant/.env` in your home
+folder. A `.env` file in the current folder works too.
+
+Then, from any folder:
+
+```
+veriquant ask "what is the net change in net revenue during 2015?" --page ETR/2016/page_23.pdf
+```
+
+The first question about a FinQA page downloads the test set (14 MB).
 
 Ask about your own table, with row names in the first column:
 
@@ -129,12 +133,15 @@ Programs use FinQA's own language: `add`, `subtract`, `multiply`, `divide`, `exp
 ## Development
 
 ```
+git clone https://github.com/anshulkaithakkal/veri-quant
+cd veri-quant
 pip install -e ".[dev]"
+veriquant data
 ruff check . && ruff format --check . && pytest
 ```
 
 The Postgres tests need `TEST_DATABASE_URL` and are skipped without it. To repeat the
-whole benchmark, run `veriquant eval`; replies are cached in `.cache/`.
+whole benchmark, run `veriquant eval`; replies are cached in `~/.veriquant`.
 
 ## License
 

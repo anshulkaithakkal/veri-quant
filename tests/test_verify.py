@@ -1,12 +1,11 @@
 import re
-from pathlib import Path
 
 import pytest
 
 from veriquant.data import TEST, Example, load_examples, load_gold
 from veriquant.verify import Reason, Verdict, cross_check, same_answer, verify
 
-REAL_DATA = Path(__file__).parent.parent / TEST.path
+REAL_DATA = TEST.path
 
 EXAMPLE = Example(
     id="ACME/2019/page_1.pdf-1",
