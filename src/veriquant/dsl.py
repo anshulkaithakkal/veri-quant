@@ -1,125 +1,153 @@
-"""Parse and execute FinQA DSL programs deterministically.
+"""Parse and execute FinQA programs.
 
-A program is a comma-separated list of steps, each `op(arg1, arg2)`, e.g.
+A program is a comma-separated list of steps, each `op(arg1, arg2)`:
 
     subtract(5829, 5735), divide(#0, 5735)
 
 `#k` refers to the result of step k (0-based, earlier steps only). The value of a
 program is the result of its last step.
 
-Program text comes from an LLM, so it is untrusted: never `eval()` it. Every
-failure on bad input is raised as `DSLError`, so callers catch exactly one type.
+Programs come from a language model, so they are untrusted: nothing here calls
+`eval`, and every failure is raised as `DSLError`.
 """
 
-from collections.abc import Sequence
+import math
+import re
+from collections.abc import Callable, Sequence
 
-OPS: frozenset[str] = frozenset({"add", "subtract", "multiply", "divide", "exp", "greater"})
-TABLE_OPS: frozenset[str] = frozenset({"table_sum", "table_average", "table_max", "table_min"})
-
-Step = tuple[str, tuple[str, str]]  # (op, (arg1, arg2)), args stripped of whitespace
+Step = tuple[str, tuple[str, str]]
 Value = float | str  # a str is only ever "yes" or "no" (from `greater`)
+Table = Sequence[Sequence[str]]
 
 
 class DSLError(ValueError):
-    """A program that cannot be parsed or executed. The only error this module raises."""
+    """A program that cannot be parsed or executed."""
+
+
+ARITHMETIC: dict[str, Callable[[float, float], Value]] = {
+    "add": lambda a, b: a + b,
+    "subtract": lambda a, b: a - b,
+    "multiply": lambda a, b: a * b,
+    "divide": lambda a, b: a / b,
+    "exp": lambda a, b: a**b,
+    "greater": lambda a, b: "yes" if a > b else "no",
+}
+TABLE: dict[str, Callable[[list[float]], float]] = {
+    "table_sum": math.fsum,
+    "table_average": lambda values: math.fsum(values) / len(values),
+    "table_max": max,
+    "table_min": min,
+}
+
+_STEP = re.compile(r"\s*(\w+)\s*\(([^()]*)\)\s*")
+_NUMBER = re.compile(r"[+-]?(?:\d+\.?\d*|\.\d+)", re.ASCII)
+_REF = re.compile(r"#(\d{1,4})", re.ASCII)
+_CONST = re.compile(r"const_(m?)(\d+(?:\.\d+)?)", re.ASCII)
 
 
 def split_steps(program: str) -> list[Step]:
-    """Split a program into steps.
+    """Split a program into `(op, (arg1, arg2))` steps, checking syntax only."""
+    steps: list[Step] = []
+    position = 0
+    while True:
+        match = _STEP.match(program, position)
+        if match is None:
+            raise DSLError(f"expected op(arg1, arg2) at {program[position : position + 40]!r}")
+        op = match[1]
+        if op not in ARITHMETIC and op not in TABLE:
+            raise DSLError(f"unknown operation {op!r}")
+        args = [arg.strip() for arg in match[2].split(",")]
+        if len(args) != 2:
+            raise DSLError(f"{op} takes 2 arguments, got {len(args)}")
+        steps.append((op, (args[0], args[1])))
 
-    The whole string must be consumed as `op(a, b)` steps joined by commas;
-    surrounding whitespace is allowed. Only syntax is checked here: whether an
-    argument is a valid number / ref / row name is decided later.
+        position = match.end()
+        if position == len(program):
+            return steps
+        if program[position] != ",":
+            raise DSLError(f"expected a comma at {program[position : position + 40]!r}")
+        position += 1
 
-    >>> split_steps("subtract(5829, 5735), divide(#0, 5735)")
-    [('subtract', ('5829', '5735')), ('divide', ('#0', '5735'))]
 
-    Raises:
-        DSLError: empty program, op not in OPS | TABLE_OPS, not exactly two
-            arguments, missing parenthesis, or leftover text (e.g. a trailing comma).
+def parse_number(text: str) -> float:
+    """Parse a plain decimal, with an optional trailing % that divides by 100.
+
+    `float` alone would also accept "nan", "inf", "1e5" and "1_000".
     """
-    raise NotImplementedError
+    digits = text.removesuffix("%")
+    if not _NUMBER.fullmatch(digits):
+        raise DSLError(f"not a number: {text!r}")
+    value = float(digits)
+    if not math.isfinite(value):
+        raise DSLError(f"number out of range: {text[:20]!r}...")
+    return value / 100 if text.endswith("%") else value
 
 
 def resolve_arg(arg: str, results: Sequence[Value]) -> float:
-    """Turn one arithmetic argument into a float.
+    """Turn an arithmetic argument (number, `#k` or `const_N`) into a float.
 
-    Accepted forms:
-        "123", "-4.5"     plain numbers
-        "8.75%"           percent, divided by 100 -> 0.0875
-        "#k"              results[k]; k must be < len(results) and that result
-                          must be a number, not "yes"/"no"
-        "const_N"         N            (e.g. const_100 -> 100.0)
-        "const_mN"        -N           (const_m1 -> -1.0)
-
-    `float()` alone is not enough: it also accepts "nan", "inf" and "1e400",
-    so the parsed value must be finite.
-
-    Raises:
-        DSLError: anything else, e.g. a row name, "none", "1,234", "abc", "nan",
-            "inf", a ref to a step that hasn't run, or a ref to a yes/no result.
+    `const_m1` is FinQA's spelling of -1.
     """
-    raise NotImplementedError
+    if ref := _REF.fullmatch(arg):
+        index = int(ref[1])
+        if index >= len(results):
+            raise DSLError(f"{arg} refers to a step that has not run")
+        value = results[index]
+        if isinstance(value, str):
+            raise DSLError(f"{arg} is {value!r}, not a number")
+        return value
+    if const := _CONST.fullmatch(arg):
+        value = parse_number(const[2])
+        return -value if const[1] else value
+    return parse_number(arg)
 
 
 def apply_op(op: str, a: float, b: float) -> Value:
-    """Apply one arithmetic op (an element of OPS).
-
-    add a+b, subtract a-b, multiply a*b, divide a/b, exp a**b,
-    greater -> "yes" if a > b else "no" (equal is "no").
-
-    Raises:
-        DSLError: unknown op, division by zero, or `exp` that overflows or
-            would give a complex number (negative base, fractional exponent).
-    """
-    raise NotImplementedError
+    """Apply an arithmetic operation. `greater` returns "yes" or "no"."""
+    if op not in ARITHMETIC:
+        raise DSLError(f"unknown arithmetic operation {op!r}")
+    try:
+        result = ARITHMETIC[op](a, b)
+    except ArithmeticError as error:
+        raise DSLError(f"{op}({a}, {b}): {error}") from error
+    if isinstance(result, complex):  # negative base, fractional exponent
+        raise DSLError(f"{op}({a}, {b}) is not a real number")
+    return result
 
 
 def parse_cell(cell: str) -> float:
-    """Parse one FinQA table cell into a float.
+    """Parse a table cell such as "$ 1,234.5", "12.5%" or "$ -7922 ( 7922 )".
 
-    Drop "$", ",", whitespace, and everything from the first "(" on (FinQA
-    writes the absolute value in brackets after the signed number). A trailing
-    "%" divides by 100.
-
-        "$ -7922 ( 7922 )" -> -7922.0
-        "-1349 ( 1349 )"   -> -1349.0
-        "$ 1,234.5"        -> 1234.5
-        "12.5%"            -> 0.125
-
-    Raises:
-        DSLError: nothing numeric left (e.g. "", "n/a", "( 1349 )"), or the
-            result is not finite.
+    FinQA repeats negative amounts in brackets after the signed number, so
+    everything from the first bracket on is dropped.
     """
-    raise NotImplementedError
+    return parse_number(re.sub(r"[$,\s]", "", cell.split("(")[0]))
 
 
-def table_op(op: str, row_name: str, table: Sequence[Sequence[str]]) -> float:
-    """Apply a table op (an element of TABLE_OPS) to one row of the table.
+def table_op(op: str, row_name: str, table: Table) -> float:
+    """Apply a table operation to the row whose first cell is `row_name`."""
+    if op not in TABLE:
+        raise DSLError(f"unknown table operation {op!r}")
+    rows = [row for row in table if row and row[0].strip() == row_name.strip()]
+    if len(rows) != 1:
+        raise DSLError(f"{len(rows)} rows are named {row_name!r}, expected 1")
+    values = [parse_cell(cell) for cell in rows[0][1:]]
+    if not values:
+        raise DSLError(f"row {row_name!r} has no values")
+    try:
+        return TABLE[op](values)
+    except OverflowError as error:
+        raise DSLError(f"{op}({row_name}): {error}") from error
 
-    The row is the one whose first cell equals `row_name` (both stripped).
-    Its values are the remaining cells, parsed with `parse_cell`.
-    table_sum / table_average / table_max / table_min over those values.
 
-    Raises:
-        DSLError: unknown op, no matching row, more than one matching row
-            (ambiguous, so we refuse to guess), no value cells, or a bad cell.
-    """
-    raise NotImplementedError
-
-
-def execute(program: str, table: Sequence[Sequence[str]] = ()) -> Value:
-    """Run a program and return the last step's result.
-
-    Steps run in order and each result is stored, so `#k` can refer to it.
-    Arithmetic ops resolve both args with `resolve_arg`; table ops take a row
-    name as arg1 and require arg2 to be exactly "none".
-
-    Any unexpected failure (e.g. OverflowError) is wrapped in DSLError.
-    Not checked here (that's verify.py): whether the numbers appear in the
-    report, and whether the final result is finite.
-
-    Raises:
-        DSLError: on any problem with the program.
-    """
-    raise NotImplementedError
+def execute(program: str, table: Table = ()) -> Value:
+    """Run a program and return the result of its last step."""
+    results: list[Value] = []
+    for op, (first, second) in split_steps(program):
+        if op in TABLE:
+            if second != "none":
+                raise DSLError(f"{op} takes a row name and `none`, got {second!r}")
+            results.append(table_op(op, first, table))
+        else:
+            results.append(apply_op(op, resolve_arg(first, results), resolve_arg(second, results)))
+    return results[-1]
