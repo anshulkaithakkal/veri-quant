@@ -1,0 +1,8 @@
+{
+  "split": "test",
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "input_tokens": 4433866,
+  "output_tokens": 401670,
+  "cost_usd": 0.6442216000000001
+}
