@@ -14,6 +14,7 @@ from veriquant.data import (
     download,
     load_examples,
     load_gold,
+    load_pages,
     sample,
     sample_examples,
 )
@@ -144,6 +145,14 @@ def test_wrong_type_raises(tmp_path: Path) -> None:
     records[0]["pre_text"] = "one string, not a list"
     with pytest.raises(ValueError, match="pre_text"):
         load_examples(write_json(tmp_path / "d.json", records))
+
+
+def test_pages_carry_company_and_year() -> None:
+    page = load_pages(FIXTURE)["BBB/2018/page_7.pdf"]
+    assert (page.company, page.year) == ("BBB", 2018)
+    example = load_examples(FIXTURE)[1]
+    asked = page.ask(example.question)
+    assert (asked.page, asked.table, asked.pre_text) == (page.id, example.table, example.pre_text)
 
 
 # --- sampling ----------------------------------------------------------------
