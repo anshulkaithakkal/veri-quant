@@ -9,10 +9,10 @@ from pathlib import Path
 
 import anthropic
 
-from veriquant import data, evaluate
+from veriquant import baseline, data, evaluate
 from veriquant.generate import generate
 from veriquant.llm import EFFORT, LLM, MODEL
-from veriquant.verify import verify
+from veriquant.verify import cross_check, verify
 
 
 def _data(args: argparse.Namespace) -> int:
@@ -54,8 +54,12 @@ def _ask(args: argparse.Namespace) -> int:
     else:
         raise ValueError("give the report with --page, or with --table and/or --text")
 
-    program = generate(LLM(args.model, args.effort), example)
+    llm = LLM(args.model, args.effort)
+    program = generate(llm, example)
     verdict = verify(program, example)
+    if args.cross_check and verdict.accepted:
+        direct = baseline.to_value(baseline.answer(llm, example))
+        verdict = cross_check(verdict, direct, example.question)
     print(f"program: {program}")
     if verdict.accepted:
         print(f"answer:  {verdict.value}")
@@ -169,6 +173,11 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--page", help="a FinQA page, e.g. ETR/2016/page_23.pdf")
     command.add_argument("--table", type=Path, help="CSV file, row names in the first column")
     command.add_argument("--text", type=Path, help="text file with the rest of the report")
+    command.add_argument(
+        "--cross-check",
+        action="store_true",
+        help="also ask for the answer directly, and decline if the two differ (second API call)",
+    )
     _add_model_options(command)
     command.set_defaults(run=_ask)
 

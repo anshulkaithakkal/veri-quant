@@ -3,6 +3,9 @@
 A program is accepted only if it parses, uses numbers that are actually in the
 report or the question, runs, and gives a finite result. This cannot tell whether
 the model picked the right number, only that it did not make one up.
+
+`cross_check` adds a second opinion: it also declines when the model, asked
+separately for the answer itself, gives a different one.
 """
 
 import math
@@ -19,6 +22,8 @@ CONSTANTS = frozenset(
     {f"const_{n}" for n in range(1, 11)} | {f"const_{10**n}" for n in range(2, 10)} | {"const_m1"}
 )
 
+TOLERANCE = 0.01
+
 _NUMBER_IN_TEXT = re.compile(r"\d[\d,]*(?:\.\d+)?|\.\d+", re.ASCII)
 
 
@@ -29,6 +34,7 @@ class Reason(StrEnum):
     NUMBER_NOT_FOUND = "number_not_found"
     EXECUTION_FAILED = "execution_failed"
     NOT_FINITE = "not_finite"
+    DISAGREEMENT = "disagreement"
 
 
 @dataclass(frozen=True)
@@ -90,3 +96,30 @@ def verify(program: str | None, example: Example) -> Verdict:
     if isinstance(value, float) and not math.isfinite(value):
         return Verdict(reason=Reason.NOT_FINITE, detail=str(value))
     return Verdict(value=value)
+
+
+def cross_check(verdict: Verdict, direct: Value | None, question: str) -> Verdict:
+    """Decline an accepted answer that the model's direct answer does not match."""
+    if verdict.value is None:
+        return verdict
+    if direct is not None and same_answer(direct, verdict.value, question):
+        return verdict
+    detail = f"program gives {verdict.value}, direct answer is {direct}"
+    return Verdict(reason=Reason.DISAGREEMENT, detail=detail)
+
+
+def same_answer(value: Value, expected: Value, question: str) -> bool:
+    """Match within 1%.
+
+    FinQA records some percentages as 0.05 and others as 5, with nothing in the
+    question to tell which, so for questions about percentages either form counts.
+    """
+    if isinstance(value, str) or isinstance(expected, str):
+        return value == expected
+    candidates = [value]
+    if "percent" in question.lower() or "%" in question:
+        candidates += [value * 100, value / 100]
+    return any(
+        math.isclose(candidate, expected, rel_tol=TOLERANCE, abs_tol=1e-5)
+        for candidate in candidates
+    )

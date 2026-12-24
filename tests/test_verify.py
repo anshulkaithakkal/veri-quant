@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from veriquant.data import TEST, Example, load_examples, load_gold
-from veriquant.verify import Reason, verify
+from veriquant.verify import Reason, Verdict, cross_check, same_answer, verify
 
 REAL_DATA = Path(__file__).parent.parent / TEST.path
 
@@ -59,6 +59,39 @@ def test_abstains_on_overflow_to_infinity() -> None:
     steps = ["multiply(const_1000000000, const_1000000000)"]
     steps += [f"multiply(#{i}, #{i})" for i in range(6)]
     assert verify(", ".join(steps), EXAMPLE).reason == Reason.NOT_FINITE
+
+
+@pytest.mark.parametrize(
+    ("value", "expected", "question", "same"),
+    [
+        (100.9, 100.0, "total?", True),
+        (101.1, 100.0, "total?", False),
+        (-100.0, 100.0, "total?", False),
+        (0.05, 5.0, "what percent?", True),
+        (5.0, 0.05, "what % of sales?", True),
+        (0.05, 5.0, "total?", False),
+        (0.0, 0.0, "total?", True),
+        ("yes", "yes", "is it?", True),
+        ("no", "yes", "is it?", False),
+        (1.0, "yes", "is it?", False),
+    ],
+)
+def test_same_answer(value, expected, question: str, same: bool) -> None:
+    assert same_answer(value, expected, question) is same
+
+
+@pytest.mark.parametrize("direct", [None, 0.3, "yes"])
+def test_cross_check_declines_a_different_answer(direct: float | str | None) -> None:
+    assert cross_check(Verdict(value=0.2), direct, "ratio?").reason == Reason.DISAGREEMENT
+
+
+def test_cross_check_keeps_a_matching_answer() -> None:
+    assert cross_check(Verdict(value=0.2), 0.2001, "ratio?") == Verdict(value=0.2)
+
+
+def test_cross_check_keeps_the_original_reason() -> None:
+    declined = Verdict(reason=Reason.NO_PROGRAM)
+    assert cross_check(declined, 0.2, "ratio?") is declined
 
 
 needs_real_data = pytest.mark.skipif(not REAL_DATA.exists(), reason="run `veriquant data` first")

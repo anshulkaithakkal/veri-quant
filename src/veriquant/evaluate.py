@@ -1,4 +1,4 @@
-"""Compare direct answers with unverified and verified programs."""
+"""Compare direct answers with programs at three levels of checking."""
 
 import json
 import math
@@ -14,14 +14,14 @@ from veriquant.data import Example, Gold
 from veriquant.dsl import DSLError, Value, execute
 from veriquant.generate import generate
 from veriquant.llm import LLM
-from veriquant.verify import Verdict, verify
+from veriquant.verify import cross_check, same_answer, verify
 
 SYSTEMS = {
     "direct": "Direct answer",
     "program": "Program, not verified",
     "verified": "Program, verified",
+    "cross_checked": "Program, verified and cross-checked",
 }
-TOLERANCE = 0.01
 
 
 @dataclass(frozen=True)
@@ -66,23 +66,6 @@ def wilson(count: int, total: int) -> tuple[float, float]:
     return max(0.0, (centre - margin) / scale), min(1.0, (centre + margin) / scale)
 
 
-def is_correct(value: Value, expected: Value, question: str) -> bool:
-    """Match within 1%.
-
-    FinQA records some percentages as 0.05 and others as 5, with nothing in the
-    question to tell which, so for questions about percentages either form counts.
-    """
-    if isinstance(value, str) or isinstance(expected, str):
-        return value == expected
-    candidates = [value]
-    if "percent" in question.lower() or "%" in question:
-        candidates += [value * 100, value / 100]
-    return any(
-        math.isclose(candidate, expected, rel_tol=TOLERANCE, abs_tol=1e-5)
-        for candidate in candidates
-    )
-
-
 def _run_unverified(program: str | None, example: Example) -> Value | None:
     if program is None:
         return None
@@ -125,24 +108,27 @@ def score(
     for prediction in predictions:
         example = by_id[prediction["id"]]
         expected = gold[example.id].exe_ans
-        verdict: Verdict = verify(prediction["program"], example)
+        verdict = verify(prediction["program"], example)
+        direct = baseline.to_value(prediction["direct"])
+        checked = cross_check(verdict, direct, example.question)
         values = {
-            "direct": baseline.to_value(prediction["direct"]),
+            "direct": direct,
             "program": _run_unverified(prediction["program"], example),
             "verified": verdict.value,
+            "cross_checked": checked.value,
         }
         outcome = {
             system: "abstained"
             if value is None
             else "correct"
-            if is_correct(value, expected, example.question)
+            if same_answer(value, expected, example.question)
             else "wrong"
             for system, value in values.items()
         }
         for system, result in outcome.items():
             outcomes[system][result] += 1
-        if verdict.reason:
-            reasons[verdict.reason] += 1
+        if checked.reason:
+            reasons[checked.reason.value] += 1
             rejected[outcome["program"]] += 1
 
     return {
@@ -153,7 +139,7 @@ def score(
         },
         "abstentions": {
             "by_reason": dict(reasons.most_common()),
-            "without_verification": dict(rejected.most_common()),
+            "outcome_without_checks": dict(rejected.most_common()),
         },
     }
 

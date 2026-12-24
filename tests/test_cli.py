@@ -54,6 +54,17 @@ def test_ask_declines_when_a_number_is_made_up(client: FakeClient, tmp_path: Pat
     assert "no answer: number_not_found 1300" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(("direct", "code"), [(20, 0), (25, 3)])
+def test_ask_with_cross_check(client: FakeClient, tmp_path: Path, direct: int, code: int) -> None:
+    client.texts = [
+        '{"program": "subtract(120, 100)"}',
+        f'{{"kind": "number", "value": {direct}}}',
+    ]
+    text = tmp_path / "report.txt"
+    text.write_text("sales rose from 100 to 120 .", encoding="utf-8")
+    assert cli.main(["ask", "change in sales?", "--text", str(text), "--cross-check"]) == code
+
+
 def test_ask_needs_a_report(capsys) -> None:
     assert cli.main(["ask", "anything?"]) == 1
     assert "error: give the report" in capsys.readouterr().err
