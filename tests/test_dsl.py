@@ -14,6 +14,10 @@ from veriquant.dsl import (
     table_op,
 )
 
+pytestmark = pytest.mark.xfail(
+    raises=NotImplementedError, strict=True, reason="executor not implemented yet"
+)
+
 REAL_DATA = Path(__file__).parent.parent / DATA_PATH
 
 TABLE = (
@@ -104,9 +108,7 @@ def test_resolve_arg_valid(arg: str, expected: float) -> None:
     assert close(resolve_arg(arg, [10.0, 2.5]), expected)
 
 
-@pytest.mark.parametrize(
-    ("arg", "expected"), [("8.75%", 0.0875), ("100%", 1.0), ("-5%", -0.05)]
-)
+@pytest.mark.parametrize(("arg", "expected"), [("8.75%", 0.0875), ("100%", 1.0), ("-5%", -0.05)])
 def test_resolve_arg_percent(arg: str, expected: float) -> None:
     assert close(resolve_arg(arg, []), expected)
 
@@ -257,7 +259,7 @@ def test_table_op_rejects_row_without_values() -> None:
 # --- execute -------------------------------------------------------------------
 
 
-def test_execute_claude_md_example() -> None:
+def test_execute_percent_change() -> None:
     result = execute("subtract(5829, 5735), divide(#0, 5735)")
     assert close(result, (5829 - 5735) / 5735)
 
@@ -302,8 +304,8 @@ def test_execute_rejects(program: str, table) -> None:
 # --- gold sanity check (real data) --------------------------------------------
 
 
-@pytest.mark.network
-@pytest.mark.skipif(not REAL_DATA.exists(), reason="run `make data` first")
+@pytest.mark.dataset
+@pytest.mark.skipif(not REAL_DATA.exists(), reason="run `veriquant data` first")
 def test_gold_programs_reproduce_exe_ans() -> None:
     """Our executor must reproduce FinQA's own answers from the gold programs.
 

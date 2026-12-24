@@ -9,18 +9,12 @@ program is the result of its last step.
 
 Program text comes from an LLM, so it is untrusted: never `eval()` it. Every
 failure on bad input is raised as `DSLError`, so callers catch exactly one type.
-
-Plan: plans/step-02-dsl.md
 """
 
 from collections.abc import Sequence
 
-OPS: frozenset[str] = frozenset(
-    {"add", "subtract", "multiply", "divide", "exp", "greater"}
-)
-TABLE_OPS: frozenset[str] = frozenset(
-    {"table_sum", "table_average", "table_max", "table_min"}
-)
+OPS: frozenset[str] = frozenset({"add", "subtract", "multiply", "divide", "exp", "greater"})
+TABLE_OPS: frozenset[str] = frozenset({"table_sum", "table_average", "table_max", "table_min"})
 
 Step = tuple[str, tuple[str, str]]  # (op, (arg1, arg2)), args stripped of whitespace
 Value = float | str  # a str is only ever "yes" or "no" (from `greater`)
