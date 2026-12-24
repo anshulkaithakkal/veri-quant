@@ -19,6 +19,7 @@ MODEL = "claude-haiku-5-5"
 EFFORT = "medium"
 MAX_TOKENS = 8000  # includes the model's thinking
 CACHE_DIR = Path(".cache/llm")
+PRICES = {"claude-haiku-5-5": (0.10, 0.50)}  # USD per million input / output tokens
 
 
 class CredentialsError(ValueError):
@@ -45,6 +46,9 @@ class LLM:
         self.effort = effort
         self.cache_dir = cache_dir
         self._client = client
+        self._lock = threading.Lock()
+        self.input_tokens = 0
+        self.output_tokens = 0
 
     @property
     def client(self) -> Any:
@@ -67,7 +71,7 @@ class LLM:
         }
         path = self._cache_path(request)
         if path and path.exists():
-            return Reply(**json.loads(path.read_text(encoding="utf-8")))
+            return self._count(Reply(**json.loads(path.read_text(encoding="utf-8"))))
 
         try:
             response = self.client.messages.create(**request)
@@ -83,6 +87,20 @@ class LLM:
             tmp = path.with_suffix(f".{os.getpid()}-{threading.get_ident()}.tmp")
             tmp.write_text(json.dumps(asdict(reply)), encoding="utf-8")
             os.replace(tmp, path)
+        return self._count(reply)
+
+    @property
+    def cost(self) -> float | None:
+        """Price in USD of every reply so far, as if none had been cached."""
+        if self.model not in PRICES:
+            return None
+        input_price, output_price = PRICES[self.model]
+        return (self.input_tokens * input_price + self.output_tokens * output_price) / 1e6
+
+    def _count(self, reply: Reply) -> Reply:
+        with self._lock:
+            self.input_tokens += reply.input_tokens
+            self.output_tokens += reply.output_tokens
         return reply
 
     def _cache_path(self, request: dict[str, Any]) -> Path | None:

@@ -6,11 +6,11 @@ from pathlib import Path
 import pytest
 
 from veriquant.data import (
-    DATA_PATH,
-    EXPECTED_COUNT,
-    FINQA_SHA256,
+    SPLITS,
+    TEST,
     Example,
     Gold,
+    Split,
     download,
     load_examples,
     load_gold,
@@ -19,7 +19,7 @@ from veriquant.data import (
 )
 
 FIXTURE = Path(__file__).parent / "fixtures" / "mini_finqa.json"
-REAL_DATA = Path(__file__).parent.parent / DATA_PATH
+REAL_DATA = Path(__file__).parent.parent / TEST.path
 
 # sample(5, seed=0) on the pinned test.json, recorded once. Do not regenerate this to
 # make a failing test pass: a change means every earlier evaluation used other questions.
@@ -186,9 +186,9 @@ def test_sample_loads_from_path() -> None:
 FIXTURE_SHA256 = hashlib.sha256(FIXTURE.read_bytes()).hexdigest()
 
 
-def fetch(dest: Path, **overrides) -> Path:
-    args = {"url": FIXTURE.as_uri(), "sha256": FIXTURE_SHA256, "expected_count": 5}
-    return download(dest, **(args | overrides))
+def fetch(dest: Path, url: str = FIXTURE.as_uri(), **overrides) -> Path:
+    split = Split(**({"name": "mini", "sha256": FIXTURE_SHA256, "count": 5} | overrides))
+    return download(split, dest, url)
 
 
 def test_download_writes_verified_file(tmp_path: Path) -> None:
@@ -197,9 +197,7 @@ def test_download_writes_verified_file(tmp_path: Path) -> None:
     assert list(dest.parent.iterdir()) == [dest]
 
 
-@pytest.mark.parametrize(
-    "bad", [{"sha256": "0" * 64}, {"expected_count": 6}], ids=["hash", "count"]
-)
+@pytest.mark.parametrize("bad", [{"sha256": "0" * 64}, {"count": 6}], ids=["hash", "count"])
 def test_failed_download_leaves_nothing(tmp_path: Path, bad: dict) -> None:
     with pytest.raises(ValueError):
         fetch(tmp_path / "test.json", **bad)
@@ -224,20 +222,20 @@ def test_existing_file_with_wrong_hash_raises_and_is_kept(tmp_path: Path) -> Non
 
 # --- real file ---------------------------------------------------------------
 
-needs_real_data = pytest.mark.skipif(not REAL_DATA.exists(), reason="run `veriquant data` first")
+
+@pytest.mark.dataset
+@pytest.mark.parametrize("split", SPLITS.values(), ids=SPLITS)
+def test_real_file_parses_completely(split: Split) -> None:
+    path = REAL_DATA.with_name(split.path.name)
+    if not path.exists():
+        pytest.skip("run `veriquant data` first")
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == split.sha256
+    examples = load_examples(path)
+    assert len(examples) == split.count
+    assert set(load_gold(path)) == set(ids(examples))
 
 
 @pytest.mark.dataset
-@needs_real_data
-def test_real_file_parses_completely() -> None:
-    assert hashlib.sha256(REAL_DATA.read_bytes()).hexdigest() == FINQA_SHA256
-    examples = load_examples(REAL_DATA)
-    assert len(examples) == EXPECTED_COUNT
-    assert len(set(ids(examples))) == EXPECTED_COUNT
-    assert set(load_gold(REAL_DATA)) == set(ids(examples))
-
-
-@pytest.mark.dataset
-@needs_real_data
+@pytest.mark.skipif(not REAL_DATA.exists(), reason="run `veriquant data` first")
 def test_golden_sample_ids() -> None:
     assert ids(sample(5, seed=0, path=REAL_DATA)) == GOLDEN_IDS

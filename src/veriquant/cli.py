@@ -2,21 +2,23 @@
 
 import argparse
 import csv
+import json
 import sys
 from dataclasses import replace
 from pathlib import Path
 
 import anthropic
 
-from veriquant import data
+from veriquant import data, evaluate
 from veriquant.generate import generate
 from veriquant.llm import EFFORT, LLM, MODEL
 from veriquant.verify import verify
 
 
 def _data(args: argparse.Namespace) -> int:
-    path = data.download()
-    print(f"{path}: {len(data.load_examples(path))} questions, checksum ok")
+    for split in data.SPLITS.values():
+        path = data.download(split)
+        print(f"{path}: {split.count} questions, checksum ok")
     return 0
 
 
@@ -62,6 +64,43 @@ def _ask(args: argparse.Namespace) -> int:
     return 3
 
 
+def _eval(args: argparse.Namespace) -> int:
+    split = data.SPLITS[args.split]
+    examples = data.load_examples(split.path)
+    if args.limit:
+        examples = data.sample_examples(examples, args.limit, args.seed)
+    llm = LLM(args.model, args.effort)
+    predictions = evaluate.predict(llm, examples, args.workers)
+    run = {
+        "split": split.name,
+        "model": llm.model,
+        "effort": llm.effort,
+        "input_tokens": llm.input_tokens,
+        "output_tokens": llm.output_tokens,
+        "cost_usd": llm.cost,
+    }
+    evaluate.write_predictions(args.out / "predictions.jsonl", predictions)
+    (args.out / "run.json").write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")
+    return _score(args)
+
+
+def _score(args: argparse.Namespace) -> int:
+    run = json.loads((args.out / "run.json").read_text(encoding="utf-8"))
+    path = data.SPLITS[run["split"]].path
+    results = evaluate.score(
+        evaluate.read_predictions(args.out / "predictions.jsonl"),
+        data.load_examples(path),
+        data.load_gold(path),
+    )
+    text = json.dumps({"run": run, **results}, indent=2) + "\n"
+    (args.out / "results.json").write_text(text, encoding="utf-8", newline="\n")
+    print(evaluate.markdown(results))
+    print(f"\nabstentions: {results['abstentions']}")
+    if run["cost_usd"] is not None:
+        print(f"cost: ${run['cost_usd']:.4f} for {results['questions']} questions")
+    return 0
+
+
 def _add_model_options(command: argparse.ArgumentParser) -> None:
     command.add_argument("--model", default=MODEL, help="default: %(default)s")
     command.add_argument("--effort", default=EFFORT, help="default: %(default)s")
@@ -71,7 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="veriquant")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    command = commands.add_parser("data", help="download and verify the FinQA test set")
+    command = commands.add_parser("data", help="download and verify FinQA")
     command.set_defaults(run=_data)
 
     command = commands.add_parser("ask", help="answer a question about one report")
@@ -81,6 +120,19 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--text", type=Path, help="text file with the rest of the report")
     _add_model_options(command)
     command.set_defaults(run=_ask)
+
+    command = commands.add_parser("eval", help="run and score the benchmark (calls the API)")
+    command.add_argument("--split", choices=data.SPLITS, default="test")
+    command.add_argument("--limit", type=int, help="use a seeded sample instead of every question")
+    command.add_argument("--seed", type=int, default=0)
+    command.add_argument("--workers", type=int, default=8)
+    command.add_argument("--out", type=Path, default=Path("results"))
+    _add_model_options(command)
+    command.set_defaults(run=_eval)
+
+    command = commands.add_parser("score", help="score saved predictions again (no API calls)")
+    command.add_argument("--out", type=Path, default=Path("results"))
+    command.set_defaults(run=_score)
 
     return parser
 

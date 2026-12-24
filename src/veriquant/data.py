@@ -15,10 +15,33 @@ from pathlib import Path
 from typing import Any
 
 FINQA_COMMIT = "0f16e2867befa6840783e58be38c9efb9229d742"
-FINQA_URL = f"https://raw.githubusercontent.com/czyssrs/FinQA/{FINQA_COMMIT}/dataset/test.json"
-FINQA_SHA256 = "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc"
-EXPECTED_COUNT = 1147
-DATA_PATH = Path("data/test.json")  # relative to the repository root
+DATA_DIR = Path("data")  # relative to the repository root
+
+
+@dataclass(frozen=True)
+class Split:
+    """One pinned FinQA file."""
+
+    name: str
+    sha256: str
+    count: int
+
+    @property
+    def path(self) -> Path:
+        return DATA_DIR / f"{self.name}.json"
+
+    @property
+    def url(self) -> str:
+        return (
+            f"https://raw.githubusercontent.com/czyssrs/FinQA/{FINQA_COMMIT}"
+            f"/dataset/{self.name}.json"
+        )
+
+
+TEST = Split("test", "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc", 1147)
+# For prompt work, so that nothing is tuned on the questions we report.
+DEV = Split("dev", "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51", 883)
+SPLITS = {split.name: split for split in (TEST, DEV)}
 
 
 @dataclass(frozen=True)
@@ -57,26 +80,26 @@ def _check_hash(path: Path, expected: str) -> None:
         raise ValueError(f"SHA-256 mismatch for {path}: expected {expected}, got {actual}")
 
 
-def download(
-    dest: Path = DATA_PATH,
-    url: str = FINQA_URL,
-    sha256: str = FINQA_SHA256,
-    expected_count: int = EXPECTED_COUNT,
-) -> Path:
-    """Fetch the pinned file. `dest` is only ever created from verified content."""
+def download(split: Split = TEST, dest: Path | None = None, url: str | None = None) -> Path:
+    """Fetch a pinned split. `dest` is only ever created from verified content."""
+    dest = dest or split.path
+    url = url or split.url
     if dest.exists():
-        _check_hash(dest, sha256)
+        _check_hash(dest, split.sha256)
         return dest
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(".tmp")
     try:
-        with urllib.request.urlopen(url, timeout=60) as response, tmp.open("wb") as out:
+        with (
+            urllib.request.urlopen(url, timeout=60) as response,
+            tmp.open("wb") as out,
+        ):
             shutil.copyfileobj(response, out)
-        _check_hash(tmp, sha256)
+        _check_hash(tmp, split.sha256)
         count = len(_read_records(tmp))
-        if count != expected_count:
-            raise ValueError(f"expected {expected_count} records, got {count}")
+        if count != split.count:
+            raise ValueError(f"expected {split.count} records, got {count}")
         os.replace(tmp, dest)
     finally:
         tmp.unlink(missing_ok=True)
@@ -118,7 +141,7 @@ def _read_records(path: Path) -> list[dict[str, Any]]:
     return records
 
 
-def load_examples(path: Path = DATA_PATH) -> list[Example]:
+def load_examples(path: Path = TEST.path) -> list[Example]:
     """Load model inputs. Reads an explicit allowlist of keys and nothing else."""
     examples = []
     for record in _read_records(path):
@@ -139,7 +162,7 @@ def load_examples(path: Path = DATA_PATH) -> list[Example]:
     return examples
 
 
-def load_gold(path: Path = DATA_PATH) -> dict[str, Gold]:
+def load_gold(path: Path = TEST.path) -> dict[str, Gold]:
     """Load reference programs and answers, keyed by id."""
     gold = {}
     for record in _read_records(path):
@@ -171,6 +194,6 @@ def sample_examples(examples: Sequence[Example], n: int, seed: int) -> list[Exam
     )[:n]
 
 
-def sample(n: int, seed: int, path: Path = DATA_PATH) -> list[Example]:
+def sample(n: int, seed: int, path: Path = TEST.path) -> list[Example]:
     """Load the dataset and return a seeded sample of `n` examples."""
     return sample_examples(load_examples(path), n, seed)

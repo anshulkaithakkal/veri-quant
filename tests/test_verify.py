@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from veriquant.data import DATA_PATH, Example, load_examples, load_gold
+from veriquant.data import TEST, Example, load_examples, load_gold
 from veriquant.verify import Reason, verify
 
-REAL_DATA = Path(__file__).parent.parent / DATA_PATH
+REAL_DATA = Path(__file__).parent.parent / TEST.path
 
 EXAMPLE = Example(
     id="ACME/2019/page_1.pdf-1",
