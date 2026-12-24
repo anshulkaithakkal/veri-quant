@@ -61,6 +61,27 @@ class Example:
 
 
 @dataclass(frozen=True)
+class Page:
+    """A report page without a question. Ids look like ETR/2016/page_23.pdf."""
+
+    id: str
+    pre_text: tuple[str, ...]
+    post_text: tuple[str, ...]
+    table: tuple[tuple[str, ...], ...]
+
+    @property
+    def company(self) -> str:
+        return self.id.split("/")[0]
+
+    @property
+    def year(self) -> int:
+        return int(self.id.split("/")[1])
+
+    def ask(self, question: str) -> Example:
+        return Example(f"{self.id}-ask", self.pre_text, self.post_text, self.table, question)
+
+
+@dataclass(frozen=True)
 class Gold:
     """The reference answer. For evaluation and the executor sanity check only."""
 
@@ -160,6 +181,11 @@ def load_examples(path: Path = TEST.path) -> list[Example]:
             )
         )
     return examples
+
+
+def load_pages(path: Path = TEST.path) -> dict[str, Page]:
+    """Load the distinct report pages, keyed by page id."""
+    return {e.page: Page(e.page, e.pre_text, e.post_text, e.table) for e in load_examples(path)}
 
 
 def load_gold(path: Path = TEST.path) -> dict[str, Gold]:

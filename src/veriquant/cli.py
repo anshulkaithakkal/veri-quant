@@ -3,8 +3,8 @@
 import argparse
 import csv
 import json
+import os
 import sys
-from dataclasses import replace
 from pathlib import Path
 
 import anthropic
@@ -22,11 +22,11 @@ def _data(args: argparse.Namespace) -> int:
     return 0
 
 
-def _example_from_page(page: str, question: str) -> data.Example:
-    for example in data.load_examples():
-        if example.page == page:
-            return replace(example, question=question)
-    raise ValueError(f"no page {page!r} in the FinQA test set")
+def _example_from_page(page_id: str, question: str) -> data.Example:
+    page = data.load_pages().get(page_id)
+    if page is None:
+        raise ValueError(f"no page {page_id!r} in the FinQA test set")
+    return page.ask(question)
 
 
 def _example_from_files(table: Path | None, text: Path | None, question: str) -> data.Example:
@@ -101,6 +101,20 @@ def _score(args: argparse.Namespace) -> int:
     return 0
 
 
+def _load(args: argparse.Namespace) -> int:
+    from veriquant.store import Store
+
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        raise ValueError("set DATABASE_URL, e.g. postgresql://user:password@localhost/veriquant")
+    pages = data.load_pages().values()
+    with Store(url) as store:
+        store.create_tables()
+        store.add_pages(pages)
+    print(f"loaded {len(pages)} report pages")
+    return 0
+
+
 def _add_model_options(command: argparse.ArgumentParser) -> None:
     command.add_argument("--model", default=MODEL, help="default: %(default)s")
     command.add_argument("--effort", default=EFFORT, help="default: %(default)s")
@@ -133,6 +147,9 @@ def build_parser() -> argparse.ArgumentParser:
     command = commands.add_parser("score", help="score saved predictions again (no API calls)")
     command.add_argument("--out", type=Path, default=Path("results"))
     command.set_defaults(run=_score)
+
+    command = commands.add_parser("load", help="load the FinQA report pages into Postgres")
+    command.set_defaults(run=_load)
 
     return parser
 
