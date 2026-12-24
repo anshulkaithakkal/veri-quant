@@ -22,8 +22,16 @@ def _data(args: argparse.Namespace) -> int:
     return 0
 
 
+def _dataset(split: data.Split = data.TEST) -> Path:
+    """The path of a split, downloading it the first time."""
+    if not split.path.exists():
+        print(f"downloading FinQA to {split.path}", file=sys.stderr)
+        data.download(split)
+    return split.path
+
+
 def _example_from_page(page_id: str, question: str) -> data.Example:
-    page = data.load_pages().get(page_id)
+    page = data.load_pages(_dataset()).get(page_id)
     if page is None:
         raise ValueError(f"no page {page_id!r} in the FinQA test set")
     return page.ask(question)
@@ -70,7 +78,7 @@ def _ask(args: argparse.Namespace) -> int:
 
 def _eval(args: argparse.Namespace) -> int:
     split = data.SPLITS[args.split]
-    examples = data.load_examples(split.path)
+    examples = data.load_examples(_dataset(split))
     if args.limit:
         examples = data.sample_examples(examples, args.limit, args.seed)
     llm = LLM(args.model, args.effort)
@@ -90,7 +98,7 @@ def _eval(args: argparse.Namespace) -> int:
 
 def _score(args: argparse.Namespace) -> int:
     run = json.loads((args.out / "run.json").read_text(encoding="utf-8"))
-    path = data.SPLITS[run["split"]].path
+    path = _dataset(data.SPLITS[run["split"]])
     results = evaluate.score(
         evaluate.read_predictions(args.out / "predictions.jsonl"),
         data.load_examples(path),
@@ -111,7 +119,7 @@ def _load(args: argparse.Namespace) -> int:
     url = os.environ.get("DATABASE_URL")
     if not url:
         raise ValueError("set DATABASE_URL, e.g. postgresql://user:password@localhost/veriquant")
-    pages = data.load_pages().values()
+    pages = data.load_pages(_dataset()).values()
     with Store(url) as store:
         store.create_tables()
         store.add_pages(pages)
@@ -122,7 +130,7 @@ def _load(args: argparse.Namespace) -> int:
 def _index(args: argparse.Namespace) -> int:
     from veriquant.retrieve import INDEX_DIR, Retriever, load_embedder
 
-    pages = data.load_pages().values()
+    pages = data.load_pages(_dataset()).values()
     Retriever.build(load_embedder(), pages).save()
     print(f"indexed {len(pages)} report pages in {INDEX_DIR}")
     return 0
@@ -132,7 +140,7 @@ def _recall(args: argparse.Namespace) -> int:
     from veriquant.retrieve import EMBEDDING_MODEL, Retriever, load_embedder, recall
 
     retriever = Retriever.load(load_embedder())
-    examples = data.load_examples()
+    examples = data.load_examples(_dataset())
     ks = (1, 5, 10)
     results = {
         "embedding_model": EMBEDDING_MODEL,

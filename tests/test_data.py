@@ -20,7 +20,7 @@ from veriquant.data import (
 )
 
 FIXTURE = Path(__file__).parent / "fixtures" / "mini_finqa.json"
-REAL_DATA = Path(__file__).parent.parent / TEST.path
+REAL_DATA = TEST.path
 
 # sample(5, seed=0) on the pinned test.json, recorded once. Do not regenerate this to
 # make a failing test pass: a change means every earlier evaluation used other questions.

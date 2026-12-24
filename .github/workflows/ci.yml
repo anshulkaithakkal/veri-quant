@@ -35,9 +35,10 @@ jobs:
       - run: ruff format --check .
       - uses: actions/cache@v6
         with:
-          path: data
+          path: ~/.veriquant/data
           key: finqa-${{ hashFiles('src/veriquant/data.py') }}
       - run: veriquant data
+        working-directory: /tmp # the command must not depend on the repository
       - run: pytest
 
   docker:

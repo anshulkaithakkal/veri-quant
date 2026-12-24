@@ -14,8 +14,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from veriquant.settings import HOME
+
 FINQA_COMMIT = "0f16e2867befa6840783e58be38c9efb9229d742"
-DATA_DIR = Path("data")  # relative to the repository root
+DATA_DIR = HOME / "data"
 
 
 @dataclass(frozen=True)

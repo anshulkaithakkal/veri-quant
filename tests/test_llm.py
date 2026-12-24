@@ -48,6 +48,7 @@ def test_unusable_reply_has_no_data(tmp_path: Path, text: str, stop_reason: str)
 def test_missing_credentials_are_reported(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in [name for name in os.environ if name.startswith("ANTHROPIC_")]:
         monkeypatch.delenv(name)
+    monkeypatch.setattr("veriquant.llm.api_key", lambda: None)
     monkeypatch.setattr(anthropic.Anthropic, "_validate_headers", _no_credentials)
     with pytest.raises(CredentialsError, match="ANTHROPIC_API_KEY"):
         LLM(cache_dir=None).ask("s", "p", SCHEMA)

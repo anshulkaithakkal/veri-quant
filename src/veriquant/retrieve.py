@@ -14,10 +14,11 @@ import faiss
 import numpy as np
 
 from veriquant.data import Example, Page
+from veriquant.settings import HOME
 
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 CHUNK_CHARS = 1000
-INDEX_DIR = Path(".cache/index")
+INDEX_DIR = HOME / "index"
 
 Embed = Callable[[Sequence[str]], np.ndarray]
 

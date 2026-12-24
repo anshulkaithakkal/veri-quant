@@ -15,10 +15,12 @@ from typing import Any
 
 import anthropic
 
+from veriquant.settings import HOME, api_key
+
 MODEL = "claude-haiku-5-5"
 EFFORT = "medium"
 MAX_TOKENS = 8000  # includes the model's thinking
-CACHE_DIR = Path(".cache/llm")
+CACHE_DIR = HOME / "cache"
 PRICES = {"claude-haiku-5-5": (0.10, 0.50)}  # USD per million input / output tokens
 
 
@@ -54,7 +56,7 @@ class LLM:
     def client(self) -> Any:
         # Created on first use, so a fully cached run needs no credentials.
         if self._client is None:
-            self._client = anthropic.Anthropic(max_retries=5)
+            self._client = anthropic.Anthropic(api_key=api_key(), max_retries=5)
         return self._client
 
     def ask(self, system: str, prompt: str, schema: dict[str, Any]) -> Reply:
@@ -79,7 +81,8 @@ class LLM:
             if "authentication" not in str(error):
                 raise
             raise CredentialsError(
-                "no Claude credentials: set ANTHROPIC_API_KEY or run `ant auth login`"
+                "no Claude credentials: run `ant auth login`, or put "
+                f"ANTHROPIC_API_KEY=... in {HOME / '.env'}"
             ) from error
         reply = _parse(response)
         if path:
