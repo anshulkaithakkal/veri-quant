@@ -8,7 +8,6 @@ import hashlib
 import json
 import os
 import shutil
-import sys
 import urllib.request
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -16,9 +15,7 @@ from pathlib import Path
 from typing import Any
 
 FINQA_COMMIT = "0f16e2867befa6840783e58be38c9efb9229d742"
-FINQA_URL = (
-    f"https://raw.githubusercontent.com/czyssrs/FinQA/{FINQA_COMMIT}/dataset/test.json"
-)
+FINQA_URL = f"https://raw.githubusercontent.com/czyssrs/FinQA/{FINQA_COMMIT}/dataset/test.json"
 FINQA_SHA256 = "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc"
 EXPECTED_COUNT = 1147
 DATA_PATH = Path("data/test.json")  # relative to the repository root
@@ -129,9 +126,7 @@ def load_examples(path: Path = DATA_PATH) -> list[Example]:
             Example(
                 id=record["id"],
                 pre_text=_texts(_require(record, "pre_text", where), f"{where} pre_text"),
-                post_text=_texts(
-                    _require(record, "post_text", where), f"{where} post_text"
-                ),
+                post_text=_texts(_require(record, "post_text", where), f"{where} post_text"),
                 table=tuple(_texts(row, f"{where} table") for row in table),
                 question=_text(question, f"{where} question"),
             )
@@ -174,18 +169,3 @@ def sample_examples(examples: Sequence[Example], n: int, seed: int) -> list[Exam
 def sample(n: int, seed: int, path: Path = DATA_PATH) -> list[Example]:
     """Load the dataset and return a seeded sample of `n` examples."""
     return sample_examples(load_examples(path), n, seed)
-
-
-def main(argv: list[str]) -> int:
-    if argv != ["download"]:
-        print("usage: python -m veriquant.data download", file=sys.stderr)
-        return 2
-    path = download()
-    print(f"path:    {path}")
-    print(f"sha256:  {_file_sha256(path)}")
-    print(f"records: {len(_read_records(path))}")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))

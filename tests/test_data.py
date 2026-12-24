@@ -167,9 +167,7 @@ def test_sample_ignores_input_order() -> None:
 
 def test_sample_follows_the_hash_order() -> None:
     examples = load_examples(FIXTURE)
-    expected = sorted(
-        ids(examples), key=lambda i: hashlib.sha256(f"7:{i}".encode()).hexdigest()
-    )
+    expected = sorted(ids(examples), key=lambda i: hashlib.sha256(f"7:{i}".encode()).hexdigest())
     assert ids(sample_examples(examples, 5, 7)) == expected
 
 
@@ -180,9 +178,7 @@ def test_sample_rejects_bad_n(n: int) -> None:
 
 
 def test_sample_loads_from_path() -> None:
-    assert sample(3, seed=0, path=FIXTURE) == sample_examples(
-        load_examples(FIXTURE), 3, 0
-    )
+    assert sample(3, seed=0, path=FIXTURE) == sample_examples(load_examples(FIXTURE), 3, 0)
 
 
 # --- download (file:// URLs, no network) -------------------------------------
@@ -228,12 +224,10 @@ def test_existing_file_with_wrong_hash_raises_and_is_kept(tmp_path: Path) -> Non
 
 # --- real file ---------------------------------------------------------------
 
-needs_real_data = pytest.mark.skipif(
-    not REAL_DATA.exists(), reason="run `make data` first"
-)
+needs_real_data = pytest.mark.skipif(not REAL_DATA.exists(), reason="run `veriquant data` first")
 
 
-@pytest.mark.network
+@pytest.mark.dataset
 @needs_real_data
 def test_real_file_parses_completely() -> None:
     assert hashlib.sha256(REAL_DATA.read_bytes()).hexdigest() == FINQA_SHA256
@@ -243,7 +237,7 @@ def test_real_file_parses_completely() -> None:
     assert set(load_gold(REAL_DATA)) == set(ids(examples))
 
 
-@pytest.mark.network
+@pytest.mark.dataset
 @needs_real_data
 def test_golden_sample_ids() -> None:
     assert ids(sample(5, seed=0, path=REAL_DATA)) == GOLDEN_IDS

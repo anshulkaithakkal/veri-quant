@@ -1,22 +1,35 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "veriquant"
-version = "0.1.0"
-description = "Verification-first numerical QA over financial reports (FinQA)"
+version = "0.1.0.dev0"
+description = "Verified numerical question answering over financial reports"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Anshul Kaithakkal" }]
 requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[project.scripts]
+veriquant = "veriquant.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["network: checks against the downloaded FinQA file (run `make data` first)"]
+markers = ["dataset: needs the FinQA file (run `veriquant data` first)"]
 addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
