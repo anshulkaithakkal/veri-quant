@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: veriquant
+      POSTGRES_PASSWORD: veriquant # not published outside the compose network
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U veriquant
+      interval: 2s
+      retries: 15
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://veriquant:veriquant@db/veriquant
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      # This machine only: there is no login, and every question costs money.
+      - 127.0.0.1:8000:8000
+    healthcheck:
+      test: python -c "import urllib.request as r; r.urlopen('http://localhost:8000/health')"
+      interval: 3s
+      retries: 20
+
+volumes:
+  db:

@@ -143,6 +143,15 @@ def _recall(args: argparse.Namespace) -> int:
     return 0
 
 
+def _serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    if not os.environ.get("DATABASE_URL"):
+        raise ValueError("set DATABASE_URL, e.g. postgresql://user:password@localhost/veriquant")
+    uvicorn.run("veriquant.api:from_environment", factory=True, host=args.host, port=args.port)
+    return 0
+
+
 def _add_model_options(command: argparse.ArgumentParser) -> None:
     command.add_argument("--model", default=MODEL, help="default: %(default)s")
     command.add_argument("--effort", default=EFFORT, help="default: %(default)s")
@@ -185,6 +194,11 @@ def build_parser() -> argparse.ArgumentParser:
     command = commands.add_parser("recall", help="measure how often retrieval finds the page")
     command.add_argument("--out", type=Path, default=Path("results"))
     command.set_defaults(run=_recall)
+
+    command = commands.add_parser("serve", help="run the HTTP API")
+    command.add_argument("--host", default="127.0.0.1", help="default: %(default)s")
+    command.add_argument("--port", type=int, default=8000, help="default: %(default)s")
+    command.set_defaults(run=_serve)
 
     return parser
 
