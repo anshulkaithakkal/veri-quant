@@ -2,16 +2,22 @@
 
 import argparse
 import csv
+import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
+from typing import Any
 
 import anthropic
 
-from veriquant import baseline, data, evaluate
+from veriquant import baseline, check, claims, data, evaluate, handoff, report
 from veriquant.generate import generate
-from veriquant.llm import EFFORT, LLM, MODEL
+from veriquant.library import TEXT_TYPES, Library, sources_from
+from veriquant.llm import CACHE_DIR, EFFORT, LLM, MODEL
+from veriquant.source import decode
+from veriquant.units import SCALES
 from veriquant.verify import cross_check, verify
 
 
@@ -76,6 +82,149 @@ def _ask(args: argparse.Namespace) -> int:
     return 3
 
 
+SAMPLE = Path(__file__).parent / "sample"
+BY_HAND = "sample, with a reply written by hand and not by a model"
+MAX_COST = 0.50  # USD
+
+
+def _check(args: argparse.Namespace) -> int:
+    memo_path, sources, replies = args.memo, args.source, args.reply
+    if args.finish:
+        if memo_path or sources or args.units or args.example:
+            args.usage_error("--finish knows the files already, so give no others")
+        return _finish(args)
+    if args.example:
+        if memo_path or sources or replies or args.save_request or args.prepare:
+            args.usage_error("--example uses its own files, so give no others")
+        memo_path, sources = SAMPLE / "memo.md", [str(SAMPLE / "income.csv")]
+        replies = [SAMPLE / "reply.json"]
+        print(f"sample files: {memo_path} and {sources[0]}", file=sys.stderr)
+    elif not memo_path or not sources:
+        args.usage_error("give a memo and at least one --source, or use --example")
+    if memo_path.suffix.lower() not in TEXT_TYPES:
+        raise ValueError(f"{memo_path}: a memo must be one of {', '.join(TEXT_TYPES)}")
+    memo_bytes = memo_path.read_bytes()
+    memo = decode(memo_bytes, memo_path)
+    digest = hashlib.sha256(memo_bytes).hexdigest()
+    library = sources_from(sources, args.units)
+    check.refuse_memo_as_source(digest, library)
+    if args.prepare:
+        return _prepare(args.prepare, memo_path, digest, memo, library, args.units)
+
+    offline = replies or args.save_request
+    llm = LLM(
+        args.model,
+        args.effort,
+        None if args.no_cache else CACHE_DIR,
+        max_cost=None if offline else args.max_cost,
+    )
+    if args.save_request:
+        return _save_request(args.save_request, memo, library, llm)
+    if replies:
+        answers = check.answers_from([part for path in replies for part in _replies(path)], memo)
+        cost, model = "Cost: $0.00 (reply from a file).", "from a file"
+        if args.example:
+            cost, model = f"Cost: $0.00 ({BY_HAND}).", BY_HAND
+    else:
+        answers = _ask_model(memo, memo_path, library, llm)
+        cost = f"Cost: ${llm.new_cost:.4f}."
+        model = llm.model
+    done = check.judge(memo, library, answers)
+    if args.json:
+        result = report.as_json(done, str(memo_path), digest, model, llm.new_cost or 0.0)
+        return _show(done, json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+    return _show(done, report.text(done, memo_path.name, cost, by_model=not args.example))
+
+
+def _show(done: check.Check, output: str) -> int:
+    for notice in done.notices:
+        print(f"note: {notice}", file=sys.stderr)
+    # Windows would otherwise use an old code page when the output goes to a file.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(output, end="")
+    return report.exit_code(done)
+
+
+def _prepare(
+    folder: Path, memo_path: Path, digest: str, memo: str, library: Library, units: str | None
+) -> int:
+    count = handoff.prepare(folder, memo_path, digest, memo, library, units)
+    replies = "reply-1.json" if count == 1 else f"reply-1.json to reply-{count}.json"
+    print(
+        f"Wrote {folder / handoff.QUESTIONS}. Nothing was sent.\n"
+        f"Next, have an AI follow that file. It should write {replies} into the same folder.\n"
+        f'Then run: veriquant check --finish "{folder}"'
+    )
+    return 0
+
+
+def _finish(args: argparse.Namespace) -> int:
+    job = handoff.load(args.finish)
+    missing = [path.name for path in job.replies if not path.is_file()]
+    if len(missing) == len(job.replies):
+        raise ValueError(f"{args.finish} has no {job.replies[0].name}: nothing has been answered")
+    if missing:
+        print(f"note: no {', '.join(missing)}, so its numbers can't be proven", file=sys.stderr)
+    given = [part for path in job.replies if path.is_file() for part in _replies(path)]
+    done = check.judge(job.memo, job.library, check.answers_from(given, job.memo))
+    output = report.text(done, job.memo_path.name, "Answered without an API call.")
+    # A long report is easier to read from a file, for a person and for an AI tool.
+    job.report.write_text(output, encoding="utf-8", newline="\n")
+    print(f"saved the report as {job.report}", file=sys.stderr)
+    if args.json:
+        model = "not recorded: another AI tool answered"
+        result = report.as_json(done, str(job.memo_path), job.memo_sha256, model, 0.0)
+        return _show(done, json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+    return _show(done, output)
+
+
+def _ask_model(memo: str, path: Path, library: Library, llm: LLM) -> check.Answers:
+    if check.requests(memo, library, llm):
+        files = ", ".join([path.name, *(Path(source.path).name for source in library.sources)])
+        print(
+            f"Sending {files} to the Claude API. "
+            "Do not use confidential files you are not allowed to share.",
+            file=sys.stderr,
+        )
+    return check.ask(memo, library, llm)
+
+
+def _save_request(path: Path, memo: str, library: Library, llm: LLM) -> int:
+    """Write the body of the API call, or a list of them if the memo needs several."""
+    requests = check.requests(memo, library, llm)
+    if not requests:
+        raise ValueError("the memo has no numbers to check, so there is no request")
+    body = requests[0] if len(requests) == 1 else requests
+    text = json.dumps(body, indent=2, ensure_ascii=False) + "\n"
+    path.write_text(text, encoding="utf-8", newline="\n")
+    calls = "1 request" if len(requests) == 1 else f"{len(requests)} requests"
+    print(f"wrote {calls} to {path}. Nothing was sent.", file=sys.stderr)
+    return 0
+
+
+def _replies(path: Path) -> list[object]:
+    """The replies in a file: one or a list, as JSON, in a code fence or as the API sends it."""
+    text = decode(path.read_bytes(), path).strip()
+    if fenced := re.fullmatch(r"```(?:json)?\s*\n(.*)\n```", text, re.S):
+        text = fenced[1]
+    try:
+        data = json.loads(text)
+        items = data if isinstance(data, list) else [data]
+        return [json.loads(_api_text(item)) if _is_api_reply(item) else item for item in items]
+    except (json.JSONDecodeError, RecursionError) as error:
+        raise ValueError(f"{path} is not valid JSON: {error}") from error
+
+
+def _is_api_reply(item: object) -> bool:
+    return isinstance(item, dict) and isinstance(item.get("content"), list)
+
+
+def _api_text(item: dict[str, Any]) -> str:
+    blocks = [block for block in item["content"] if isinstance(block, dict)]
+    return "".join(str(block.get("text", "")) for block in blocks if block.get("type") == "text")
+
+
 def _eval(args: argparse.Namespace) -> int:
     split = data.SPLITS[args.split]
     examples = data.load_examples(_dataset(split))
@@ -92,7 +241,8 @@ def _eval(args: argparse.Namespace) -> int:
         "cost_usd": llm.cost,
     }
     evaluate.write_predictions(args.out / "predictions.jsonl", predictions)
-    (args.out / "run.json").write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")
+    text = json.dumps(run, indent=2) + "\n"
+    (args.out / "run.json").write_text(text, encoding="utf-8", newline="\n")
     return _score(args)
 
 
@@ -110,6 +260,60 @@ def _score(args: argparse.Namespace) -> int:
     print(f"\nabstentions: {results['abstentions']}")
     if run["cost_usd"] is not None:
         print(f"cost: ${run['cost_usd']:.4f} for {results['questions']} questions")
+    return 0
+
+
+def _claims_build(args: argparse.Namespace) -> int:
+    split = data.SPLITS[args.split]
+    path = _dataset(split)
+    examples = data.sample_examples(data.load_examples(path), args.limit, args.seed)
+    built, labels, counts = claims.build(examples, data.load_gold(path))
+    claims.write_jsonl(args.out / "claims.jsonl", built)
+    claims.write_jsonl(args.out / "labels.jsonl", labels)
+    text = json.dumps({"split": split.name, "seed": args.seed, **counts}, indent=2) + "\n"
+    (args.out / "counts.json").write_text(text, encoding="utf-8", newline="\n")
+    print(text, end="")
+    return 0
+
+
+def _claims_examples(folder: Path) -> list[data.Example]:
+    """The reports behind a saved set of claims."""
+    split = json.loads((folder / "counts.json").read_text(encoding="utf-8"))["split"]
+    return data.load_examples(_dataset(data.SPLITS[split]))
+
+
+def _claims_sheet(args: argparse.Namespace) -> int:
+    picked = claims.pick_for_hand_check(
+        claims.read_claims(args.out / "claims.jsonl"),
+        claims.read_labels(args.out / "labels.jsonl"),
+    )
+    text, items = claims.sheet(picked, _claims_examples(args.out))
+    args.to.mkdir(parents=True, exist_ok=True)
+    (args.to / "sheet.md").write_text(text, encoding="utf-8", newline="\n")
+    data_text = json.dumps(items, indent=1) + "\n"
+    (args.to / "sheet.json").write_text(data_text, encoding="utf-8", newline="\n")
+    print(f"{len(items)} claims to check in {args.to / 'sheet.md'}")
+    return 0
+
+
+def _claims_score(args: argparse.Namespace) -> int:
+    results = claims.score_today(
+        claims.read_claims(args.out / "claims.jsonl"),
+        claims.read_labels(args.out / "labels.jsonl"),
+        _claims_examples(args.out),
+        evaluate.read_predictions(args.replies / "predictions.jsonl"),
+        claims.read_causes(args.out / "false-alarms.jsonl"),
+    )
+    text = json.dumps(results, indent=2) + "\n"
+    (args.out / "results.json").write_text(text, encoding="utf-8", newline="\n")
+    print(
+        f"{results['claims']} claims from {results['questions']} questions; "
+        f"{results['claims_without_a_reply']} claims have no saved reply"
+    )
+    for name, rule in results["rules"].items():
+        print(f"\n{name} rule\n\n{claims.scores_table(rule['scores'])}")
+        print(f"\n{claims.causes_table(rule)}")
+        print(f'\nHow often a "wrong" flag would be right\n\n{claims.precision_table(rule)}')
     return 0
 
 
@@ -164,6 +368,29 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _mcp(args: argparse.Namespace) -> int:
+    from veriquant import mcp_server
+
+    if args.setup:
+        options = [] if args.max_cost == MAX_COST else ["--max-cost", str(args.max_cost)]
+        options += [] if args.model == MODEL else ["--model", args.model]
+        options += [] if args.effort == EFFORT else ["--effort", args.effort]
+        options += ["--no-cache"] if args.no_cache else []
+        print(mcp_server.setup_command(options))
+        return 0
+    cache = None if args.no_cache else CACHE_DIR
+    server = mcp_server.build(LLM(args.model, args.effort, cache, max_cost=args.max_cost))
+    server.run("stdio")
+    return 0
+
+
+def _dollars(text: str) -> float:
+    value = float(text)
+    if not 0 < value < 1000:
+        raise ValueError(text)  # argparse turns this into a message; also refuses "nan"
+    return value
+
+
 def _add_model_options(command: argparse.ArgumentParser) -> None:
     command.add_argument("--model", default=MODEL, help="default: %(default)s")
     command.add_argument("--effort", default=EFFORT, help="default: %(default)s")
@@ -189,6 +416,60 @@ def build_parser() -> argparse.ArgumentParser:
     _add_model_options(command)
     command.set_defaults(run=_ask)
 
+    command = commands.add_parser(
+        "check",
+        help="check every number in a memo against its sources",
+        description="Check every number in a memo against its sources. The memo and the sources "
+        "are sent to the Claude API under your key. Replies are saved in ~/.veriquant/cache. "
+        "With --prepare and --finish, another AI tool answers instead and no key is needed.",
+        epilog="exit codes: 0 every number is proven, 1 the check did not finish, 2 bad arguments, "
+        "3 nothing is wrong but something is not proven, 4 at least one number is wrong",
+    )
+    command.add_argument("memo", nargs="?", type=Path, help="the memo, a .md or .txt file")
+    command.add_argument(
+        "--source",
+        action="append",
+        default=[],
+        metavar="[NAME=]FILE",
+        help="a .csv table, or a .txt or .md file; repeat it for each source",
+    )
+    command.add_argument("--units", choices=list(SCALES)[:4], help="for tables that state no unit")
+    command.add_argument("--json", action="store_true", help="print JSON instead of a report")
+    command.add_argument(
+        "--example",
+        action="store_true",
+        help="check a sample with a reply written by hand; needs no key",
+    )
+    command.add_argument(
+        "--max-cost", type=_dollars, default=MAX_COST, metavar="USD", help="default: %(default)s"
+    )
+    command.add_argument("--no-cache", action="store_true", help="do not save or reuse replies")
+    files = command.add_mutually_exclusive_group()
+    files.add_argument(
+        "--save-request", type=Path, metavar="FILE", help="write the request to a file and stop"
+    )
+    files.add_argument(
+        "--reply",
+        type=Path,
+        action="append",
+        metavar="FILE",
+        help="read the model's reply from a file instead of calling the API; may be repeated",
+    )
+    files.add_argument(
+        "--prepare",
+        type=Path,
+        metavar="FOLDER",
+        help="no key needed: write the questions to a new folder, for another AI to answer",
+    )
+    files.add_argument(
+        "--finish",
+        type=Path,
+        metavar="FOLDER",
+        help="check the answers in a folder made with --prepare",
+    )
+    _add_model_options(command)
+    command.set_defaults(run=_check, usage_error=command.error)
+
     command = commands.add_parser("eval", help="run and score the benchmark (calls the API)")
     command.add_argument("--split", choices=data.SPLITS, default="test")
     command.add_argument("--limit", type=int, help="use a seeded sample instead of every question")
@@ -201,6 +482,33 @@ def build_parser() -> argparse.ArgumentParser:
     command = commands.add_parser("score", help="score saved predictions again (no API calls)")
     command.add_argument("--out", type=Path, default=Path("results"))
     command.set_defaults(run=_score)
+
+    group = commands.add_parser("claims", help="build and score the claims test set")
+    claims_commands = group.add_subparsers(dest="claims_command", required=True)
+
+    command = claims_commands.add_parser("build", help="make true and false claims from FinQA")
+    command.add_argument("--split", choices=data.SPLITS, default="dev")
+    command.add_argument("--limit", type=int, default=300, help="questions to use")
+    command.add_argument("--seed", type=int, default=0)
+    command.add_argument("--out", type=Path, default=Path("results/claims"))
+    command.set_defaults(run=_claims_build)
+
+    command = claims_commands.add_parser("sheet", help="lay out 50 claims to check by hand")
+    command.add_argument("--out", type=Path, default=Path("results/claims"), help="the claims")
+    command.add_argument("--to", type=Path, required=True, help="folder for the sheet")
+    command.set_defaults(run=_claims_sheet)
+
+    command = claims_commands.add_parser(
+        "score", help="score version 0.1.1 on the claims from saved replies (no API calls)"
+    )
+    command.add_argument("--out", type=Path, default=Path("results/claims"), help="the claims")
+    command.add_argument(
+        "--replies",
+        type=Path,
+        default=Path("results/claims/dev200"),
+        help="folder written by `veriquant eval --out`, default: %(default)s",
+    )
+    command.set_defaults(run=_claims_score)
 
     command = commands.add_parser("load", help="load the FinQA report pages into Postgres")
     command.set_defaults(run=_load)
@@ -216,6 +524,25 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--host", default="127.0.0.1", help="default: %(default)s")
     command.add_argument("--port", type=int, default=8000, help="default: %(default)s")
     command.set_defaults(run=_serve)
+
+    command = commands.add_parser(
+        "mcp",
+        help="offer the check to AI assistants such as Claude Code",
+        description="Run an MCP server on stdin and stdout with one tool, check_numbers. It sends "
+        "the files an assistant names (.csv, .txt, .md) to the Claude API under your key.",
+    )
+    command.add_argument("--setup", action="store_true", help="print how to connect Claude Code")
+    command.add_argument(
+        "--max-cost",
+        type=_dollars,
+        default=MAX_COST,
+        metavar="USD",
+        help="for all checks together until the server stops; the assistant cannot change it; "
+        "default: %(default)s",
+    )
+    command.add_argument("--no-cache", action="store_true", help="do not save or reuse replies")
+    _add_model_options(command)
+    command.set_defaults(run=_mcp)
 
     return parser
 

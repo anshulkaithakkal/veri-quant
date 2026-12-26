@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Query, Response
 from pydantic import BaseModel, Field, model_validator
 
 from veriquant.generate import generate
-from veriquant.llm import LLM, CredentialsError
+from veriquant.llm import LLM, UnavailableError
 from veriquant.retrieve import Retriever, load_embedder
 from veriquant.store import Store
 from veriquant.verify import verify
@@ -98,7 +98,7 @@ def create_app(store: Store, retriever: Retriever, llm: LLM) -> FastAPI:
         example = page.ask(body.question)
         try:
             program = generate(llm, example)
-        except (anthropic.APIError, CredentialsError) as error:
+        except (anthropic.APIError, UnavailableError) as error:
             raise HTTPException(502, "the language model is unavailable") from error
         verdict = verify(program, example)
         answer_id = store.log_answer(page_id, body.question, llm.model, program, verdict)

@@ -1,0 +1,38 @@
+{"id": "11ca5766dc44", "source": "MRO/2007/page_134.pdf-1", "cause": "other", "note": "\"by how much\": the model gives the difference (35.80), FinQA the growth rate"}
+{"id": "26ee34339868", "source": "ALXN/2007/page_104.pdf-1", "cause": "bad_finqa_answer", "note": "the next five years are 2008 to 2012; FinQA leaves out 2008 and adds the \"thereafter\" total"}
+{"id": "2b40d9ef2bc9", "source": "ABMD/2004/page_26.pdf-1", "cause": "bad_finqa_answer", "note": "strict rule only: the question asks for the 2003 rent, 823000; FinQA uses 2004's 821000"}
+{"id": "2d34873277df", "source": "LMT/2013/page_74.pdf-1", "cause": "bad_finqa_answer", "note": "FinQA's average, 498.9, is larger than every value averaged"}
+{"id": "3337f1d9edc8", "source": "APTV/2014/page_49.pdf-1", "cause": "unit_or_sign", "note": "-10.73 points against -0.1073; the question never says percent, so 100x is not allowed"}
+{"id": "392b9fe47814", "source": "PM/2017/page_38.pdf-2", "cause": "other", "note": "strict rule only: both work back from rounded figures, 13.4% or 6.0 billion"}
+{"id": "392fb8a4e743", "source": "AMT/2004/page_81.pdf-3", "cause": "bad_finqa_answer", "note": "FinQA compares 2006 with 2007; the question asks for 2007 to 2008"}
+{"id": "425384f09c10", "source": "AAPL/2014/page_38.pdf-3", "cause": "other_wrong_figure", "note": "strict rule only: the model's program adds 1 to the right figure"}
+{"id": "498a66349ba9", "source": "DRE/2002/page_40.pdf-2", "cause": "unit_or_sign", "note": "strict rule only: 1.11 percent against 0.0111"}
+{"id": "4c7aef5a815d", "source": "AMT/2008/page_32.pdf-4", "cause": "bad_finqa_answer", "note": "the price fell from 37.28 to 28.85; FinQA has it growing the other way"}
+{"id": "533bd08905c7", "source": "BLK/2012/page_160.pdf-2", "cause": "other", "note": "the question names no period: the model uses 2012, FinQA all three years"}
+{"id": "5c1204edb8f0", "source": "PNC/2009/page_46.pdf-2", "cause": "unit_or_sign", "note": "strict rule only: 1 percentage point against 0.01"}
+{"id": "5f6236b91da8", "source": "ETR/2011/page_376.pdf-3", "cause": "bad_finqa_answer", "note": "FinQA subtracts 1,000,000 where it should multiply"}
+{"id": "65684cf95b70", "source": "AMAT/2014/page_18.pdf-2", "cause": "bad_finqa_answer", "note": "1.2 billion is 14 percent of sales, so 8.57 billion; FinQA gives 0.086 billion"}
+{"id": "6ea38092ebf6", "source": "UNP/2013/page_54.pdf-4", "cause": "bad_finqa_answer", "note": "FinQA divides by total operating revenues, not the freight revenues asked for"}
+{"id": "786375a1993d", "source": "PM/2018/page_24.pdf-2", "cause": "unit_or_sign", "note": "same difference, opposite sign"}
+{"id": "7a5fbe0db5d8", "source": "BLK/2013/page_124.pdf-4", "cause": "other", "note": "the text says \"approximately $ 10 million\", the coupon gives 10.3125; both are in the report"}
+{"id": "8954d657bd8a", "source": "PPG/2011/page_70.pdf-2", "cause": "other_wrong_figure", "note": "the model gives the rise in the match rate and leaves out the 6% it applies to"}
+{"id": "8970057021d1", "source": "VLO/2018/page_25.pdf-1", "cause": "bad_finqa_answer", "note": "the question asks for a number of shares; FinQA gives a share of the total"}
+{"id": "90a0f9a68964", "source": "MRO/2007/page_134.pdf-4", "cause": "other", "note": "\"by how much\": the model gives the difference (0.30), FinQA the growth rate"}
+{"id": "931e1a9ba71c", "source": "UNP/2013/page_54.pdf-3", "cause": "bad_finqa_answer", "note": "FinQA divides by total operating revenues, not the freight revenues asked for"}
+{"id": "9b2391a89ecc", "source": "IPG/2008/page_21.pdf-3", "cause": "other", "note": "the model weights the average price by shares, FinQA does not"}
+{"id": "9f82cef3b9e4", "source": "HII/2014/page_69.pdf-1", "cause": "other", "note": "the question names no year: the model uses 2014, FinQA 2013"}
+{"id": "a2318e672d61", "source": "DVN/2014/page_85.pdf-2", "cause": "bad_finqa_answer", "note": "FinQA divides 2014 amortization by the 2015 estimate"}
+{"id": "a37f3239257a", "source": "BLL/2007/page_47.pdf-1", "cause": "bad_finqa_answer", "note": "2008 through 2012 is five payments of 26; FinQA counts four"}
+{"id": "a42e3bf1f101", "source": "ETR/2011/page_341.pdf-1", "cause": "unit_or_sign", "note": "dollars per GWh against millions of dollars per GWh"}
+{"id": "a64c73697ae1", "source": "IPG/2008/page_93.pdf-3", "cause": "unit_or_sign", "note": "strict rule only: 1.43 percent against 0.0143"}
+{"id": "afa2be4d2adb", "source": "BDX/2018/page_82.pdf-2", "cause": "bad_finqa_answer", "note": "FinQA inverts the ratio asked for"}
+{"id": "b9591bf0db5d", "source": "LMT/2012/page_47.pdf-4", "cause": "bad_finqa_answer", "note": "FinQA's average, 526.5, is smaller than every value averaged"}
+{"id": "be6eaa205173", "source": "LMT/2006/page_37.pdf-1", "cause": "bad_finqa_answer", "note": "FinQA divides by the December purchases, not the quarter's total of 2226300"}
+{"id": "bffbe2b438ee", "source": "JPM/2013/page_209.pdf-1", "cause": "other", "note": "the question can mean a net amount (FinQA) or a ratio (the model)"}
+{"id": "c20b90bf156e", "source": "DISCA/2012/page_39.pdf-3", "cause": "bad_finqa_answer", "note": "5250 does not fit the same report's 1637 at 37%, which puts revenues near 4424"}
+{"id": "d2e5e846e0ca", "source": "RSG/2015/page_126.pdf-1", "cause": "unit_or_sign", "note": "the size of a decline, with and without the minus sign"}
+{"id": "e36093a0e725", "source": "CDNS/2006/page_30.pdf-2", "cause": "bad_finqa_answer", "note": "FinQA reads january 1 2005 as the end of 2005; the last day of 2005 has its own column"}
+{"id": "e3da25e023e1", "source": "MRO/2009/page_139.pdf-3", "cause": "other", "note": "\"by how much\": the model gives the difference (14), FinQA the rate of change"}
+{"id": "e840a71fe49b", "source": "UNP/2015/page_35.pdf-1", "cause": "bad_finqa_answer", "note": "FinQA uses the 2013 column; the question asks for 2014"}
+{"id": "fdf8f91f0c34", "source": "UPS/2006/page_32.pdf-4", "cause": "unit_or_sign", "note": "same difference, opposite sign"}
+{"id": "fe01b6e8497c", "source": "CDNS/2012/page_30.pdf-3", "cause": "other", "note": "2008 can start at its first or last day: FinQA uses the first, the model the last"}

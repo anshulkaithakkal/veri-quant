@@ -1,0 +1,12 @@
+{
+  "name": "veriquant",
+  "description": "Checks the numbers in AI-written reports against their sources",
+  "owner": { "name": "Anshul Kaithakkal" },
+  "plugins": [
+    {
+      "name": "veriquant",
+      "source": "./plugin",
+      "description": "Checks every number in a report against the tables and text it came from. Needs no API key."
+    }
+  ]
+}

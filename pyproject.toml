@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veriquant"
-version = "0.1.1"
-description = "Verified numerical question answering over financial reports"
+version = "0.2.0"
+description = "Checks every number in a finance memo against its source tables and text"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -21,13 +21,17 @@ server = [
     "psycopg[binary,pool]>=3.2",
     "uvicorn>=0.30",
 ]
-dev = ["veriquant[server]", "httpx2", "pytest>=8", "ruff>=0.9"]
+mcp = ["mcp>=2.4,<3"]
+dev = ["veriquant[mcp,server]", "httpx2", "pytest>=8", "ruff>=0.9"]
 
 [project.scripts]
 veriquant = "veriquant.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+veriquant = ["sample/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
