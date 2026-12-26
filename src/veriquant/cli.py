@@ -83,6 +83,7 @@ def _ask(args: argparse.Namespace) -> int:
 
 
 SAMPLE = Path(__file__).parent / "sample"
+MAX_COST = 0.50  # USD
 
 
 def _check(args: argparse.Namespace) -> int:
@@ -99,7 +100,9 @@ def _check(args: argparse.Namespace) -> int:
         raise ValueError(f"{memo_path}: a memo must be one of {', '.join(TEXT_TYPES)}")
     memo_bytes = memo_path.read_bytes()
     memo = decode(memo_bytes, memo_path)
+    digest = hashlib.sha256(memo_bytes).hexdigest()
     library = sources_from(sources, args.units)
+    check.refuse_memo_as_source(digest, library)
 
     offline = replies or args.save_request
     llm = LLM(
@@ -125,7 +128,6 @@ def _check(args: argparse.Namespace) -> int:
         print(f"note: {notice}", file=sys.stderr)
 
     if args.json:
-        digest = hashlib.sha256(memo_bytes).hexdigest()
         result = report.as_json(done, str(memo_path), digest, model, llm.new_cost or 0.0)
         output = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
     else:
@@ -326,6 +328,22 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _mcp(args: argparse.Namespace) -> int:
+    from veriquant import mcp_server
+
+    if args.setup:
+        options = [] if args.max_cost == MAX_COST else ["--max-cost", str(args.max_cost)]
+        options += [] if args.model == MODEL else ["--model", args.model]
+        options += [] if args.effort == EFFORT else ["--effort", args.effort]
+        options += ["--no-cache"] if args.no_cache else []
+        print(mcp_server.setup_command(options))
+        return 0
+    cache = None if args.no_cache else CACHE_DIR
+    server = mcp_server.build(LLM(args.model, args.effort, cache, max_cost=args.max_cost))
+    server.run("stdio")
+    return 0
+
+
 def _dollars(text: str) -> float:
     value = float(text)
     if not 0 < value < 1000:
@@ -378,7 +396,7 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--json", action="store_true", help="print JSON instead of a report")
     command.add_argument("--example", action="store_true", help="check a sample; needs no key")
     command.add_argument(
-        "--max-cost", type=_dollars, default=0.50, metavar="USD", help="default: %(default)s"
+        "--max-cost", type=_dollars, default=MAX_COST, metavar="USD", help="default: %(default)s"
     )
     command.add_argument("--no-cache", action="store_true", help="do not save or reuse replies")
     files = command.add_mutually_exclusive_group()
@@ -449,6 +467,25 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--host", default="127.0.0.1", help="default: %(default)s")
     command.add_argument("--port", type=int, default=8000, help="default: %(default)s")
     command.set_defaults(run=_serve)
+
+    command = commands.add_parser(
+        "mcp",
+        help="offer the check to AI assistants such as Claude Code",
+        description="Run an MCP server on stdin and stdout with one tool, check_numbers. It sends "
+        "the files an assistant names (.csv, .txt, .md) to the Claude API under your key.",
+    )
+    command.add_argument("--setup", action="store_true", help="print how to connect Claude Code")
+    command.add_argument(
+        "--max-cost",
+        type=_dollars,
+        default=MAX_COST,
+        metavar="USD",
+        help="for all checks together until the server stops; the assistant cannot change it; "
+        "default: %(default)s",
+    )
+    command.add_argument("--no-cache", action="store_true", help="do not save or reuse replies")
+    _add_model_options(command)
+    command.set_defaults(run=_mcp)
 
     return parser
 

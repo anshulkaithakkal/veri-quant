@@ -185,7 +185,7 @@ def _and(names: Sequence[str]) -> str:
 
 
 def as_json(
-    check: Check, memo_path: str, memo_sha256: str, model: str, cost: float
+    check: Check, memo_path: str | None, memo_sha256: str, model: str, cost: float
 ) -> dict[str, Any]:
     counts = {status.value: len(check.with_status(status)) for status in Finding}
     return {

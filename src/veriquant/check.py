@@ -594,6 +594,13 @@ def _holds(place: Place, number: MemoNumber) -> bool:
 # --- running a check ----------------------------------------------------------
 
 
+def refuse_memo_as_source(memo_sha256: str, library: Library) -> None:
+    """A memo that is its own source would prove every number in it."""
+    for source in library.sources:
+        if source.sha256 == memo_sha256:
+            raise ValueError(f"{source.path} is the memo itself, so it cannot be a source")
+
+
 def answers_from(replies: Iterable[object], memo_text: str) -> Answers:
     """Collect replies that were read from a file."""
     numbers = {number.id: number for number in read_memo(memo_text).checked}

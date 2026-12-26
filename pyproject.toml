@@ -21,7 +21,8 @@ server = [
     "psycopg[binary,pool]>=3.2",
     "uvicorn>=0.30",
 ]
-dev = ["veriquant[server]", "httpx2", "pytest>=8", "ruff>=0.9"]
+mcp = ["mcp>=2.4,<3"]
+dev = ["veriquant[mcp,server]", "httpx2", "pytest>=8", "ruff>=0.9"]
 
 [project.scripts]
 veriquant = "veriquant.cli:main"

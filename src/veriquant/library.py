@@ -7,7 +7,7 @@ figure it relies on is always one that code read from the file.
 
 import hashlib
 import re
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -213,14 +213,19 @@ def _load(path: Path, name: str, units: str | None) -> AnySource:
 
 
 def sources_from(specs: Sequence[str], units: str | None = None) -> Library:
-    """Read files given as "file.csv" or "name=file.csv".
+    """Read files given as "file.csv" or "name=file.csv"."""
+    return read_sources([_parse(spec) for spec in specs], units)
+
+
+def read_sources(files: Iterable[tuple[Path, str | None]], units: str | None = None) -> Library:
+    """Read files with the names the user gave, if any.
 
     The same file given twice without a name is read once.
     """
-    files: dict[Path, Path] = {}
+    seen: dict[Path, Path] = {}
     parsed = []
-    for path, given in map(_parse, specs):
-        if given is None and files.setdefault(path.resolve(), path) is not path:
+    for path, given in files:
+        if given is None and seen.setdefault(path.resolve(), path) is not path:
             continue
         parsed.append((path, given))
     names = _names(parsed)
