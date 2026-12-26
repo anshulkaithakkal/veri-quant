@@ -92,7 +92,8 @@ def _eval(args: argparse.Namespace) -> int:
         "cost_usd": llm.cost,
     }
     evaluate.write_predictions(args.out / "predictions.jsonl", predictions)
-    (args.out / "run.json").write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")
+    text = json.dumps(run, indent=2) + "\n"
+    (args.out / "run.json").write_text(text, encoding="utf-8", newline="\n")
     return _score(args)
 
 
@@ -143,6 +144,27 @@ def _claims_sheet(args: argparse.Namespace) -> int:
     data_text = json.dumps(items, indent=1) + "\n"
     (args.to / "sheet.json").write_text(data_text, encoding="utf-8", newline="\n")
     print(f"{len(items)} claims to check in {args.to / 'sheet.md'}")
+    return 0
+
+
+def _claims_score(args: argparse.Namespace) -> int:
+    results = claims.score_today(
+        claims.read_claims(args.out / "claims.jsonl"),
+        claims.read_labels(args.out / "labels.jsonl"),
+        _claims_examples(args.out),
+        evaluate.read_predictions(args.replies / "predictions.jsonl"),
+        claims.read_causes(args.out / "false-alarms.jsonl"),
+    )
+    text = json.dumps(results, indent=2) + "\n"
+    (args.out / "results.json").write_text(text, encoding="utf-8", newline="\n")
+    print(
+        f"{results['claims']} claims from {results['questions']} questions; "
+        f"{results['claims_without_a_reply']} claims have no saved reply"
+    )
+    for name, rule in results["rules"].items():
+        print(f"\n{name} rule\n\n{claims.scores_table(rule['scores'])}")
+        print(f"\n{claims.causes_table(rule)}")
+        print(f'\nHow often a "wrong" flag would be right\n\n{claims.precision_table(rule)}')
     return 0
 
 
@@ -249,6 +271,18 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--out", type=Path, default=Path("results/claims"), help="the claims")
     command.add_argument("--to", type=Path, required=True, help="folder for the sheet")
     command.set_defaults(run=_claims_sheet)
+
+    command = claims_commands.add_parser(
+        "score", help="score version 0.1.1 on the claims from saved replies (no API calls)"
+    )
+    command.add_argument("--out", type=Path, default=Path("results/claims"), help="the claims")
+    command.add_argument(
+        "--replies",
+        type=Path,
+        default=Path("results/claims/dev200"),
+        help="folder written by `veriquant eval --out`, default: %(default)s",
+    )
+    command.set_defaults(run=_claims_score)
 
     command = commands.add_parser("load", help="load the FinQA report pages into Postgres")
     command.set_defaults(run=_load)

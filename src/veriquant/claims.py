@@ -13,13 +13,14 @@ import json
 import math
 import re
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from decimal import Decimal
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from veriquant import baseline
 from veriquant.data import Example, Gold
 from veriquant.dsl import (
     ARITHMETIC,
@@ -33,7 +34,8 @@ from veriquant.dsl import (
     resolve_arg,
     split_steps,
 )
-from veriquant.verify import same_answer
+from veriquant.evaluate import wilson
+from veriquant.verify import cross_check, same_answer, verify
 
 DECIMALS = 5  # FinQA rounds its answers to this many places
 # FinQA lost the backslash of "\u2013" and "\u2014", so a dash in an empty cell reads as a year.
@@ -115,6 +117,35 @@ def write_number(value: float) -> str:
     """Write a number the way FinQA rounds it, without trailing zeros."""
     text = f"{value:.{DECIMALS}f}".rstrip("0").rstrip(".")
     return "0" if text == "-0" else text
+
+
+def within_one_percent(value: Value, claim: Claim) -> bool:
+    """The loose rule VeriQuant 0.1.1 scores with. Percentages may also be off by 100x."""
+    return same_answer(value, parse_number(claim.value), claim.measure)
+
+
+def as_written(value: Value, claim: Claim) -> bool:
+    return rounds_to(value, claim.value)
+
+
+Rule = Callable[[Value, Claim], bool]
+RULES: dict[str, Rule] = {"loose": within_one_percent, "strict": as_written}
+
+
+class Finding(StrEnum):
+    """What a checker says about a claim."""
+
+    PROVEN = "proven"
+    WRONG = "wrong"
+    CANT_PROVE = "cant_prove"
+
+
+def compare(value: Value | None, claim: Claim, rule: Rule) -> Finding:
+    """Judge a claim by the value a checker worked out, or None if it has none."""
+    # "yes" is no evidence for or against a number.
+    if value is None or isinstance(value, str) != (claim.value in ("yes", "no")):
+        return Finding.CANT_PROVE
+    return Finding.PROVEN if rule(value, claim) else Finding.WRONG
 
 
 # --- building claims from FinQA -----------------------------------------------
@@ -345,6 +376,191 @@ def _order(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+# --- scoring ------------------------------------------------------------------
+
+SHARES = (0.05, 0.10, 0.50)  # how many claims might be false in real use; nobody knows
+
+
+def groups(claims: Iterable[Claim], labels: Iterable[Label]) -> dict[str, set[str]]:
+    """The claim ids to score together. Unclear labels are in no group."""
+    sources = {claim.id: claim.source for claim in claims}
+    labels = [label for label in labels if label.id in sources]
+    true = {label.id for label in labels if label.truth is Truth.TRUE}
+    false = {label.id for label in labels if label.truth is Truth.FALSE}
+    contested = {sources[claim_id] for claim_id in false}
+    mistakes = {
+        mistake: {label.id for label in labels if label.mistake is mistake} for mistake in Mistake
+    }
+    return {
+        "true": true,
+        # The fair comparison with the false claims, which come from these questions only.
+        "true_beside_a_false_one": {i for i in true if sources[i] in contested},
+        "false": false,
+        **{mistake.value: ids for mistake, ids in mistakes.items() if ids},
+    }
+
+
+def score(findings: Mapping[str, Finding], by_group: Mapping[str, set[str]]) -> dict[str, Any]:
+    """Count each finding in each group, with 95% intervals. Works for any checker."""
+    scores: dict[str, Any] = {}
+    for group, ids in by_group.items():
+        counts = Counter(findings[claim_id] for claim_id in ids)
+        scores[group] = {"claims": len(ids)}
+        for finding in Finding:
+            low, high = wilson(counts[finding], len(ids))
+            rate = counts[finding] / len(ids) if ids else None
+            scores[group][finding.value] = {
+                "count": counts[finding],
+                "rate": rate,
+                "low": low,
+                "high": high,
+            }
+    return scores
+
+
+def flag_precision(
+    scores: Mapping[str, Any], true: str = "true"
+) -> dict[str, dict[str, float | None]]:
+    """How often a "wrong" flag would be right, if a given share of claims were false.
+
+    The range takes both intervals at their worst and then at their best, so it is
+    wider than a 95% interval.
+    """
+    caught, alarm = scores["false"]["wrong"], scores[true]["wrong"]
+
+    def precision(share: float, caught: float | None, alarm: float | None) -> float | None:
+        if caught is None or alarm is None:
+            return None
+        right, wrong = share * caught, (1 - share) * alarm
+        return right / (right + wrong) if right + wrong else None
+
+    return {
+        f"{share:.0%}": {
+            "value": precision(share, caught["rate"], alarm["rate"]),
+            "low": precision(share, caught["low"], alarm["high"]),
+            "high": precision(share, caught["high"], alarm["low"]),
+        }
+        for share in SHARES
+    }
+
+
+def answer_today(example: Example, prediction: Mapping[str, Any]) -> Value | None:
+    """What version 0.1.1 answers with every check on, or None if it declines."""
+    direct = baseline.to_value(prediction["direct"])
+    verdict = verify(prediction["program"], example)
+    return cross_check(verdict, direct, example.question).value
+
+
+class Cause(StrEnum):
+    """Why a true claim was marked wrong. Somebody has to read the report to say."""
+
+    BAD_ANSWER = "bad_finqa_answer"
+    UNIT_OR_SIGN = "unit_or_sign"
+    WRONG_ROW = "wrong_row"
+    WRONG_YEAR = "wrong_year"
+    OTHER_FIGURE = "other_wrong_figure"
+    OTHER = "other"
+
+
+NOT_REALLY_FALSE = "true_without_bad_answers"
+
+
+def score_today(
+    claims: Iterable[Claim],
+    labels: Iterable[Label],
+    examples: Iterable[Example],
+    predictions: Iterable[Mapping[str, Any]],
+    causes: Mapping[str, Cause],
+) -> dict[str, Any]:
+    """Score version 0.1.1 from saved replies. Needs no API key, so anyone can repeat it."""
+    claims = list(claims)
+    by_id = {example.id: example for example in examples}
+    answers = {p["id"]: answer_today(by_id[p["id"]], p) for p in predictions}
+    answered = [claim for claim in claims if claim.source in answers]
+    by_group = groups(answered, labels)
+    bad = {claim_id for claim_id, cause in causes.items() if cause is Cause.BAD_ANSWER}
+    by_group[NOT_REALLY_FALSE] = by_group["true"] - bad
+
+    results: dict[str, Any] = {
+        "questions": len(answers),
+        "claims": len(answered),
+        "claims_without_a_reply": len(claims) - len(answered),
+        "rules": {},
+    }
+    for name, rule in RULES.items():
+        findings = {c.id: compare(answers[c.source], c, rule) for c in answered}
+        scores = score(findings, by_group)
+        alarms = {i for i in by_group["true"] if findings[i] is Finding.WRONG}
+        tally = Counter(causes[i].value if i in causes else "not_read" for i in alarms)
+        results["rules"][name] = {
+            "scores": scores,
+            "flag_precision": flag_precision(scores),
+            "flag_precision_without_bad_answers": flag_precision(scores, NOT_REALLY_FALSE),
+            "false_alarm_causes": dict(sorted(tally.items())),
+        }
+    return results
+
+
+GROUP_NAMES = {
+    "true": "True",
+    NOT_REALLY_FALSE: "True, minus FinQA answers judged wrong",
+    "true_beside_a_false_one": "True, question also has a false claim",
+    "false": "False, all",
+    "wrong_row": "False, wrong row",
+    "wrong_year": "False, wrong year",
+    "wrong_column": "False, wrong column",
+    "other": "False, other mistake",
+}
+
+
+def scores_table(scores: Mapping[str, Any]) -> str:
+    def cell(result: Mapping[str, Any]) -> str:
+        if result["rate"] is None:
+            return "0"
+        interval = f"{result['low']:.1%} to {result['high']:.1%}"
+        return f"{result['count']} = {result['rate']:.1%} ({interval})"
+
+    lines = [
+        "| Claims | Number | Marked proven | Marked wrong | Can't prove |",
+        "|---|---|---|---|---|",
+    ]
+    for group, name in GROUP_NAMES.items():
+        if group in scores:
+            cells = " | ".join(cell(scores[group][finding.value]) for finding in Finding)
+            lines.append(f"| {name} | {scores[group]['claims']} | {cells} |")
+    return "\n".join(lines)
+
+
+def precision_table(results: Mapping[str, Any]) -> str:
+    columns = {
+        "All true claims": results["flag_precision"],
+        "Minus FinQA answers judged wrong": results["flag_precision_without_bad_answers"],
+    }
+    lines = [
+        f"| If this share of claims were false | {' | '.join(columns)} |",
+        "|---|" + "---|" * len(columns),
+    ]
+    for share in results["flag_precision"]:
+        cells = []
+        for column in columns.values():
+            row = column[share]
+            cells.append(
+                "n/a"
+                if row["value"] is None
+                else f"{row['value']:.0%} ({row['low']:.0%} to {row['high']:.0%})"
+            )
+        lines.append(f"| {share} | {' | '.join(cells)} |")
+    return "\n".join(lines)
+
+
+def causes_table(results: Mapping[str, Any]) -> str:
+    counts = results["false_alarm_causes"]
+    rows = [f"| {cause.value} | {counts.get(cause, 0)} |" for cause in Cause]
+    if left := counts.get("not_read"):
+        rows.append(f"| not read yet | {left} |")
+    return "\n".join(["| Cause | False alarms |", "|---|---|", *rows])
+
+
 # --- checking the labels by hand ----------------------------------------------
 
 SHEET_INTRO = """\
@@ -446,3 +662,10 @@ def read_labels(path: Path) -> list[Label]:
         )
         for row in _read_jsonl(path)
     ]
+
+
+def read_causes(path: Path) -> dict[str, Cause]:
+    """The cause given to each false alarm, by claim id. Empty if nobody has read them."""
+    if not path.exists():
+        return {}
+    return {row["id"]: Cause(row["cause"]) for row in _read_jsonl(path)}

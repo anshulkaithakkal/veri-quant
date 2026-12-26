@@ -1,18 +1,30 @@
 import dataclasses
+import json
+import shutil
 from pathlib import Path
 
 import pytest
 
 from veriquant.claims import (
+    RULES,
     Claim,
+    Finding,
     Label,
     Mistake,
     Truth,
     build,
+    causes_table,
+    compare,
+    flag_precision,
+    groups,
     pick_for_hand_check,
+    precision_table,
     read_claims,
     read_labels,
     rounds_to,
+    score,
+    score_today,
+    scores_table,
     sheet,
     write_jsonl,
     write_number,
@@ -270,3 +282,98 @@ def test_the_sheet_shows_the_source_and_no_label() -> None:
     assert "| revenue | $ 120 | $ 100 |" in text
     assert "revenue grew during the year ." in text
     assert "wrong_" not in text
+
+
+# --- scoring ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("value", "written", "rule", "finding"),
+    [
+        (0.0535, "0.0535", "strict", "proven"),
+        (5.35, "0.0535", "loose", "proven"),  # 100x, in a question about a percentage
+        (5.35, "0.0535", "strict", "wrong"),
+        (100.5, "100", "loose", "proven"),
+        (100.6, "100", "strict", "wrong"),
+        (None, "100", "loose", "cant_prove"),
+        ("yes", "100", "loose", "cant_prove"),
+        (1.0, "yes", "strict", "cant_prove"),
+        ("no", "yes", "strict", "wrong"),
+    ],
+)
+def test_compare(value: float | str | None, written: str, rule: str, finding: str) -> None:
+    claim = Claim("a", "q", "what percent?", written)
+    assert compare(value, claim, RULES[rule]) == finding
+
+
+def test_scores_keep_each_kind_of_claim_apart() -> None:
+    claims = [
+        Claim(i, q, "?", "1") for i, q in (("a", "q1"), ("b", "q1"), ("c", "q2"), ("d", "q3"))
+    ]
+    labels = [
+        Label("a", Truth.TRUE),
+        Label("b", Truth.FALSE, Mistake.WRONG_ROW),
+        Label("c", Truth.TRUE),
+        Label("d", Truth.UNCLEAR),
+        Label("not in the claims", Truth.TRUE),
+    ]
+    by_group = groups(claims, labels)
+    assert by_group == {
+        "true": {"a", "c"},
+        "true_beside_a_false_one": {"a"},
+        "false": {"b"},
+        "wrong_row": {"b"},
+    }
+    findings = {"a": Finding.PROVEN, "b": Finding.WRONG, "c": Finding.WRONG}
+    scores = score(findings, by_group)
+    assert scores["true"]["proven"]["count"] == scores["true"]["wrong"]["count"] == 1
+    assert scores["false"]["wrong"]["rate"] == 1
+    assert scores["false"]["wrong"]["low"] < 0.5  # one claim proves little
+
+
+def test_flag_precision() -> None:
+    def rates(rate: float) -> dict:
+        return {"wrong": {"rate": rate, "low": rate, "high": rate}}
+
+    result = flag_precision({"true": rates(0.1), "false": rates(0.9)})
+    assert result["10%"]["value"] == pytest.approx(0.5)
+    assert result["50%"]["value"] == pytest.approx(0.9)
+    assert flag_precision({"true": rates(0), "false": rates(0)})["5%"]["value"] is None
+
+
+def test_scoring_todays_method_reports_what_it_cannot_score() -> None:
+    examples = load_examples(FIXTURE)
+    claims, labels, _ = build(examples, load_gold(FIXTURE))
+    first = examples[0]
+    prediction = {
+        "id": first.id,
+        "direct": {"kind": "number", "value": 20},
+        "program": "subtract(120, 100)",
+    }
+    results = score_today(claims, labels, examples, [prediction], {})
+    assert results["questions"] == 1
+    assert results["claims"] + results["claims_without_a_reply"] == len(claims)
+    assert results["rules"]["strict"]["scores"]["true"]["proven"]["count"] == 1
+
+
+@pytest.mark.dataset
+@needs_dev
+def test_the_saved_scores_can_be_recomputed(tmp_path: Path, monkeypatch, capsys) -> None:
+    def no_api(*args: object, **kwargs: object) -> None:
+        raise AssertionError("scoring must not call the API")
+
+    monkeypatch.setattr("veriquant.llm.LLM.ask", no_api)
+    for path in RESULTS.glob("*.json*"):
+        if path.name != "results.json":
+            shutil.copy(path, tmp_path)
+    replies = RESULTS / "dev200"
+    assert main(["claims", "score", "--out", str(tmp_path), "--replies", str(replies)]) == 0
+    assert (tmp_path / "results.json").read_bytes() == (RESULTS / "results.json").read_bytes()
+
+    results = json.loads((RESULTS / "results.json").read_text(encoding="utf-8"))
+    report = (RESULTS / "baseline.md").read_text(encoding="utf-8")
+    for rule in results["rules"].values():
+        assert scores_table(rule["scores"]) in report
+        assert precision_table(rule) in report
+        assert causes_table(rule) in report
+        assert "not_read" not in rule["false_alarm_causes"]
