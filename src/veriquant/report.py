@@ -36,10 +36,15 @@ _LONGEST_QUOTE = 300
 _NOT_CHECKED = {
     NotChecked.FORECAST: ("a forecast", "forecasts"),
     NotChecked.IN_WORDS: ("an amount in words", "amounts in words"),
-    NotChecked.DATE: ("a date or period", "dates"),
+    NotChecked.DATE: ("a date, time or period", "dates, times or periods"),
+    NotChecked.PERIOD: (
+        "a length of time that names a period",
+        "lengths of time that name a period",
+    ),
+    NotChecked.RANK: ("a rank or position", "ranks or positions"),
     NotChecked.NUMBERING: ("a heading or list number", "heading or list numbers"),
     NotChecked.REFERENCE: ("a reference or name", "references or names"),
-    NotChecked.LINK: ("a link", "links"),
+    NotChecked.LINK: ("a link, address or file name", "links, addresses or file names"),
     NotChecked.CONSTANT: ("a constant in a formula", "constants in formulas"),
 }
 _ONE_BY_ONE = (NotChecked.FORECAST, NotChecked.IN_WORDS)

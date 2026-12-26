@@ -757,3 +757,194 @@ def test_a_swing_has_only_a_size(tmp_path: Path) -> None:
     assert outcome(judge_one(memo, library, "A3.1", "A3.2", **steps)) == PROVEN
     memo = "Net income rose $10.0 million in 2024."
     assert outcome(judge_one(memo, library, "A3.1", "A3.2", **steps))[0] == "cant_prove"
+
+
+# --- lengths of time ----------------------------------------------------------
+
+LENGTHS = (
+    "Debt profile,2024,2023\nAverage maturity (years),10.8,9.4\nDays sales outstanding,45,51\n"
+    "Lease term,6.2 years,5.9 years\nLoan life,7.5,7.1\n"
+)
+
+
+@pytest.mark.parametrize(
+    ("memo", "cell", "expected"),
+    [
+        ("Average maturity lengthened to 10.8 years in 2024.", "A1.1", PROVEN),
+        ("Average maturity lengthened to 9.4 years in 2024.", "A1.1", ("cant_prove", "disagree")),
+        ("Average maturity was 9.4 years in 2024.", "A1.2", ("cant_prove", "wrong_period")),
+        ("Average maturity was 10.8 months in 2024.", "A1.1", ("cant_prove", "disagree")),
+        ("Average maturity was 129.6 months in 2024.", "A1.1", PROVEN),
+        ("Average maturity was 10.8 days in 2024.", "A1.1", ("cant_prove", "not_comparable")),
+        ("Average maturity was $10.8 million in 2024.", "A1.1", ("cant_prove", "not_comparable")),
+        ("Days sales outstanding were 45 days in 2024.", "A2.1", PROVEN),
+        ("Days sales outstanding were 45 weeks in 2024.", "A2.1", ("cant_prove", "disagree")),
+        ("The lease term is 6.2 years in 2024.", "A3.1", PROVEN),
+        ("The loan life is 7.5 years in 2024.", "A4.1", ("cant_prove", "unit_unknown")),
+    ],
+)
+def test_lengths_of_time(
+    tmp_path: Path, memo: str, cell: str, expected: tuple[str, str | None]
+) -> None:
+    library = make_library(tmp_path, page=LENGTHS)
+    assert outcome(judge_one(memo, library, cell)) == expected
+
+
+def test_a_wrong_length_of_time_is_called_wrong(tmp_path: Path) -> None:
+    library = make_library(tmp_path, page=LENGTHS)
+    memo = "Average maturity lengthened to 9.4 years in 2024."
+    result = judge_one(memo, library, "A1.1", verdict="contradicted")
+    assert outcome(result) == ("wrong", "wrong_period")
+    assert result.source_value == "10.8 years"
+
+
+# --- the last round of small rules --------------------------------------------
+
+
+def test_a_proven_number_next_to_a_flagged_one_says_so(tmp_path: Path) -> None:
+    library = make_library(tmp_path, page="USD in millions,2024,2023\nRevenue,1250,2105\n")
+    memo = (
+        "Revenue fell from $2,055 million in 2023 to $1,250 million in 2024. It was $1,250 million."
+    )
+    numbers = read_memo(memo).checked
+    figures = [
+        entry(numbers[0].id, numbers[0].text, "A1.2", verdict="contradicted"),
+        entry(numbers[1].id, numbers[1].text, "A1.1"),
+        entry(numbers[2].id, numbers[2].text, "A1.1"),
+    ]
+    done = judge(memo, library, answers_from([{"figures": figures}], memo))
+    found = {result.number.id: result for result in done.results}
+    assert [found[n.id].status.value for n in numbers] == ["wrong", "proven", "proven"]
+    note = "another number in this sentence is flagged."
+    assert [note in found[n.id].note for n in numbers] == [False, True, False]
+    assert note in report.text(done, "memo.md", "")
+
+
+@pytest.mark.parametrize(
+    ("title", "memo", "expected"),
+    [
+        ("Net income and average shares (USD in millions)", "Net income was $614 million", PROVEN),
+        ("Average balances (USD in millions)", "Net income was $614 million", "wrong_measure"),
+        ("Average net income (USD in millions)", "Net income was $614 million", "wrong_measure"),
+        ("Averages (USD in millions)", "Net income was $614 million", "wrong_measure"),
+        ("Gross amounts (USD in millions)", "Net income was $614 million", PROVEN),
+    ],
+)
+def test_average_in_a_title(tmp_path: Path, title: str, memo: str, expected: Any) -> None:
+    library = make_library(tmp_path, page=f"{title},2024\nNet income,614\n")
+    result = judge_one(f"{memo} in 2024.", library, "A1.1")
+    assert outcome(result) == (expected if expected == PROVEN else ("cant_prove", expected))
+    assert ("the title of the table" in result.note) == ("average shares" in title)
+
+
+FLOW = "USD in millions,2024,2023\nOperating cash flow,310.0,290.0\nRevenue,1550.0,1500.0\n"
+SPENT = ",2024,2023\nCapital spending,101.0,95.0\n"
+
+
+def test_a_calculation_with_one_table_that_states_no_unit(tmp_path: Path) -> None:
+    library = make_library(tmp_path, flows=FLOW, spent=SPENT)
+    cells = ("A1.1", "B1.1")
+    steps = {"calculation": "subtract(A1.1, B1.1)"}
+    for memo in (
+        "Free cash flow was $209.0 million in 2024.",
+        "Free cash flow rose to $209.0 million in 2024.",
+    ):
+        result = judge_one(memo, library, *cells, **steps)
+        assert outcome(result) == PROVEN
+        assert result.assumes_unit == "USD millions"
+    for memo in (
+        "Free cash flow was $219.0 million in 2024.",
+        "Free cash flow was $209.0 billion in 2024.",
+        "Free cash flow was $209.0 thousand in 2024.",
+        "Free cash flow was -$209.0 million in 2024.",
+    ):
+        assert outcome(judge_one(memo, library, *cells, **steps))[0] == "cant_prove"
+    share = {"calculation": "divide(B1.1, A2.1)"}
+    result = judge_one(
+        "Capital spending was 6.5% of revenue in 2024.", library, "B1.1", "A2.1", **share
+    )
+    assert outcome(result) == PROVEN
+    result = judge_one(
+        "Capital spending was 65% of revenue in 2024.", library, "B1.1", "A2.1", **share
+    )
+    assert outcome(result) == ("cant_prove", "unit_unknown")
+    # Last year's spending does not belong in there.
+    steps = {"calculation": "subtract(A1.1, B1.2)"}
+    memo = "Free cash flow rose to $215.0 million in 2024."
+    assert outcome(judge_one(memo, library, "A1.1", "B1.2", **steps))[0] == "cant_prove"
+
+
+SPENDING = (
+    "Purchases of equipment,(101.0),(95.0)\nInvesting cash flow,(140.0),(99.0)\n"
+    "Capital spending,101.0,95.0\n"
+)
+
+
+@pytest.mark.parametrize(
+    ("amount", "calculation", "status"),
+    [
+        ("209.0", "add(A1.1, A3.1)", "proven"),
+        ("209.0", "subtract(A1.1, A5.1)", "proven"),
+        ("170.0", "add(A1.1, A4.1)", "cant_prove"),  # all investing, not capital spending
+        ("215.0", "add(A1.1, A3.2)", "cant_prove"),  # spending of the year before
+        ("411.0", "add(A1.1, A5.1)", "cant_prove"),  # spending added
+        ("411.0", "subtract(A1.1, A3.1)", "cant_prove"),
+    ],
+)
+def test_free_cash_flow(tmp_path: Path, amount: str, calculation: str, status: str) -> None:
+    library = make_library(tmp_path, flows=FLOW + SPENDING)
+    cells = calculation[calculation.index("(") + 1 : -1].split(", ")
+    memo = f"Free cash flow was ${amount} million in 2024."
+    result = judge_one(memo, library, *cells, calculation=calculation)
+    assert outcome(result)[0] == status
+
+
+def test_one_figure_in_another_unit_stops_the_assumption_for_a_calculation(tmp_path: Path) -> None:
+    library = make_library(tmp_path, flows=FLOW, spent=SPENT)
+    memo = "Free cash flow was $209.0 million in 2024. Capital spending was $101.0 billion in 2024."
+    numbers = read_memo(memo).checked
+    figures = [
+        entry(numbers[0].id, numbers[0].text, "A1.1", "B1.1", calculation="subtract(A1.1, B1.1)"),
+        entry(numbers[1].id, numbers[1].text, "B1.1"),
+    ]
+    done = judge(memo, library, answers_from([{"figures": figures}], memo))
+    assert {outcome(result) for result in done.results} == {("cant_prove", "unit_unknown")}
+
+
+def test_a_rise_is_still_not_a_level(tmp_path: Path) -> None:
+    library = make_library(tmp_path, flows=FLOW)
+    steps = {"calculation": "subtract(A1.1, A1.2)"}
+    memo = "Operating cash flow rose to $20.0 million in 2024."
+    result = judge_one(memo, library, "A1.1", "A1.2", **steps)
+    assert outcome(result) == ("cant_prove", "definition")
+
+
+@pytest.mark.parametrize("unit", ["USD in millions", ""])
+def test_earnings_per_share_from_two_tables(tmp_path: Path, unit: str) -> None:
+    income = f"{unit},2024\nNet income,614.0\n"
+    shares = "Average shares outstanding,2024\nDiluted,254.8\nBasic,250.0\n"
+    library = make_library(tmp_path, income=income, shares=shares)
+    steps = {"calculation": "divide(A1.1, B1.1)"}
+    memo = "Net income per diluted share was ${} in 2024."
+    cells = ("A1.1", "B1.1")
+    right = judge_one(memo.format("2.41"), library, *cells, **steps)
+    assert outcome(right) == PROVEN
+    assert right.assumes_unit or "assumes that both" in right.note
+    for wrong in ("2.46", "2,410", "2.41 million"):
+        assert outcome(judge_one(memo.format(wrong), library, *cells, **steps))[0] == "cant_prove"
+
+
+@pytest.mark.parametrize(
+    ("memo", "status"),
+    [
+        ("Rent was $161.1 million in 2024.", "proven"),
+        ("Rent was $161.1 billion in 2024.", "cant_prove"),
+        ("Rent was $148.7 million in 2024.", "cant_prove"),
+    ],
+)
+def test_a_list_with_spaces_before_its_commas(tmp_path: Path, memo: str, status: str) -> None:
+    line = "Rent was $161.1 , $148.7 and $173.0 million in 2024, 2023 and 2022."
+    library = make_library(tmp_path, notes=f"# Leases\n{line}\n")
+    evidence = [{"address": "A2.1", "quote": line}]
+    result = judge_one(memo, library, "A2.1", evidence=evidence)
+    assert outcome(result)[0] == status

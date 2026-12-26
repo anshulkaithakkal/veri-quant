@@ -168,7 +168,6 @@ def test_amounts(
         "4\u00bd%",
         "5/8",
         "3:1",
-        "5yr",
         "1e5",
         "\u0664\u0665",
         "\u00b15%",
@@ -299,9 +298,9 @@ def test_claims_keep_the_words_about_the_number(text: str, claims: list[str]) ->
         ("in 1Q24", "1Q24", NotChecked.DATE),
         ("in FY24", "FY24", NotChecked.DATE),
         ("in 2023/24", "2023/24", NotChecked.DATE),
-        ("over 12 months", "12 months", NotChecked.DATE),
-        ("over 1,200 days", "1,200 days", NotChecked.DATE),
-        ("a 10-year note", "10-year", NotChecked.DATE),
+        ("over 12 months", "12 months", NotChecked.PERIOD),
+        ("over 1,200 days", "1,200 days", NotChecked.PERIOD),
+        ("a 10-year note", "10-year", NotChecked.PERIOD),
         ("see note 5", "note 5", NotChecked.REFERENCE),
         ("see pages 12-14", "pages 12-14", NotChecked.REFERENCE),
         ("text[1]", "[1]", NotChecked.REFERENCE),
@@ -309,7 +308,7 @@ def test_claims_keep_the_words_about_the_number(text: str, claims: list[str]) ->
         ("the S&P 500", "S&P 500", NotChecked.REFERENCE),
         ("Form 10-K", "Form 10-K", NotChecked.REFERENCE),
         ("Level 3 assets", "Level 3", NotChecked.REFERENCE),
-        ("the 3rd largest", "3rd", NotChecked.NUMBERING),
+        ("the 3rd largest", "3rd", NotChecked.RANK),
         ("https://a.com/5?x=6", "https://a.com/5?x=6", NotChecked.LINK),
         ("income-2024.csv", "income-2024.csv", NotChecked.LINK),
         ("nearly doubled", "doubled", NotChecked.IN_WORDS),
@@ -444,3 +443,37 @@ def test_a_date_stays_with_its_own_figure() -> None:
     first, second = read_memo(text).checked
     assert first.claim.endswith("$90 million at the start of 2011")
     assert second.claim == "to $71 million at the end of 2013"
+
+
+@pytest.mark.parametrize(
+    ("text", "number"),
+    [
+        ("Debt maturity lengthened to 10.8 years.", "10.8 years"),
+        ("Days sales outstanding fell to 45 days in 2024.", "45 days"),
+        ("The average remaining lease term is over 5 years.", "5 years"),
+        ("The group has 14 months of cash.", "14 months"),
+        ("The loans have a 5-year term.", "5-year"),
+        ("The plant ran for 2.5 years.", "2.5 years"),
+        ("The project took 36 months.", "36 months"),
+    ],
+)
+def test_a_length_of_time_that_is_the_claim_is_checked(text: str, number: str) -> None:
+    assert [n.text for n in read_memo(text).checked] == [number]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Sales for the 3 months ended June 30, 2024 are shown.",
+        "Sales grew over 5 years.",
+        "Cash fell over the last 12 months.",
+        "Long-term debt fell in 3 years.",
+        "The 10-year notes and the 5-year term loan were repaid.",
+        "The plant closed 3 years ago.",
+        "The 2024 quarter was strong.",
+        "Debt maturities over the next 5 years are shown.",
+        "The 12-month period was strong.",
+    ],
+)
+def test_a_length_of_time_that_names_a_period_is_not_checked(text: str) -> None:
+    assert read_memo(text).checked == ()

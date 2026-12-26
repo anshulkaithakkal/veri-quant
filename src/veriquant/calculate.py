@@ -14,7 +14,7 @@ from decimal import Decimal
 from veriquant.dsl import DSLError, split_steps
 from veriquant.library import ADDRESS, Library
 from veriquant.source import Place, years_in
-from veriquant.units import SCALE_NAMES, Kind, same_currency
+from veriquant.units import SCALE_NAMES, TIME_KINDS, Kind, same_currency
 
 _REFERENCE = re.compile(r"#([0-9]{1,3})")
 _CONSTANT = re.compile(r"(?:const_)?([0-9]{1,4})")
@@ -83,7 +83,8 @@ class Result:
         if not self.term.is_change:
             return False
         rows = {(place.section, place.name) for place in self.places}
-        columns = {(place.source, place.heading) for place in self.places}
+        # Two tables with a 2025 column each: cash flow from one, less investment from the other.
+        columns = {tuple(years_in(p.heading)) or (p.source, p.heading) for p in self.places}
         in_table = not any(place.prose for place in self.places)
         dated = any(re.search(r"\b(?:19|20)\d\d\b", place.name) for place in self.places)
         return not (in_table and len(rows) > 1 and len(columns) == 1 and not dated)
@@ -240,6 +241,7 @@ def _what(term: Term) -> str:
         Kind.PER_SHARE: "a per-share amount",
         Kind.POINTS: "percentage points",
         Kind.RATIO: "a ratio",
+        **{kind: f"a number of {kind}" for kind in TIME_KINDS},
     }.get(term.kind, "a percentage")
 
 
@@ -308,7 +310,9 @@ def _divide(first: Term, second: Term) -> Term:
     if second.constant and not first.constant and second.value == first.addends > 1:
         return replace(first, value=first.value / second.value, text=text, addends=1)
     per = {first.kind, second.kind} == {Kind.AMOUNT, Kind.COUNT} and second.kind is Kind.COUNT
-    if per and (first.unknown or not second.unknown):
+    if per and second.unknown and not first.unknown:
+        raise CalculationError("unit_unknown", "one of the tables does not state its unit")
+    if per:
         # Millions per million shares are dollars per share. If neither unit is stated, that both
         # are the same is for the comparison to confirm.
         unknown = SAME_UNIT if second.unknown else first.unknown

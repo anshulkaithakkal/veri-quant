@@ -53,7 +53,7 @@ PROVEN (6)
    Calculation:  57.6 + 13.4 = 71.0
 
 NOT CHECKED (1)
-   Line 1: 2024 is a date or period.
+   Line 1: 2024 is a date, time or period.
 
 Proven means the memo matches the source file. It does not mean the source is right.
 An AI model picked these cells and can pick the wrong one. Compare the cells for any number that matters.

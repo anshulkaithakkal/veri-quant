@@ -16,12 +16,15 @@ from veriquant.source import NUMBER
 from veriquant.units import (
     CURRENCY,
     PERCENT_KINDS,
+    TIME_KINDS,
+    TIME_WORD,
     Kind,
     Unit,
     currency_code,
     currency_in,
     kind_in,
     scale_in,
+    time_kind,
 )
 
 
@@ -32,6 +35,8 @@ class NotChecked(StrEnum):
     NUMBERING = "numbering"
     REFERENCE = "reference"
     LINK = "link"
+    PERIOD = "period"  # "the 12 months ended", "10-year notes"
+    RANK = "rank"  # "the 3rd largest"
     CONSTANT = "constant"  # the 1 and the 3 in "divided by 3, minus 1"
 
 
@@ -176,14 +181,54 @@ _DATES = [
     ),
     re.compile(rf"{_FRESH}{_YEAR}\s*[-\u2013/]\s*(?:{_YEAR}|\d\d)\b{_NOT_A_UNIT}"),
     re.compile(r"(?<![\w'])'\d\d\b(?!%)"),
-    re.compile(
-        rf"{_FRESH}\d[\d,]*(?:\.\d+)?(?:\s*(?:-|\u2013|to|or)\s*\d+(?:\.\d+)?)?[\s-]+"
-        r"(?:(?:business|trading|calendar|consecutive|straight)\s)?"
-        r"(?:year|month|week|day|quarter|hour|minute)s?\b"
-    ),
     re.compile(rf"{_FRESH}\d{{1,2}}:\d\d(?:\s?[ap]\.?m)?\b|{_FRESH}\d{{1,2}}\s?[ap]m\b", re.I),
     re.compile(r"\b(?:1st|2nd|3rd|4th)\s+(?:quarter|half)\b", re.I),
 ]
+# --- lengths of time ----------------------------------------------------------
+
+# "Debt matures in 10.8 years on average" is a claim. "The 12 months ended" and "over 5 years"
+# only say what period something else covers. If unsure, it is a claim.
+_DURATION = re.compile(
+    rf"{_FRESH}\d[\d,]*(?P<part>\.\d+)?(?:\s*(?:-|\u2013|to|or)\s*\d+(?:\.\d+)?)?(?P<gap>[\s-]+)"
+    rf"(?:(?:business|trading|calendar|consecutive|straight)\s)?{TIME_WORD}\b",
+    re.I,
+)
+# What is measured in time. Not "long-term debt" or "in terms of".
+_MEASURE = (
+    r"(?:maturit(?:y|ies)|matur(?:es?|ed|ing)|li(?:fe|ves)|tenors?|durations?|runway|payback"
+    r"|(?<!long-)(?<!short-)(?<!near-)(?<!long )(?<!short )(?<!in )terms?"
+    r"(?!\s+(?:of\s+(?!the\b)|loans?|notes?|debt|facilit|deposits?)))"
+)
+_MEASURED = re.compile(
+    rf"\b(?:{_MEASURE}|d[sip]o|lengthen\w*|shorten\w*|vest(?:s|ed|ing)?)\b"
+    r"|\bdays\b.*\b(?:outstanding|sales|payables?|inventory|receivables?)\b|\bmonths of cash\b",
+    re.I,
+)
+_ITS_MEASURE = re.compile(rf"[\s-]+(?:[\w-]+\s+){{0,2}}{_MEASURE}\b", re.I)
+_PAST_OR_NEXT = re.compile(
+    r"\b(?:last|past|next|previous|prior|preceding|following|trailing|latest|first|final)\s+$", re.I
+)
+_LABEL_BEFORE = re.compile(r"\b(?:over|in|within|for|during|after|every|each)\s+(?:the\s+)?$", re.I)
+_LABEL_AFTER = re.compile(
+    r"\s+(?:ended|ending|ago|earlier|later|before|prior|through|periods?|to\s+(?-i:[A-Z]))", re.I
+)
+
+
+def _is_label(match: re.Match[str], words: str) -> bool:
+    """Whether a length of time only names a period, so that there is nothing to check."""
+    before = _before(words, match.start())
+    after = words[match.end() : match.end() + _NEAR]
+    if match["part"]:
+        return False
+    if _LABEL_AFTER.match(after) or _PAST_OR_NEXT.search(before):
+        return True
+    if "-" in match["gap"]:  # "10-year notes" are a name, a "5-year term" is a claim
+        return _ITS_MEASURE.match(after) is None
+    end = _CLAUSE_END.search(after)
+    clause = f"{_clause_before(before)}{match[0]}{after[: end.start() if end else None]}"
+    return _LABEL_BEFORE.search(before) is not None and _MEASURED.search(clause) is None
+
+
 _BARE_YEAR = re.compile(
     rf"(?<![\d$\u20ac\u00a3\u00a5.,]){_YEAR}[AEF]?{_NOT_A_UNIT}(?!\s+{_THINGS})"
 )
@@ -225,7 +270,10 @@ _UNIT = (
     r"|(?<=\d)\s(?:[mM][nN]|MM|mm|[mM]|[bB][nN])(?![\w']))?"
     r"(?P<measure>\s?%[\s-]?(?:points?|pts?)\b|[\s-]?percentage[\s-]points?\b|\s{0,4}%"
     r"|[\s-]?per\s?cent\b|[\s-]?pct\b|\s?ppts?\b|\s?pp\b|\s?pts?\b|[\s-]basis[\s-]points?\b"
-    r"|\s?bps?\b|\spoints?\b|x\b|\s?times\b|\scents?\b|\s?\u00a2)?"
+    r"|\s?bps?\b|\spoints?\b|x\b|\s?times\b|\scents?\b|\s?\u00a2"
+    # Not after "$5 million", and not "5 year-over-year".
+    r"|(?(money)(?!)|[\s-]?(?:(?:business|trading|calendar|consecutive|straight)\s)?"
+    rf"{TIME_WORD}\b(?![\s-](?:over|to|on|end)\b)))?"
 )
 _AMOUNT_START = (
     rf"(?P<open>\()?(?P<sign>(?<![\w)])[-+\u2013\u2014\u00b1])?(?P<money>(?:{CURRENCY})\s?)?"
@@ -556,6 +604,9 @@ def _spans(words: str, block: _Block) -> list[_Span]:
             add(*numbering.span(1), NotChecked.NUMBERING)
     for pattern in _DATES:
         take(pattern, NotChecked.DATE)
+    for match in _DURATION.finditer(words):
+        if _is_label(match, words):
+            add(*match.span(), NotChecked.PERIOD)
     for pattern in _REFERENCES:
         take(pattern, NotChecked.REFERENCE)
     for pattern in _IN_WORDS:
@@ -570,7 +621,7 @@ def _spans(words: str, block: _Block) -> list[_Span]:
         for match in _BARE_YEAR.finditer(words):
             if not _AMOUNT_BEFORE_YEAR.search(_before(words, match.start())):
                 add(*match.span(), NotChecked.DATE)
-    take(_ORDINAL, NotChecked.NUMBERING)
+    take(_ORDINAL, NotChecked.RANK)
 
     gaps = []
     for start, end in _gaps(words, spans):
@@ -731,6 +782,8 @@ def _amount_unit(match: re.Match[str], after: str, labels: tuple[str, ...]) -> t
         return Unit(Kind.PERCENT, None, 1), 0
     if measure in ("x", "times"):
         return Unit(Kind.RATIO, None, 1), 0
+    if time := re.search(rf"{TIME_WORD}$", measure):
+        return Unit(time_kind(time[0]), None, 1), 0
     shift = 2 if measure in ("cent", "cents", "\u00a2") else 0
     if shift:
         currency, scale = currency or "$", 1
@@ -811,7 +864,7 @@ def _share_units(numbers: list[MemoNumber], words: str, block: _Block) -> list[M
         both_money = first.unit.currency and first.unit.currency == second.unit.currency
         # Nor "$431,000 and $5 million".
         alike = both_money and abs(first.value) < 1000 * abs(second.value)
-        listed = alike and re.fullmatch(r",?\s+and\s+|,\s+", between)
+        listed = alike and re.fullmatch(r"\s*,\s*(?:and\s+)?|\s+and\s+", between)
         if not from_to and not listed:
             continue
         plain = first.unit.kind is Kind.AMOUNT and first.unit.scale is None
@@ -819,7 +872,7 @@ def _share_units(numbers: list[MemoNumber], words: str, block: _Block) -> list[M
             if bool(first.unit.currency) == bool(second.unit.currency):
                 unit = replace(first.unit, scale=second.unit.scale)
                 shared[index] = replace(first, unit=unit)
-        elif plain and second.unit.kind in PERCENT_KINDS and not first.unit.currency:
+        elif plain and second.unit.kind in PERCENT_KINDS | TIME_KINDS and not first.unit.currency:
             shared[index] = replace(first, unit=second.unit)
     return shared
 

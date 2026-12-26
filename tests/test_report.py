@@ -87,7 +87,7 @@ def test_every_number_proven(folder: Path, capsys: pytest.CaptureFixture[str]) -
     out = capsys.readouterr().out
     assert out.startswith("memo.md checked against income.csv and notes.txt\n0 wrong, ")
     assert "0 wrong, 0 can't prove, 1 proven. 1 number not checked." in out
-    assert "   Line 1: 2024 is a date or period.\n" in out
+    assert "   Line 1: 2024 is a date, time or period.\n" in out
     assert "WRONG" not in out
     assert out.endswith("Cost: $0.00 (reply from a file).\n")
 

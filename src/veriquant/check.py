@@ -14,13 +14,13 @@ from typing import Any
 
 from veriquant.calculate import SAME_UNIT, CalculationError, Result, calculate
 from veriquant.claims import Finding
-from veriquant.compare import Outcome, compare, implied_scale, no_unit_stated, source_value
-from veriquant.describe import doubt_about, is_named, left_out, period_note, words_of
+from veriquant.compare import Outcome, compare, no_unit_stated, source_value
+from veriquant.describe import average_note, doubt_about, is_named, left_out, period_note, words_of
 from veriquant.library import ADDRESS, Library, TextSource, holds_figure, plain, quote_in
 from veriquant.llm import LLM, CostLimitError, Reply
 from veriquant.memo import Memo, MemoNumber, read_memo
 from veriquant.source import Place
-from veriquant.units import SCALE_NAMES, SCALES, Kind
+from veriquant.units import SCALE_NAMES, SCALES, TIME_KINDS, Kind
 
 FIGURES_PER_CALL = 15  # more would not leave room for the answers
 MAX_TOKENS = 16_000
@@ -358,12 +358,30 @@ def judge(memo_text: str, library: Library, answers: Answers) -> Check:
         else:
             results.append(_judge(number, answer, library))
     results, assumptions = _with_assumed_units(results, answers, library)
+    results = _beside_flagged(results)
     results.sort(key=lambda result: (_urgency(result), result.number.id))
     notices = []
     if answers.unknown:
         many = "answer" if answers.unknown == 1 else "answers"
         notices.append(f"ignored {answers.unknown} {many} about numbers not in the memo")
     return Check(memo, library, tuple(results), tuple(forecasts), tuple(notices), assumptions)
+
+
+def _beside_flagged(results: list[CheckResult]) -> list[CheckResult]:
+    """Say so if a proven number shares its sentence with one that is wrong or looks wrong."""
+    flagged = {
+        (result.number.sentence, result.number.heading): result.number.id
+        for result in results
+        if result.status is Finding.WRONG or result.suspected
+    }
+    noted = []
+    for result in results:
+        sentence = (result.number.sentence, result.number.heading)
+        if result.status is Finding.PROVEN and sentence in flagged:
+            note = f"{result.note} another number in this sentence is flagged.".strip()
+            result = replace(result, note=note)
+        noted.append(result)
+    return noted
 
 
 def _urgency(result: CheckResult) -> int:
@@ -387,14 +405,14 @@ def _with_assumed_units(
     """
     votes: dict[str, dict[int, list[CheckResult]]] = {}
     for result in results:
-        if result.code == "unit_unknown" and result.result and result.result.term.unknown:
-            unit = result.number.unit
-            # A memo that says "294,000 sites" gives no unit to go by either.
-            stated_in_memo = unit.currency or unit.scale
-            scale = implied_scale(result.number, result.result) if stated_in_memo else None
-            if scale and result.result.term.unknown != SAME_UNIT:
-                table = votes.setdefault(result.result.term.unknown, {})
-                table.setdefault(scale, []).append(result)
+        unit = result.number.unit
+        # A memo that says "294,000 sites" gives no unit to go by either.
+        if result.code != "unit_unknown" or not (unit.currency or unit.scale) or not result.answer:
+            continue
+        keys = _without_unit(result.answer, library)
+        if scale := _implied_scale(result.number, result.answer, keys, library):
+            for key in keys:
+                votes.setdefault(key, {}).setdefault(scale, []).append(result)
 
     stated = {
         place.unit.scale
@@ -443,6 +461,36 @@ def _with_assumed_units(
     return [again.get(result.number.id, result) for result in results], tuple(assumptions)
 
 
+def _without_unit(answer: Answer, library: Library) -> tuple[str, ...]:
+    """The tables without a unit that a calculation uses."""
+    used = ADDRESS.findall(answer.calculation) or [address for address, _ in answer.evidence]
+    places = [place for address in used if (place := library.find(address))]
+    return tuple(dict.fromkeys(p.unit_key for p in places if p.unit.scale is None))
+
+
+def _implied_scale(
+    number: MemoNumber, answer: Answer, keys: tuple[str, ...], library: Library
+) -> int | None:
+    """The one unit that makes a calculation give the memo's number, or None."""
+    used = [p for a in ADDRESS.findall(answer.calculation) if (p := library.find(a))]
+    stated = {place.unit.scale for place in used} - {None}
+    fitting = []
+    for scale in SCALES.values() if keys else ():
+        # "$2,410 per share" would otherwise prove that the shares are in thousands.
+        if stated and scale not in stated:
+            continue
+        known = replace(library, assumed=dict.fromkeys(keys, scale))
+        try:
+            result = calculate(answer.calculation or _only_address(answer), known)
+        except CalculationError:
+            continue
+        outcome = compare(number, result)
+        off = ("mismatch", "wrong_unit", "last_digit", "unit_unknown", "not_comparable")
+        if outcome.code not in off:
+            fitting.append(scale)
+    return fitting[0] if len(fitting) == 1 else None
+
+
 def _lines_of(results: Sequence[CheckResult]) -> str:
     return ", ".join(str(line) for line in sorted({result.number.line for result in results}))
 
@@ -487,8 +535,12 @@ def _note(number: MemoNumber, answer: Answer, result: Result, library: Library) 
         notes.append(f'the source says "{words}", the memo leaves out "{name}".')
     if (twin := _twin(answer, result, library)) and twin.code is None:
         notes.append(twin.reason)
+    if note := average_note(number, result):
+        notes.append(note)
     if note := period_note(number, result):
         notes.append(note)
+    if result.term.unknown == SAME_UNIT:
+        notes.append("the calculation assumes that both tables use the same unit.")
     if no_unit_stated(number, result):
         notes.append("neither the memo nor the source states a unit.")
     return " ".join(notes)
@@ -593,7 +645,9 @@ def _decide(
     if outcome.agrees is None:
         next_step = (
             "add --units, or a table that states its unit."
-            if (outcome.code == "unit_unknown" and any(p.unit.scale is None for p in result.places))
+            if outcome.code == "unit_unknown"
+            and number.unit.kind not in TIME_KINDS
+            and any(place.unit.scale is None for place in result.places)
             else ""
         )
         return replace(found, code=outcome.code, reason=outcome.reason, next_step=next_step)

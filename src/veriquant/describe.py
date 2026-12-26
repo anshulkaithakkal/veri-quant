@@ -373,12 +373,51 @@ def _qualifiers(number: MemoNumber, result: Result) -> Doubt | None:
     for name in _MUST_BE_SAID:
         pattern = _QUALIFIERS[name]
         places = [place for place in result.places if name != "average" or _level(place)]
+        if " / " in result.term.text and name == "average":
+            # Earnings per share always go by the average number of shares.
+            places = [place for place in places if not place.counts_shares]
         # A title can speak of gross amounts and still have a row for what the memo names.
-        titles = " ".join(f"{_label(p)} {p.title if name == 'average' else ''}" for p in places)
+        titles = " ".join(map(_label, places))
+        if name == "average":
+            titles += " average" * any(_title_averages(place, around) for place in places)
         said = "average|averaged?|avg|mean|typical(?:ly)?" if name == "average" else pattern
         if _has(pattern, titles) and not _has(said, around):
             return Doubt("wrong_measure", f'the source says "{name}", the memo does not.')
     return _net(around, result)
+
+
+_BALANCES = re.compile(
+    r"\b(?:balances?|assets|loans|deposits|equity|liabilities|capital|debt|borrowings)\b", re.I
+)
+
+
+def _title_averages(place: Place, memo: str) -> bool:
+    """Whether "average" in a table's title is about this figure.
+
+    "Average balances" covers every row. "Revenue and average headcount" does not cover revenue.
+    """
+    phrases = re.findall(
+        rf"\b(?:{_QUALIFIERS['average']}|averages)(?!\w)([^,;.(|\n]*)", place.title, re.I
+    )
+    for phrase in phrases:
+        first = re.split(r"\band\b|&", phrase)[0]
+        if not words_of(first) or _BALANCES.search(phrase):
+            return True
+        if is_named(first, f"{memo} {_label(place)}"):
+            return True
+    return False
+
+
+def average_note(number: MemoNumber, result: Result) -> str:
+    """What to tell the reader if only the title of the table speaks of averages."""
+    memo = f"{number.sentence} {number.heading}"
+    average = _QUALIFIERS["average"]
+    in_title = any(_has(average, p.title) and _level(p) for p in result.places)
+    if not in_title or _has(average, memo) or any(_has(average, _label(p)) for p in result.places):
+        return ""
+    if any(_title_averages(place, memo) for place in result.places):
+        return ""
+    return 'the title of the table says "average", the memo does not.'
 
 
 def _is_about_another_row(pattern: str, number: MemoNumber, result: Result) -> bool:
@@ -496,6 +535,9 @@ def _names(number: MemoNumber, result: Result) -> Doubt | None:
     else:
         said = _said_names(number, result)
     names = [name for name in _different_names(result.places) if _name_words(name)]
+    if (free_cash := _is_free_cash_flow(number, result)) is not None and len(names) > 1:
+        reason = f"it is unclear whether {_and(names)} give free cash flow for that year."
+        return None if free_cash else Doubt("definition", reason)
     if not names:
         return _table_names(number, said, result)
     if doubt := _sibling(number, result):
@@ -512,12 +554,39 @@ def _names(number: MemoNumber, result: Result) -> Doubt | None:
         return Doubt("wrong_measure", f'the source calls this "{names[0]}".')
     # For a share or a sum, the memo may name only a part or only the whole: "61% due after 2012".
     # Not if it names a row in full that the calculation leaves out.
-    difference = result.term.is_change and not result.is_movement
+    one_table = len({place.source for place in result.places}) == 1
+    difference = result.term.is_change and not result.is_movement and one_table
     if len(strange) < len(names) and not difference and not _unused_row(number, result):
         return None
     return Doubt(
         "definition", f"the source has no figure for this; it is worked out from {_and(names)}."
     )
+
+
+_OPERATING_CASH = re.compile(r"\bcash\b.*\boperat\w+|\boperating cash\b", re.I)
+_CAPITAL_SPENDING = re.compile(
+    r"\b(?:capex|capital (?:expenditures?|spending|investments?))\b"
+    r"|\b(?:purchases?|additions?|payments?)\b.*\b(?:property|equipment|fixed assets)\b",
+    re.I,
+)
+
+
+def _is_free_cash_flow(number: MemoNumber, result: Result) -> bool | None:
+    """Cash from operations less capital spending in the same year: the usual meaning of the name.
+
+    False if the calculation takes something else for it. None if this is not about it.
+    """
+    if not re.search(r"\bfree cash flow\b|\bFCF\b", number.sentence, re.I):
+        return None
+    if len(result.places) != 2 or not re.search(r" [-+] ", result.term.text):
+        return None
+    cash, spent = result.places
+    if not _OPERATING_CASH.search(cash.name):
+        return None
+    years = years_in(cash.heading), years_in(spent.heading)
+    assert cash.cell.value is not None
+    less = result.term.value < cash.cell.value * (cash.unit.scale or 1)
+    return bool(_CAPITAL_SPENDING.search(spent.name)) and years[0] == years[1] and less
 
 
 def _whole_column(result: Result) -> bool:

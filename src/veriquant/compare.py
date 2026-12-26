@@ -11,7 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from veriquant.calculate import SAME_UNIT, Result, is_cost
 from veriquant.memo import Direction, Hedge, MemoNumber
-from veriquant.units import SCALE_NAMES, SCALES, Kind, money, same_currency
+from veriquant.units import SCALE_NAMES, SCALES, TIME_KINDS, Kind, money, same_currency, time_factor
 
 ABOUT = Decimal("0.02")  # "about 13%" may be this far from the source
 MINOR = Decimal("0.01")  # an error in the last digit that is smaller than this is minor
@@ -70,6 +70,8 @@ def compare(number: MemoNumber, result: Result) -> Outcome:
         if term.kind is Kind.AMOUNT and term.is_change and in_index and plain:
             return _judge(number, result, Decimal(1))
         return _other_kind("percentage points", term.kind)
+    if memo.kind in TIME_KINDS:
+        return _time(number, result)
     if memo.kind is Kind.RATIO:
         return (
             _judge(number, result, Decimal(1))
@@ -81,7 +83,7 @@ def compare(number: MemoNumber, result: Result) -> Outcome:
         plain = memo.currency is None and memo.scale is None
         # "42 cents of every dollar" is a share.
         plain = plain or (_PER_UNIT.match(number.after) is not None and memo.scale in (None, 1))
-        if plain and _judge(number, result, Decimal(1)).agrees:
+        if (plain or _is_per_share(number, result)) and _judge(number, result, Decimal(1)).agrees:
             return AGREES
         return _other_kind("an amount", term.kind)
     if term.kind is Kind.COUNT and memo.currency:
@@ -89,6 +91,41 @@ def compare(number: MemoNumber, result: Result) -> Outcome:
     if memo.kind is Kind.PER_SHARE and term.kind is Kind.COUNT:
         return _other_kind("an amount per share", term.kind)
     return _amount(number, result)
+
+
+_SHARES = re.compile(r"\b(?:shares?|diluted|basic|units?)\b", re.I)
+
+
+def _is_per_share(number: MemoNumber, result: Result) -> bool:
+    """Whether "$2.41 per share" is earnings divided by shares, both given in millions."""
+    asked = number.unit.kind is Kind.PER_SHARE or re.search(r"\bEPS\b", number.claim) is not None
+    if not asked or result.term.is_change or len(result.places) != 2:
+        return False
+    return _SHARES.search(f"{result.places[1].section} {result.places[1].name}") is not None
+
+
+def _time(number: MemoNumber, result: Result) -> Outcome:
+    """Compare a length of time: "10.8 years", "45 days"."""
+    term, wanted = result.term, number.unit.kind
+    if term.kind in TIME_KINDS:
+        factor = time_factor(term.kind, wanted)
+        if factor is None:
+            reason = f"the memo is in {wanted}, the source is in {term.kind}."
+            return Outcome(None, "not_comparable", reason)
+        return _judge(number, result, factor)
+    money = any(
+        place.cell.currency or place.unit.kind is not Kind.AMOUNT for place in result.places
+    )
+    if money or not result.is_direct:
+        return _other_kind(f"a number of {wanted}", term.kind)
+    # "Average maturity | 10.8" in a table that never says that it means years.
+    written = replace(result, term=replace(term, value=result.places[0].cell.value or Decimal(0)))
+    factors = [factor for kind in TIME_KINDS if (factor := time_factor(kind, wanted))]
+    if any(_same_size(number, written, factor) for factor in factors):
+        reason = f"the digits match, but the source does not say that this is in {wanted}."
+        return Outcome(None, "unit_unknown", reason)
+    reason = f"the source gives {written.places[0].cell.digits} and does not say in what unit."
+    return Outcome(None, "unit_unknown", reason)
 
 
 def _other_kind(memo: str, source: Kind) -> Outcome:
@@ -99,6 +136,7 @@ def _other_kind(memo: str, source: Kind) -> Outcome:
         Kind.POINTS: "percentage points",
         Kind.RATIO: "a ratio",
     }
+    names |= {kind: f"a number of {kind}" for kind in TIME_KINDS}
     given = names.get(source, "a percentage")
     return Outcome(None, "not_comparable", f"the memo gives {memo}, the source gives {given}.")
 
@@ -327,6 +365,7 @@ def _directions(number: MemoNumber, result: Result, source: Direction) -> Outcom
     assert number.value is not None
     said = number.direction
     if number.is_level:
+        # Unless it is one thing minus another, all for the year in which it ended there.
         reason = "the memo says where it ended, the calculation gives by how much it moved."
         return Outcome(None, "definition", reason)
     names = " ".join(place.name for place in result.places)
@@ -423,6 +462,8 @@ def value_text_of(number: MemoNumber, value: Decimal) -> str:
         return f"{value:,.{decimals}f} percentage points"
     if unit.kind is Kind.RATIO:
         return f"{value:,.{decimals}f}x"
+    if unit.kind in TIME_KINDS:
+        return f"{value:,.{number.decimals}f} {unit.kind}"
     return amount_text(value, number.decimals, unit.currency, unit.scale)
 
 
@@ -433,16 +474,28 @@ def amount_text(value: Decimal, decimals: int, currency: str | None, scale: int 
     return sign + money(f"{abs(value):,.{decimals}f}", currency) + ending
 
 
+def _shown_in(result: Result) -> tuple[int | None, int]:
+    """The unit and decimals to print an amount in: $2.41 a share, not $0.0 million."""
+    if result.term.kind is Kind.PER_SHARE:
+        return 1, result.decimals
+    scale, value = result.scale, abs(result.term.value)
+    if scale and scale > 1 and 0 < value < 1000 and value < Decimal(scale).scaleb(-result.decimals):
+        return 1, max(result.decimals, 2)
+    return scale, result.decimals
+
+
 def source_value(number: MemoNumber, result: Result) -> str:
     """What the source gives, for "Source gives:": "$52.6 million" or "a rise of 9.8%"."""
     term = result.term
     value = term.value
     asked = number.unit.kind
     if term.kind in (Kind.AMOUNT, Kind.COUNT, Kind.PER_SHARE):
-        scale = 1 if term.kind is Kind.PER_SHARE else result.scale
-        text = amount_text(value / (scale or 1), result.decimals, term.currency, scale)
+        scale, decimals = _shown_in(result)
+        text = amount_text(value / (scale or 1), decimals, term.currency, scale)
         if term.unknown:
             text += " (unit not stated)"
+    elif term.kind in TIME_KINDS:
+        text = f"{value:,.{result.decimals}f} {term.kind}"
     elif asked is Kind.RATIO and term.kind is Kind.RATIO:
         text = f"{value:,.{max(number.decimals, 1)}f}x"
     else:
@@ -462,9 +515,11 @@ def calculation_text(number: MemoNumber, result: Result) -> str | None:
     term = result.term
     if term.kind in (Kind.AMOUNT, Kind.COUNT, Kind.PER_SHARE):
         # Printed in the unit of its figures, so that the arithmetic can be followed.
-        shown = term.value / ((result.scale if term.kind is Kind.AMOUNT else None) or 1)
-        return f"{term.text} = {shown:,.{max(result.decimals, 1)}f}"
+        scale, decimals = _shown_in(result) if term.kind is Kind.AMOUNT else (1, result.decimals)
+        return f"{term.text} = {term.value / (scale or 1):,.{max(decimals, 1)}f}"
     decimals = max(number.decimals, 2)
+    if term.kind in TIME_KINDS:
+        return f"{term.text} = {term.value:,.{max(result.decimals, 1)}f} {term.kind}"
     if term.kind is Kind.RATIO and number.unit.kind is Kind.RATIO:
         return f"{term.text} = {term.value:,.{decimals}f}"
     value = term.value * 100 if term.kind is Kind.RATIO else term.value

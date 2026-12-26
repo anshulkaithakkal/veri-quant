@@ -21,12 +21,15 @@ from veriquant.units import (
     PERCENT_KINDS,
     SCALE_NAMES,
     SCALES,
+    TIME_KINDS,
+    TIME_WORD,
     Kind,
     Unit,
     currency_code,
     currency_in,
     kind_in,
     scale_in,
+    time_kind,
 )
 
 T = TypeVar("T")
@@ -39,7 +42,7 @@ _CELL = re.compile(
     rf"(?P<sign>[-+])?\s*(?P<money1>{CURRENCY})?\s*(?P<open>\()?\s*(?P<money2>{CURRENCY})?\s*"
     rf"(?P<sign2>[-+])?\s*(?P<number>{NUMBER})\s*(?P<unit>%|x\b|bps\b|k\b|mn?\b|mm\b|bn?\b"
     rf"|thousand\b|million\b|billion\b)?\s*(?P<close>\))?\s*(?P<percent>%)?\s*"
-    rf"(?P<money3>{CURRENCY})?\s*(?P<rest>.*)",
+    rf"(?P<money3>{CURRENCY})?\s*(?P<time>\b{TIME_WORD}\b)?\s*(?P<rest>.*)",
     re.I | re.S,
 )
 _NOTES = re.compile(
@@ -99,8 +102,15 @@ def read_cell(raw: str) -> Cell:
         return Cell(raw)
     if not _is_note(match["rest"], match["number"]):
         return Cell(raw)
+    if match["time"] and (
+        currencies or signs or match["unit"] or match["percent"] or match["open"]
+    ):
+        return Cell(raw)
 
     value = Decimal(match["number"].replace(",", ""))
+    if match["time"]:
+        decimals = len(match["number"].partition(".")[2])
+        return Cell(raw, value, decimals, time_kind(match["time"]))
     unit = (match["unit"] or match["percent"] or "").lower()
     kinds = {"%": Kind.PERCENT, "x": Kind.RATIO, "bps": Kind.POINTS}
     decimals = len(match["number"].partition(".")[2])
@@ -125,6 +135,20 @@ def _is_note(rest: str, number: str) -> bool:
 
 
 # --- tables -------------------------------------------------------------------
+
+
+def _names_shares(name: str, section: str, title: str) -> bool:
+    """Whether a row counts shares, also as "Average shares outstanding > Diluted"."""
+    if re.search(r"\bshares\b", name, re.I):
+        return True
+    if not section and re.match(r"\s*(?:basic|diluted)\b", name, re.I):
+        section = title  # a table of nothing else
+    if not re.search(r"\bshares\b", section, re.I):
+        return False
+    money = (
+        r"\b(?:amounts?|values?|costs?|prices?|paid|proceeds|dollars?|income|earnings|loss)\b|[$%]"
+    )
+    return not re.search(money, f"{section} {name}", re.I)
 
 
 @dataclass(frozen=True)
@@ -175,7 +199,7 @@ class Place:
     @property
     def counts_shares(self) -> bool:
         money = self.unit.kind is not Kind.AMOUNT or self.unit.currency
-        return not money and re.search(r"\bshares\b", self.name, re.I) is not None
+        return not money and _names_shares(self.name, self.section, self.title)
 
     @property
     def full_name(self) -> str:
@@ -288,10 +312,12 @@ class Source:
             kinds = [kind for kind in kinds if kind is Kind.PER_SHARE]
         # The heading comes first: a "% change" column holds percentages in every row.
         kind = cell.kind or (kinds[0] if kinds else Kind.AMOUNT)
+        if not (kinds or cell.currency or currency_in(self.title) or self.stated_scale):
+            kinds = [k for k in (kind_in(self.title),) if k in TIME_KINDS]
         stated = cell.scale or _first(scale_in, labels)
         currency = cell.currency or _first(currency_in, (*labels, self.title))
 
-        if kind in PERCENT_KINDS or kind in (Kind.RATIO, Kind.POINTS):
+        if kind in PERCENT_KINDS | TIME_KINDS or kind in (Kind.RATIO, Kind.POINTS):
             return Unit(kind, None, 1)
         if kind is Kind.PER_SHARE:
             return Unit(kind, currency, 1)
@@ -300,7 +326,7 @@ class Source:
             table = None if currency_in(self.title) else self.stated_scale or self.default_scale
             return Unit(kind, None, stated or (1 if table in (None, 1) else None))
         # Shares are often counted in another unit than the money around them.
-        shares = re.search(r"\bshares\b", row.name, re.I) and not cell.currency
+        shares = _names_shares(row.name, row.section, self.title) and not cell.currency
         if shares and not stated and self.stated_scale and currency_in(self.title):
             return Unit(kind, None, None)
         if stated:

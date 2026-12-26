@@ -44,7 +44,7 @@ PROVEN (3)
 
 NOT CHECKED (4)
    Line 6: "$450 million" is a forecast.
-   Lines 1, 3, 6: 2024, 2024 and 2025 are dates.
+   Lines 1, 3, 6: 2024, 2024 and 2025 are dates, times or periods.
 
 Proven means the memo matches the source file. It does not mean the source is right.
 In a real check an AI model picks cells and can pick the wrong one. Compare the cells for any number that matters.

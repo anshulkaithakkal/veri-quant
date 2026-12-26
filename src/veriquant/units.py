@@ -6,6 +6,7 @@ reported as not stated. The caller must then say "can't prove" instead of guessi
 
 import re
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import StrEnum
 
 SCALES = {
@@ -26,6 +27,37 @@ class Kind(StrEnum):
     PERCENT_UNSTATED = "percent_unstated"  # "margin" without a % sign: 40.0 or 0.40?
     POINTS = "points"  # percentage points
     RATIO = "ratio"
+    YEARS = "years"
+    QUARTERS = "quarters"
+    MONTHS = "months"
+    WEEKS = "weeks"
+    DAYS = "days"
+    HOURS = "hours"
+    MINUTES = "minutes"
+
+
+TIME_KINDS = frozenset(
+    {Kind.YEARS, Kind.QUARTERS, Kind.MONTHS, Kind.WEEKS, Kind.DAYS, Kind.HOURS, Kind.MINUTES}
+)
+TIME_WORD = r"(?:years?|yrs?|quarters?|months?|weeks?|days?|hours?|minutes?)"
+
+
+# How many of the last one, for kinds that convert exactly. A month has no fixed number of days.
+_IN_MONTHS = {Kind.YEARS: 12, Kind.QUARTERS: 3, Kind.MONTHS: 1}
+_IN_MINUTES = {Kind.WEEKS: 10080, Kind.DAYS: 1440, Kind.HOURS: 60, Kind.MINUTES: 1}
+
+
+def time_factor(source: Kind, wanted: Kind) -> Decimal | None:
+    """What turns a length of time into another kind: 12 for years into months."""
+    for sizes in (_IN_MONTHS, _IN_MINUTES):
+        if source in sizes and wanted in sizes:
+            return Decimal(sizes[source]) / sizes[wanted]
+    return None
+
+
+def time_kind(word: str) -> Kind:
+    """The kind for "years", "yr" or "day"."""
+    return Kind(word.lower().rstrip("s").replace("yr", "year") + "s")
 
 
 PERCENT_KINDS = frozenset({Kind.PERCENT, Kind.PERCENT_UNSTATED})
@@ -147,8 +179,18 @@ _COUNT = re.compile(
 )
 
 
+# "Average maturity (years)", "Days sales outstanding". Not "Three months ended June 30".
+_TIME_LABEL = re.compile(
+    rf"\((?:in\s)?({TIME_WORD})\)|\bin\s(years|months|weeks|days)\s*$"
+    r"|^\s*(days|weeks|months|years)\s(?:sales|payables?|inventor\w+|receivables?|of|outstanding|cash)\b",
+    re.I,
+)
+
+
 def kind_in(label: str) -> Kind | None:
     """What a row name or heading says it measures, or None if it does not say."""
+    if time := _TIME_LABEL.search(label):
+        return time_kind(time[1] or time[2] or time[3])
     if _PER_SHARE.search(label):
         return Kind.PER_SHARE
     if _POINTS.search(label):
