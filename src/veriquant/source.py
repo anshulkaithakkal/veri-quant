@@ -1,0 +1,370 @@
+"""Read the user's source tables.
+
+FinQA's own cell reader (`dsl.parse_cell`) stays as it is, because the published results
+depend on it. This one reads what people export from spreadsheets: brackets for negative
+numbers, any currency, footnote marks. A cell it cannot read has no value, never a guess.
+"""
+
+import csv
+import hashlib
+import io
+import re
+from collections.abc import Callable, Iterator, Sequence
+from dataclasses import dataclass
+from decimal import Decimal
+from pathlib import Path
+from typing import TypeVar
+
+from veriquant.units import (
+    CURRENCY,
+    PERCENT_KINDS,
+    SCALE_NAMES,
+    SCALES,
+    Kind,
+    Unit,
+    currency_code,
+    currency_in,
+    kind_in,
+    scale_in,
+)
+
+T = TypeVar("T")
+
+# --- cells --------------------------------------------------------------------
+
+NUMBER = r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?|\.[0-9]+"
+_MINUS = str.maketrans({"\u2212": "-", "\u2013": "-", "\u2014": "-", "\u00a0": " ", "\u202f": " "})
+_CELL = re.compile(
+    rf"(?P<sign>[-+])?\s*(?P<money1>{CURRENCY})?\s*(?P<open>\()?\s*(?P<money2>{CURRENCY})?\s*"
+    rf"(?P<sign2>[-+])?\s*(?P<number>{NUMBER})\s*(?P<unit>%|x\b|bps\b|k\b|mn?\b|mm\b|bn?\b"
+    rf"|thousand\b|million\b|billion\b)?\s*(?P<close>\))?\s*(?P<percent>%)?\s*"
+    rf"(?P<money3>{CURRENCY})?\s*(?P<rest>.*)",
+    re.I | re.S,
+)
+_NOTES = re.compile(
+    r"(?:\s*(?:\*+|[\u2020\u2021\u00a7#]+|[\u00b9\u00b2\u00b3\u2070\u2074-\u2079]+"
+    r"|\[[0-9a-z]{1,3}\]|\((?:[0-9]{1,2}|[a-z]|[ivx]{1,4})\)))+",
+    re.I,
+)
+_EMPTY = re.compile(
+    rf"(?:{CURRENCY})?\s*(?:-+|\.{{2,3}}|\u2026|n/?\.?a\.?|n\.?m\.?|nil)?\s*%?", re.I
+)
+_CELL_SCALES = {
+    "k": 10**3,
+    "thousand": 10**3,
+    "m": 10**6,
+    "mn": 10**6,
+    "mm": 10**6,
+    "million": 10**6,
+    "b": 10**9,
+    "bn": 10**9,
+    "billion": 10**9,
+}
+
+
+@dataclass(frozen=True)
+class Cell:
+    """One table cell. `value` is None for a blank, a dash, n/a and anything unreadable."""
+
+    raw: str
+    value: Decimal | None = None
+    decimals: int = 0
+    kind: Kind | None = None  # only what the cell itself says, e.g. a % sign
+    currency: str | None = None
+    scale: int | None = None
+    empty: bool = False  # says there is no figure, as opposed to words
+
+    @property
+    def digits(self) -> str:
+        """The number as printed, without currency, brackets or unit: "-258.6"."""
+        return "" if self.value is None else f"{self.value:,.{self.decimals}f}"
+
+
+def read_cell(raw: str) -> Cell:
+    text = raw.translate(_MINUS).strip()
+    if _EMPTY.fullmatch(text):
+        return Cell(raw, empty=True)
+    match = _CELL.fullmatch(text)
+    if match is None or len(match["number"]) > 30:
+        return Cell(raw)
+    # Half a pair of brackets, or a minus inside or outside them, could mean anything.
+    if bool(match["open"]) != bool(match["close"]):
+        return Cell(raw)
+    signs = [sign for sign in (match["sign"], match["sign2"]) if sign]
+    if len(signs) + bool(match["open"]) > 1:
+        return Cell(raw)
+    currencies = {match[name] for name in ("money1", "money2", "money3") if match[name]}
+    if len(currencies) > 1 or (match["unit"] and match["percent"]):
+        return Cell(raw)
+    if not _is_note(match["rest"], match["number"]):
+        return Cell(raw)
+
+    value = Decimal(match["number"].replace(",", ""))
+    unit = (match["unit"] or match["percent"] or "").lower()
+    kinds = {"%": Kind.PERCENT, "x": Kind.RATIO, "bps": Kind.POINTS}
+    decimals = len(match["number"].partition(".")[2])
+    if unit == "bps":
+        value, decimals = value / 100, decimals + 2
+    return Cell(
+        raw,
+        -value if match["open"] or "-" in signs else value,
+        decimals,
+        kinds.get(unit),
+        currency_code(currencies.pop().upper()) if currencies else None,
+        _CELL_SCALES.get(unit),
+    )
+
+
+def _is_note(rest: str, number: str) -> bool:
+    """Whether the end of a cell is a footnote mark, or the same number in brackets again."""
+    if not rest or _NOTES.fullmatch(rest):
+        return True
+    again = re.sub(r"[\s$%]", "", rest)
+    return again == f"({number})"
+
+
+# --- tables -------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Row:
+    name: str
+    section: str
+    line: int  # in the file, counted from 1
+    cells: tuple[Cell, ...]
+
+
+@dataclass(frozen=True)
+class Place:
+    """One cell with everything needed to name it and to read its unit."""
+
+    source: str
+    row: int
+    column: int
+    name: str
+    section: str
+    heading: str
+    line: int
+    cell: Cell
+    unit: Unit
+
+    @property
+    def full_name(self) -> str:
+        name = self.name or f"row {self.row}"
+        return f"{self.section} > {name}" if self.section else name
+
+    @property
+    def full_heading(self) -> str:
+        return self.heading or f"column {self.column}"
+
+
+@dataclass(frozen=True)
+class Source:
+    """A table. Rows and columns are numbered from 1; the row names are not a column."""
+
+    name: str
+    path: str
+    sha256: str
+    title: str  # everything above the table and in its top-left cell
+    headings: tuple[str, ...]
+    rows: tuple[Row, ...]
+    default_scale: int | None = None  # from --units, used only where the table says nothing
+
+    @property
+    def stated_scale(self) -> int | None:
+        return scale_in(self.title)
+
+    @property
+    def scale_name(self) -> str | None:
+        """The unit of the table as a whole, for the JSON output."""
+        scale = self.stated_scale or self.default_scale
+        return SCALE_NAMES[scale] if scale else None
+
+    def at(self, row: int, column: int) -> Place | None:
+        """The cell at a row and column number, or None if there is no such cell."""
+        if not 1 <= row <= len(self.rows) or column < 1:
+            return None
+        found = self.rows[row - 1]
+        if column > len(found.cells):
+            return None
+        cell = found.cells[column - 1]
+        heading = self.headings[column - 1] if column <= len(self.headings) else ""
+        return Place(
+            self.name,
+            row,
+            column,
+            found.name,
+            found.section,
+            heading,
+            found.line,
+            cell,
+            self._unit(cell, found, heading),
+        )
+
+    def places(self) -> Iterator[Place]:
+        """Every cell that holds a number."""
+        for r, row in enumerate(self.rows, 1):
+            for c, cell in enumerate(row.cells, 1):
+                if cell.value is not None and (place := self.at(r, c)):
+                    yield place
+
+    def _unit(self, cell: Cell, row: Row, heading: str) -> Unit:
+        labels = (row.name, row.section, heading)
+        kinds = [kind for label in (heading, row.name, row.section) if (kind := kind_in(label))]
+        if cell.currency:  # it is money, whatever the row is called
+            kinds = [kind for kind in kinds if kind is Kind.PER_SHARE]
+        # The heading comes first: a "% change" column holds percentages in every row.
+        kind = cell.kind or (kinds[0] if kinds else Kind.AMOUNT)
+        stated = cell.scale or _first(scale_in, labels)
+        currency = cell.currency or _first(currency_in, (*labels, self.title))
+
+        if kind in PERCENT_KINDS or kind in (Kind.RATIO, Kind.POINTS):
+            return Unit(kind, None, 1)
+        if kind is Kind.PER_SHARE:
+            return Unit(kind, currency, 1)
+        if kind is Kind.COUNT:
+            # "USD in millions" cannot be about people. "In thousands" could be.
+            table = None if currency_in(self.title) else self.stated_scale or self.default_scale
+            return Unit(kind, None, stated or (1 if table in (None, 1) else None))
+        # Shares are often counted in another unit than the money around them.
+        shares = re.search(r"\bshares\b", row.name, re.I) and not cell.currency
+        if shares and not stated and self.stated_scale and currency_in(self.title):
+            return Unit(kind, None, None)
+        if stated:
+            return Unit(kind, currency, stated)
+        if self.stated_scale:
+            return Unit(kind, currency, self.stated_scale, self.title)
+        text = f"{self.scale_name}, from --units" if self.default_scale else ""
+        return Unit(kind, currency, self.default_scale, text)
+
+
+def _first(find: Callable[[str], T | None], labels: Sequence[str]) -> T | None:
+    return next((found for label in labels if (found := find(label)) is not None), None)
+
+
+def read_source(path: Path, name: str | None = None, units: str | None = None) -> Source:
+    """Read a CSV table. `units` is used only where the table states no unit."""
+    data = path.read_bytes()
+    lines = _lines(_decode(data, path), path)
+    title, headings, body = _split(lines, path)
+    rows = []
+    section = ""
+    for line, cells in body:
+        name_cell, values = cells[0].strip(), cells[1:]
+        if not any(cell.strip() for cell in cells):
+            section = ""  # a blank line ends a section
+        elif not any(cell.strip() for cell in values):
+            section = name_cell.rstrip(" :")
+        else:
+            rows.append(Row(name_cell, section, line, tuple(read_cell(cell) for cell in values)))
+    if not rows:
+        raise ValueError(f"{path}: found no rows with figures")
+    return Source(
+        name or path.stem,
+        str(path),
+        hashlib.sha256(data).hexdigest(),
+        title,
+        headings,
+        tuple(rows),
+        SCALES[units] if units else None,
+    )
+
+
+def check_names(sources: Sequence[Source]) -> None:
+    names = [source.name for source in sources]
+    if twice := sorted({name for name in names if names.count(name) > 1}):
+        raise ValueError(f"two sources are called {twice[0]}: name them with NAME=FILE")
+
+
+def _decode(data: bytes, path: Path) -> str:
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")) or b"\0" in data:
+        raise ValueError(f"{path} is not a plain CSV file: save it as CSV (UTF-8)")
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        pass
+    try:
+        return data.decode("cp1252")  # what Excel on Windows writes
+    except UnicodeDecodeError as error:
+        raise ValueError(f"{path}: cannot read the text, save it as CSV (UTF-8)") from error
+
+
+def _lines(text: str, path: Path) -> list[tuple[int, list[str]]]:
+    """The records with the line each starts on. A quoted cell may span several lines."""
+    # strict: an unclosed quote would otherwise swallow the rest of the file into one cell.
+    reader = csv.reader(io.StringIO(text, newline=""), strict=True)
+    lines = []
+    start = 1
+    try:
+        for cells in reader:
+            lines.append((start, cells or [""]))
+            start = reader.line_num + 1
+    except csv.Error as error:
+        raise ValueError(f"{path} line {start}: {error}") from error
+    if not any(cell.strip() for _, cells in lines for cell in cells):
+        raise ValueError(f"{path} is empty")
+    if max(sum(bool(cell.strip()) for cell in cells) for _, cells in lines) < 2:
+        raise ValueError(f"{path} has only one column: save it as comma-separated")
+    return lines
+
+
+def _split(
+    lines: list[tuple[int, list[str]]], path: Path
+) -> tuple[str, tuple[str, ...], list[tuple[int, list[str]]]]:
+    """Separate the title rows, the column headings and the rows below them."""
+
+    def filled(cells: list[str]) -> list[int]:
+        return [index for index, cell in enumerate(cells) if cell.strip()]
+
+    head = next(i for i, (_, cells) in enumerate(lines) if len(filled(cells)) >= 2)
+    if any(";" in cell or "\t" in cell for cell in lines[head][1]):
+        raise ValueError(f"{path} is not separated by commas: save it as comma-separated")
+    # ",2024" above "Revenue,431.0" is a heading row too, although only one cell is filled.
+    if head and len(filled(lines[head][1])) == 2 and filled(lines[head - 1][1]) == [1]:
+        head -= 1
+
+    headings = [" ".join(cell.split()) for cell in lines[head][1]]
+    first = head + 1
+    if _are_figures(headings[1:]):  # no headings at all: do not lose the first row
+        headings, first = [], head
+    elif first < len(lines) and _is_second_heading(lines[first][1]):
+        # "Three months ended,,Year ended," above "2024,2023,2024,2023"
+        headings = _join_headings(headings, lines[first][1])
+        first += 1
+
+    above = [cell.strip() for _, cells in lines[:head] for cell in cells if cell.strip()]
+    title = " ".join([*above, *(name for name in headings[:1] if name)])
+    return title, tuple(headings[1:]), lines[first:]
+
+
+def _are_figures(cells: list[str]) -> bool:
+    """Whether a row that should hold headings holds figures. Years are headings."""
+    values = [read_cell(cell) for cell in cells if cell.strip()]
+    return all(value.value is not None and not _is_year(value.raw) for value in values)
+
+
+def _is_year(text: str) -> bool:
+    return re.fullmatch(r"\s*(?:19|20)[0-9]{2}\s*", text) is not None
+
+
+def _is_second_heading(cells: list[str]) -> bool:
+    values = [cell for cell in cells[1:] if cell.strip()]
+    if len(values) < 2 or (cells[0].strip() and not scale_in(cells[0])):
+        return False
+    return all(_is_year(cell) or _is_words(cell) for cell in values)
+
+
+def _is_words(text: str) -> bool:
+    cell = read_cell(text)
+    return cell.value is None and not cell.empty
+
+
+def _join_headings(upper: list[str], lower: list[str]) -> list[str]:
+    joined = [" ".join(part for part in (upper[0], lower[0].strip()) if part)]
+    above = ""
+    for column in range(1, max(len(upper), len(lower))):
+        # A merged cell is exported once, above the first of its columns.
+        above = (upper[column] if column < len(upper) else "") or above
+        below = lower[column].strip() if column < len(lower) else ""
+        joined.append(f"{above} {below}".strip())
+    return joined
