@@ -195,13 +195,16 @@ def test_a_claim_says_nothing_about_its_label() -> None:
     assert [field.name for field in dataclasses.fields(Claim)] == [
         "id",
         "source",
-        "statement",
+        "measure",
         "value",
     ]
     claims, labels, _ = build(load_examples(FIXTURE), load_gold(FIXTURE))
     assert [claim.id for claim in claims] == [label.id for label in labels]
     assert [claim.id for claim in claims] == sorted(claim.id for claim in claims)
     assert "LEAK_SENTINEL" not in repr((claims, labels))
+    # What a lookup may see is the question as FinQA asks it, without the claimed value.
+    questions = {example.id: example.question for example in load_examples(FIXTURE)}
+    assert all(claim.measure == questions[claim.source] for claim in claims)
 
 
 def test_every_question_is_counted_once_per_kind() -> None:

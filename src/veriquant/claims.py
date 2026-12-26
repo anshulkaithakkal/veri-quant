@@ -1,6 +1,6 @@
 """Claims to check, and the labels that say which of them are true.
 
-A claim is a statement and the number someone wrote for it. Its label is a separate
+A claim is something that was measured and the number someone wrote for it. Its label is a separate
 type in a separate file, so code that checks claims never holds the answer.
 
 FinQA supplies the first set. A true claim is a question with FinQA's answer. A false
@@ -42,11 +42,16 @@ DASHES = ("2013", "2014")
 
 @dataclass(frozen=True)
 class Claim:
-    """Everything a checker may see. Never add anything here that hints at the label."""
+    """Everything a checker may see. Never add anything here that hints at the label.
+
+    `measure` must not contain `value`. A prompt that looks the number up is built from
+    the measure alone: a model that sees the claimed number can go and find a cell that
+    matches the mistake.
+    """
 
     id: str
     source: str  # where to check it: a FinQA question id, or a file
-    statement: str  # what the number is said to be
+    measure: str  # what is being measured, with its period and unit; a question for FinQA
     value: str  # the number as written, because its digits say how precise it is
 
 
