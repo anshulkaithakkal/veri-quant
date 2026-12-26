@@ -144,7 +144,7 @@ def test_a_used_folder_is_refused(folder: Path, capsys: pytest.CaptureFixture[st
     assert (folder / "empty" / ".gitignore").read_text(encoding="utf-8") == "*\n"
 
 
-@pytest.mark.parametrize("record", ["", "[]", "{}", '{"version": 2}', '{"version": 1, "memo": 3}'])
+@pytest.mark.parametrize("record", ["", "[]", "{}", '{"version": 1}', '{"version": 2, "memo": 3}'])
 def test_a_damaged_folder_is_refused(
     folder: Path, record: str, capsys: pytest.CaptureFixture[str]
 ) -> None:

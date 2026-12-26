@@ -1247,3 +1247,117 @@ def _tail(words: str, start: int, next_number: int) -> int:
         start = dated.end()
     cut = _NEXT_BEGINS.search(words, start, next_number)
     return cut.start() if cut else start
+
+
+# --- what a number's meaning rests on -----------------------------------------
+
+
+@dataclass(frozen=True)
+class Context:
+    """All the words that can change what a number means. Two equal ones mean the same."""
+
+    text: str
+    position: int  # among the numbers of its sentence
+    sentence: str  # or its row, in a table
+    beside: tuple[str, str]  # the sentences before and after, or the row above
+    labels: tuple[str, ...]
+    headings: tuple[str, ...]  # all that it stands under
+    paragraph: str  # what comes before the sentence, without its figures
+    intro: str  # the line that introduces its list or table
+    times: tuple[str, ...]  # the last ones named before it in its section: "november", "2026"
+    whole: tuple[str, ...]  # the title, and sentences about the whole memo
+
+
+_FOR_ALL = re.compile(
+    r"\b(?:all|the|these|our) (?:figures|amounts|numbers|comparisons|variances|percentages)\b"
+    r"|\bunless (?:otherwise )?(?:stated|noted|shown)\b|\bbasis\b|\brestated\b|\bcurrency\b",
+    re.I,
+)
+_ABOUT_MEMO = re.compile(
+    r"\bth(?:is|e) (?:report|note|memo|paper|update|review|pack|summary|commentary)\b"
+    r"|\b(?:covers|refers? to|relates? to|compared? (?:with|to|against))\b"
+    r"|\bin (?:thousands|millions)\b",
+    re.I,
+)
+_TIMES = re.compile(
+    r"\b(?:(?:19|20)\d\d|q[1-4]|h[12]|fy\s?\d+|ytd|year[- ]to[- ]date"
+    r"|(?:last|prior|previous|this|next) (?:year|month|quarter|week)"
+    r"|(?:first|second|third|fourth) (?:half|quarter)|(?:full|half)[- ]year"
+    r"|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"
+    r"|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b",
+    re.I,
+)
+
+
+def contexts(memo: Memo) -> dict[int, Context]:
+    """What each checked number's meaning rests on, by its id."""
+    text = memo.text
+
+    def words(start: int, end: int) -> str:
+        return " ".join(text[start:end].split())
+
+    blocks = [block for block in _blocks(text) if text[block.start : block.end].strip()]
+    pieces: list[tuple[int, int, int]] = []  # sentences outside tables, with their section
+    under: list[tuple[str, ...]] = []  # the headings above each block
+    chain: dict[int, str] = {}
+    sections, section = [], 0
+    for block in blocks:
+        if block.kind == "heading":
+            line = words(block.start, block.end)
+            level = len(line) - len(line.lstrip("#"))
+            chain = {depth: name for depth, name in chain.items() if depth < level} | {level: line}
+            section += 1
+        under.append(tuple(chain.values()))
+        sections.append(section)
+        if block.kind in ("text", "list", "heading"):
+            inside = text[block.start : block.end].replace("\n", " ")
+            pieces += [
+                (block.start + start, block.start + end, section)
+                for start, end in _sentences(inside)
+            ]
+    starts = [number.start for number in memo.checked]
+    whole = [words(*pieces[0][:2])] if pieces else []
+    for start, end, _ in pieces[1:]:
+        sentence = words(start, end)
+        silent = not any(start <= at < end for at in starts)
+        if _FOR_ALL.search(sentence) or (silent and _ABOUT_MEMO.search(sentence)):
+            whole.append(sentence)
+
+    found = {}
+    for number in memo.checked:
+        at = next(i for i, b in enumerate(blocks) if b.start <= number.start < b.end)
+        block = blocks[at]
+        opened = next((b.start for i, b in enumerate(blocks) if sections[i] == sections[at]), 0)
+        # A list or table is introduced by the last paragraph before it.
+        first = next((b for b in reversed(blocks[:at]) if b.kind == "text"), None)
+        intro = ""
+        if block.kind in ("list", "cell", "label") and first and first.start >= opened:
+            intro = words(first.start, first.end)
+        if block.kind in ("cell", "label"):
+            start = text.rfind("\n", 0, number.start) + 1
+            end = text.find("\n", number.start)
+            end = len(text) if end < 0 else end
+            above = text[: max(0, start - 1)].rpartition("\n")[2]
+            row_above = next((cell.strip() for cell in above.split("|") if cell.strip()), "")
+            beside, before = (row_above, ""), ""
+        else:
+            index = next(i for i, (a, b, _) in enumerate(pieces) if a <= number.start < b)
+            start, end, here = pieces[index]
+            near = [
+                words(*pieces[i][:2]) if 0 <= i < len(pieces) and pieces[i][2] == here else ""
+                for i in (index - 1, index + 1)
+            ]
+            beside, before = (near[0], near[1]), words(block.start, start)
+        found[number.id] = Context(
+            text=number.text,
+            position=sum(start <= other < number.start for other in starts),
+            sentence=words(start, end),
+            beside=beside,
+            labels=number.labels,
+            headings=under[at],
+            paragraph=re.sub(r"\d[\d,.]*", "#", before),
+            intro=intro,
+            times=tuple(match[0].casefold() for match in _TIMES.finditer(text[opened:start]))[-2:],
+            whole=tuple(whole),
+        )
+    return found

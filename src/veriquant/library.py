@@ -318,7 +318,7 @@ def read_sources(files: Iterable[SourceFile], units: str | None = None) -> Libra
         wanted.append(file)
     sources: list[AnySource] = []
     notices = []
-    for file, name in zip(wanted, _names(wanted), strict=True):
+    for file, name in zip(wanted, names_of(wanted), strict=True):
         found, hidden = _load(file, name, units)
         sources += found
         if hidden:
@@ -359,7 +359,7 @@ def _with_stated_unit(table: Source, texts: Sequence[TextSource]) -> Source:
     return replace(table, default_scale=scale, default_from=where)
 
 
-def _names(files: Sequence[SourceFile]) -> list[str]:
+def names_of(files: Sequence[SourceFile]) -> list[str]:
     """A different name for every file: its stem, or as much more of its path as it takes.
 
     "2014.csv" next to "2014.txt" is a table and the text around it, not a mistake. Only two

@@ -180,6 +180,7 @@ def text(check: Check, memo_name: str, cost: str, by_model: bool = True) -> str:
     files = _and(list(dict.fromkeys(Path(file.path).name for file in check.library.files)))
     lines = [_clean(f"{memo_name} checked against {files}"), summary(check)]
     lines += [_clean(_assumption(assumption)) for assumption in check.assumptions]
+    lines += [_clean(line) for line in _again(check)]
     below = _workings(check.results)
     inside = {id(result) for results in below.values() for result in results}
     count = 0
@@ -205,6 +206,33 @@ def text(check: Check, memo_name: str, cost: str, by_model: bool = True) -> str:
     caution = [CAUTION.format(who)] if check.results else []
     lines += ["", *caution, f"{summary(check)} {cost}"]
     return "\n".join(lines) + "\n"
+
+
+def _again(check: Check) -> list[str]:
+    """After an edit: what is new, so that a reader need not look at the rest again."""
+    if not check.after:
+        return []
+    asked = [result for result in check.results if result.number.id not in check.kept]
+    many = "1 number was" if len(asked) == 1 else f"{len(asked)} numbers were"
+    same = len(check.results) - len(asked)
+    lines = [
+        "",
+        f"SINCE {check.after}: {many} asked again, because an edit may have changed what they "
+        f"mean or rest on. For the other {same}, the words and the cells are the same, and code "
+        "compared them again.",
+    ]
+    for result in sorted(asked, key=lambda result: result.number.id):
+        where = _at(result.number.line, check.document)
+        lines.append(f"   {where}: {result.number.text} {_state(result)}")
+    return lines
+
+
+def _state(result: CheckResult) -> str:
+    if result.status is Finding.PROVEN:
+        return "is proven"
+    if result.status is Finding.WRONG:
+        return "is wrong"
+    return "looks wrong" if result.suspected else "can't be proven"
 
 
 def _workings(results: Sequence[CheckResult]) -> dict[int, list[CheckResult]]:
@@ -407,7 +435,7 @@ def as_json(
             for source in check.library.sources
         ],
         "results": [
-            _result(count, result) | {"place": _at(result.number.line, check.document)}
+            _result(count, result, check) | {"place": _at(result.number.line, check.document)}
             for count, result in enumerate(check.results, 1)
         ],
         "not_read": list(check.document.unread),
@@ -424,7 +452,7 @@ def as_json(
     }
 
 
-def _result(count: int, result: CheckResult) -> dict[str, Any]:
+def _result(count: int, result: CheckResult, check: Check) -> dict[str, Any]:
     number, answer = result.number, result.answer
     return {
         "id": count,
@@ -456,6 +484,7 @@ def _result(count: int, result: CheckResult) -> dict[str, Any]:
         "minor": result.minor,
         "assumes_unit": result.assumes_unit or None,
         "note": result.note or None,
+        "kept_from_earlier_check": number.id in check.kept,
         # The two halves of "proven": is it the right number, and is it described rightly?
         "value_check": result.value,
         "description_check": result.description,
