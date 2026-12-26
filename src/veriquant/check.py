@@ -16,7 +16,7 @@ from veriquant.calculate import CalculationError, Result, calculate
 from veriquant.claims import Finding
 from veriquant.compare import Outcome, compare, source_value
 from veriquant.describe import doubt_about, is_named, words_of
-from veriquant.library import Library, TextSource, plain, quote_in
+from veriquant.library import Library, TextSource, holds_figure, plain, quote_in
 from veriquant.llm import LLM, CostLimitError, Reply
 from veriquant.memo import Memo, MemoNumber, read_memo
 from veriquant.source import Place
@@ -390,17 +390,17 @@ def _only_address(answer: Answer) -> str:
 
 def _check_evidence(answer: Answer, library: Library) -> None:
     for address, quote in answer.evidence:
-        source = library.source_of(address)
-        place = library.find(address)
-        if source is None or (place is None and not isinstance(source, TextSource)):
+        found, place = library.row_of(address), library.find(address)
+        if found is None or (place is None and not isinstance(found[0], TextSource)):
             raise CalculationError("bad_evidence", f"the model points to {address}, not a figure")
+        source, line = found
         if not isinstance(source, TextSource):
             continue
-        if not quote_in(quote, source):
+        if not quote_in(quote, source, line):
             raise CalculationError(
-                "bad_evidence", f"the model quotes words that are not in {source.name}"
+                "bad_evidence", f"the model quotes words that are not in {source.name} line {line}"
             )
-        if place and plain(place.cell.raw) not in plain(quote):
+        if place and not holds_figure(quote, place.cell.raw):
             raise CalculationError(
                 "bad_evidence", f"the model's quote does not contain {place.cell.raw}"
             )

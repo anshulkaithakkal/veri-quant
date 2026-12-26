@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from veriquant.library import Library, load_source, quote_in, sources_from
+from veriquant.library import Library, holds_figure, load_source, quote_in, sources_from
 
 TABLE = "USD in millions,2023,2024\nRevenue,412.6,431.0\nEurope,,\nRevenue,10.5,n/a\n"
 NOTES = """\
@@ -107,18 +107,32 @@ def test_render_shows_an_address_for_every_figure(library: Library) -> None:
 
 def test_quotes_must_be_in_the_file(library: Library) -> None:
     table, notes = library.sources
-    assert quote_in("deposits were  $5.2 billion for the three months ended", notes)
-    assert not quote_in("deposits were $5.3 billion", notes)
-    assert not quote_in("", notes)
-    assert not quote_in("Revenue", table)
+    assert quote_in("deposits were  $5.2 billion for the three months ended", notes, 3)
+    assert not quote_in("deposits were  $5.2 billion for the three months ended", notes, 17)
+    assert not quote_in("deposits were $5.3 billion", notes, 3)
+    assert not quote_in("", notes, 3)
+    assert not quote_in("Revenue", table, 1)
 
 
-def test_every_line_has_a_source(library: Library) -> None:
-    source = library.source_of("B3")
-    assert source is library.sources[1]
-    assert library.source_of("B3.1") is source
-    assert library.source_of("Z3") is None
-    assert library.source_of("nothing") is None
+@pytest.mark.parametrize(
+    ("quote", "figure", "held"),
+    [
+        ("an increase of 8% from", "8%", True),
+        ("an increase of 18% from", "8%", False),
+        ("sales of 5.25", "5.2", False),
+        ("sales of 5.2.", "5.2", True),
+        ("a loss of (94)", "(94)", True),
+        ("we paid 1,200", "200", False),
+    ],
+)
+def test_a_quote_must_hold_the_whole_figure(quote: str, figure: str, held: bool) -> None:
+    assert holds_figure(quote, figure) is held
+
+
+def test_an_address_may_be_a_whole_line(library: Library) -> None:
+    assert library.row_of("B3") == library.row_of("B3.1") == (library.sources[1], 3)
+    assert library.row_of("Z3") is None
+    assert library.row_of("nothing") is None
 
 
 def test_names(tmp_path: Path) -> None:

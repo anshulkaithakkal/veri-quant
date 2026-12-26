@@ -166,10 +166,11 @@ class Library:
         source = self._source(match[1]) if match else None
         return source.at(int(match[2]), int(match[3])) if match and source else None
 
-    def source_of(self, address: str) -> AnySource | None:
-        """The source an address or a line points into."""
+    def row_of(self, address: str) -> tuple[AnySource, int] | None:
+        """The source and the row or line that "B12.1" or "B12" points to."""
         match = _ADDRESS.fullmatch(address.strip()) or _LINE.fullmatch(address.strip())
-        return self._source(match[1]) if match else None
+        source = self._source(match[1]) if match else None
+        return (source, int(match[2])) if match and source else None
 
     def _source(self, letter: str) -> AnySource | None:
         index = ord(letter) - ord("A")
@@ -206,12 +207,24 @@ def load_source(spec: str, units: str | None = None) -> AnySource:
     raise ValueError(f"{path}: a source must be one of {accepted}")
 
 
-def quote_in(quote: str, source: AnySource) -> bool:
-    """Whether a quote is really in a text source, ignoring spacing, Markdown and dash styles."""
+_QUOTE_REACH = 10  # lines above and below an address that its quote may cover
+
+
+def quote_in(quote: str, source: AnySource, line: int) -> bool:
+    """Whether a quote is really in a text source, around the line it is given for.
+
+    Spacing, Markdown and dash styles do not count.
+    """
     if not isinstance(source, TextSource):
         return False
     wanted = plain(quote)
-    return bool(wanted) and wanted in plain("\n".join(source.lines))
+    near = source.lines[max(0, line - 1 - _QUOTE_REACH) : line + _QUOTE_REACH]
+    return bool(wanted) and wanted in plain("\n".join(near))
+
+
+def holds_figure(quote: str, figure: str) -> bool:
+    """Whether a quote contains a figure as a whole: "18%" does not contain "8%"."""
+    return re.search(rf"(?<![\d.,]){re.escape(plain(figure))}(?![.,]?\d)", plain(quote)) is not None
 
 
 _PLAIN = str.maketrans(
