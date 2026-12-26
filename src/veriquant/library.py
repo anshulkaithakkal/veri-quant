@@ -7,8 +7,9 @@ figure it relies on is always one that code read from the file.
 
 import hashlib
 import re
-from collections.abc import Iterable, Iterator, Sequence
-from dataclasses import dataclass, replace
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from functools import cached_property
 from pathlib import Path
 
 from veriquant.memo import MemoNumber, read_memo
@@ -62,6 +63,7 @@ _COLUMNS = re.compile(r"[^\s|](?:\s{2,}|\t)\s*[$(\d.\u20ac\u00a3-]")
 _STATED_UNIT = re.compile(
     r"\bin\s+(?:\w+\s+){0,3}(?:thousands|millions|billions)\b|\$\s?'?000", re.I
 )
+_UNIT_NOTE = re.compile(rf"{_STATED_UNIT.pattern}|\((?:{'|'.join(SCALES)})\)", re.I)
 _LOOK_BACK = 40  # lines above a table to search for "(in millions)"
 
 
@@ -78,10 +80,7 @@ def read_text(path: Path, name: str | None = None, units: str | None = None) -> 
         if number.value is None:
             continue
         column = 1 + sum(figure.row == number.line for figure in figures[-50:])
-        place = _place(number, column, name or path.stem, lines, default)
-        if re.search(r"\bto\s+(?:\w+\s+)?$", memo.text[max(0, number.start - 30) : number.start]):
-            place = replace(place, direction=None)  # 40% in "fell to 40%" is a level
-        figures.append(place)
+        figures.append(_place(number, column, name or path.stem, lines, default))
     return TextSource(
         name or path.stem, str(path), hashlib.sha256(data).hexdigest(), lines, tuple(figures)
     )
@@ -152,6 +151,8 @@ _LINE = re.compile(r"([A-Z])([0-9]{1,6})")
 @dataclass(frozen=True)
 class Library:
     sources: tuple[AnySource, ...]
+    # Units that no source states, by `Place.unit_key`. Every use of one is reported.
+    assumed: Mapping[str, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         names = [source.name for source in self.sources]
@@ -164,7 +165,8 @@ class Library:
         """The figure at an address, or None if there is no figure there."""
         match = _ADDRESS.fullmatch(address.strip())
         source = self._source(match[1]) if match else None
-        return source.at(int(match[2]), int(match[3])) if match and source else None
+        place = source.at(int(match[2]), int(match[3])) if match and source else None
+        return self._with_unit(place) if place else None
 
     def row_of(self, address: str) -> tuple[AnySource, int] | None:
         """The source and the row or line that "B12.1" or "B12" points to."""
@@ -177,8 +179,20 @@ class Library:
         return self.sources[index] if index < len(self.sources) else None
 
     def places(self) -> Iterator[Place]:
-        for source in self.sources:
-            yield from source.places()
+        yield from self._places
+
+    @cached_property
+    def _places(self) -> tuple[Place, ...]:
+        """Kept, because every number in the memo is compared with every figure."""
+        return tuple(self._with_unit(p) for source in self.sources for p in source.places())
+
+    def _with_unit(self, place: Place) -> Place:
+        scale = self.assumed.get(place.unit_key)
+        if scale is None or place.unit.scale is not None:
+            return place
+        return replace(
+            place, unit=replace(place.unit, scale=scale, text=f"{SCALE_NAMES[scale]}, assumed")
+        )
 
     def render(self) -> str:
         parts = []
@@ -229,9 +243,39 @@ def read_sources(files: Iterable[tuple[Path, str | None]], units: str | None = N
             continue
         parsed.append((path, given))
     names = _names(parsed)
+    sources = [_load(path, name, units) for (path, _), name in zip(parsed, names, strict=True)]
+    texts = [source for source in sources if isinstance(source, TextSource)]
     return Library(
-        tuple(_load(path, name, units) for (path, _), name in zip(parsed, names, strict=True))
+        tuple(
+            source if isinstance(source, TextSource) else _with_stated_unit(source, texts)
+            for source in sources
+        )
     )
+
+
+def _with_stated_unit(table: Source, texts: Sequence[TextSource]) -> Source:
+    """Take a table's unit from a page of text, if the page names the table next to its unit.
+
+    A unit somewhere on the page is not enough: it may belong to another table.
+    """
+    if table.stated_scale or table.default_scale:
+        return table
+    names = [plain(Path(table.path).name)]
+    if len(plain(table.title).split()) > 1:
+        names.append(plain(table.title))
+    found: dict[int, str] = {}
+    for text in texts:
+        for index, line in enumerate(text.lines):
+            if not any(name in plain(line) for name in names):
+                continue
+            for near in text.lines[index : index + 2]:
+                if _UNIT_NOTE.search(near) and (scale := scale_in(near)):
+                    found.setdefault(scale, f"stated in {text.name} line {index + 1}")
+                    break
+    if len(found) != 1:
+        return table
+    ((scale, where),) = found.items()
+    return replace(table, default_scale=scale, default_from=where)
 
 
 def _names(files: Sequence[tuple[Path, str | None]]) -> list[str]:

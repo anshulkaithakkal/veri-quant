@@ -7,13 +7,14 @@ the answer is that they cannot tell.
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
-from veriquant.calculate import Result, is_cost
+from veriquant.calculate import SAME_UNIT, Result, is_cost
 from veriquant.memo import Direction, Hedge, MemoNumber
 from veriquant.units import SCALE_NAMES, SCALES, Kind, money, same_currency
 
 ABOUT = Decimal("0.02")  # "about 13%" may be this far from the source
+MINOR = Decimal("0.01")  # an error in the last digit that is smaller than this is minor
 FAR = Decimal("0.10")  # beyond this, no reading of "about" helps
 
 
@@ -27,7 +28,16 @@ class Outcome:
 AGREES = Outcome(True)
 
 _NEGATIVE_WORDS = re.compile(
-    r"\b(?:loss(?:es)?|deficit|negative|outflows?|used|shortfall|overdrawn)\b", re.I
+    r"\b(?:loss(?:es)?|lost|deficits?|negative|outflows?|used|use of|shortfall|overdrawn|accretion"
+    r"|allowances?|reserves?|write-?(?:off|down)s?|charges?|reduc(?:ed|es|tions?)|paid|spent"
+    r"|offsets?|eliminat(?:ed|ions?))\b",
+    re.I,
+)
+_LOSS = re.compile(r"\b(?:loss(?:es)?|lost|deficits?|outflows?)\b", re.I)
+_GAIN = re.compile(r"\b(?:gains?|profits?|surplus|inflows?|earned|income)\b", re.I)
+_MORE_THAN = re.compile(r"\b(?:than|above|below|exceed\w*|gap|difference|spread|between)\b", re.I)
+_PER_DOLLAR = re.compile(
+    r"\s*(?:per|on|for|of)\s+(?:the|each|every)?\s*(?:\w+\s+)?(?:dollar\b|\$)", re.I
 )
 _GOOD_WHEN_UP = re.compile(r"\b(?:revenues?|sales|profits?|income|earnings|margin|cash)\b", re.I)
 
@@ -47,6 +57,11 @@ def compare(number: MemoNumber, result: Result) -> Outcome:
             return _judge(number, result, Decimal(1))
         if term.kind is Kind.RATIO and term.is_change and not term.relative:
             return _judge(number, result, Decimal(100))
+        # An index that goes from 100.0 to 124.3 rises 24.3 points. Those are not percentages.
+        in_index = all(place.unit.scale in (None, 1) for place in result.places)
+        plain = re.search(r"percent|basis|bps?\b|pp|%", number.text, re.I) is None
+        if term.kind is Kind.AMOUNT and term.is_change and in_index and plain:
+            return _judge(number, result, Decimal(1))
         return _other_kind("percentage points", term.kind)
     if memo.kind is Kind.RATIO:
         return (
@@ -57,6 +72,8 @@ def compare(number: MemoNumber, result: Result) -> Outcome:
     if term.kind not in (Kind.AMOUNT, Kind.COUNT, Kind.PER_SHARE):
         # "The current ratio was 2.5" has no unit to go by.
         plain = memo.currency is None and memo.scale is None
+        # "42 cents of every dollar" is a share.
+        plain = plain or (_PER_DOLLAR.match(number.after) is not None and memo.scale in (None, 1))
         if plain and _judge(number, result, Decimal(1)).agrees:
             return AGREES
         return _other_kind("an amount", term.kind)
@@ -118,11 +135,14 @@ def _amount(number: MemoNumber, result: Result) -> Outcome:
         reason = f"the memo is in {number.unit.currency}, the source is in {term.currency}."
         return Outcome(None, "currency", reason)
     memo_scale = number.unit.scale
+    if _same_things(number, result):
+        return _judge(number, result, 1 / Decimal(result.scale or 1))
     if term.unknown:
-        for factor in SCALES.values():
-            if _same_size(number, result, Decimal(factor) / (memo_scale or 1)):
-                reason = "the digits match, but the source does not state its unit."
-                return Outcome(None, "unit_unknown", reason)
+        if term.unknown == SAME_UNIT and _same_size(number, result, 1 / Decimal(memo_scale or 1)):
+            return _judge(number, result, 1 / Decimal(memo_scale or 1))
+        if implied_scale(number, result):
+            reason = "the digits match, but the source does not state its unit."
+            return Outcome(None, "unit_unknown", reason)
         return Outcome(False, "mismatch")
     outcome = _judge(number, result, 1 / Decimal(memo_scale or 1))
     if memo_scale is None and outcome.agrees is False:
@@ -135,6 +155,38 @@ def _amount(number: MemoNumber, result: Result) -> Outcome:
             if _same_size(number, result, Decimal(10) ** power / (memo_scale or 1)):
                 return Outcome(False, "wrong_unit", "the digits are right, the unit is not.")
     return outcome
+
+
+def implied_scale(number: MemoNumber, result: Result) -> int | None:
+    """The unit the source must have if its digits are the memo's number."""
+    for factor in SCALES.values():
+        if _same_size(number, result, Decimal(factor) / (number.unit.scale or 1)):
+            return factor
+    return None
+
+
+_COUNTED = re.compile(
+    r"\s*(?!(?:in|for|and|versus|from|as|is|was|were|or|to|of|at)\b)((?:[a-z-]+\s+){0,2}?)([a-z]{3,}s|feet|people|staff|personnel)\b"
+)
+
+
+def _same_things(number: MemoNumber, result: Result) -> bool:
+    """Whether the memo counts things: "294 sites" needs no unit, whatever the money is in."""
+    unit, counted = number.unit, _COUNTED.match(number.after)
+    if unit.currency or unit.scale or number.decimals or not counted:
+        return False
+    if not result.is_direct or not _same_size(number, result, 1 / Decimal(result.scale or 1)):
+        return False
+    place = result.places[0]
+    if place.unit.currency and place.cell.currency:
+        return False
+    if place.unit.scale is None:
+        return True
+    # The table is in millions of dollars. Only a row that is called "sites" is not.
+    names = (place.name, place.section, place.heading)
+    ends = [re.sub(r"\W+$", "", re.sub(r"\([^)]*\)", "", name)).lower() for name in names]
+    money = place.unit.currency is not None
+    return money and any(end.split()[-1:] == [counted[2]] for end in ends)
 
 
 # --- one unit on both sides ---------------------------------------------------
@@ -165,6 +217,8 @@ def _judge(number: MemoNumber, result: Result, factor: Decimal) -> Outcome:
         value, low, high = -value, -high, -low
     size = _sizes(number, abs(written), value, low, high)
     # A wrong size is wrong whatever the sign; a right size is only as good as the sign.
+    if size.code == "last_digit" and not signs.agrees:
+        return signs if signs.agrees is None else Outcome(False, "mismatch")
     return size if signs.agrees or size.agrees is False else _worse(signs, size)
 
 
@@ -179,8 +233,10 @@ def _signs(number: MemoNumber, result: Result, value: Decimal) -> Outcome:
     """Whether the signs allow comparing sizes only."""
     assert number.value is not None
     direction, stated_change = _source_direction(result, value)
-    if result.term.is_change or stated_change:
+    if result.is_movement or stated_change:
         return _directions(number, result, direction)
+    if result.term.is_change:
+        return _difference(number, result, value)
     ways = {number.direction, *(place.direction for place in result.places)}
     if result.is_direct and {Direction.UP, Direction.DOWN} <= ways:
         reason = "the size matches, but the memo and the source describe opposite directions."
@@ -190,11 +246,29 @@ def _signs(number: MemoNumber, result: Result, value: Decimal) -> Outcome:
     cost = all(is_cost(place) for place in result.places) or (
         value < 0 and any(is_cost(place) for place in result.places)
     )
-    if cost or (value < 0 and _NEGATIVE_WORDS.search(number.sentence)):
+    # "a gain of $5 million" is not a loss of $5 million, whatever else the sentence speaks of.
+    gain = _GAIN.search(number.claim) and not _NEGATIVE_WORDS.search(number.claim)
+    if gain and any(_LOSS.search(place.name) for place in result.places):
+        cost = False
+    if cost or (value < 0 and not gain and _NEGATIVE_WORDS.search(number.sentence)):
         return AGREES
     sides = ("negative", "positive") if value < 0 else ("positive", "negative")
     reason = f"the size matches, but the source is {sides[0]} and the memo reads as {sides[1]}."
     return Outcome(None, "sign", reason)
+
+
+def _difference(number: MemoNumber, result: Result, value: Decimal) -> Outcome:
+    """One row minus another. It has a size, but it did not rise or fall."""
+    assert number.value is not None
+    comparing = _MORE_THAN.search(number.sentence) is not None
+    if number.direction is not None and not comparing:
+        reason = "the calculation is one row minus another, not a change over time."
+        return Outcome(None, "definition", reason)
+    # "$5 million lower than Rail" is Rail minus Road, or Road minus Rail with a minus.
+    lower = number.direction is Direction.DOWN
+    if (value < 0) == (lower or number.value < 0) or (comparing and number.direction is None):
+        return AGREES
+    return Outcome(None, "sign", "the size matches, but it is unclear which of the two is larger.")
 
 
 def _source_direction(result: Result, value: Decimal) -> tuple[Direction, bool]:
@@ -217,6 +291,9 @@ def _is_change(label: str) -> bool:
 def _directions(number: MemoNumber, result: Result, source: Direction) -> Outcome:
     assert number.value is not None
     said = number.direction
+    if number.is_level:
+        reason = "the memo says where it ended, the calculation gives by how much it moved."
+        return Outcome(None, "definition", reason)
     names = " ".join(place.name for place in result.places)
     if said in (Direction.BETTER, Direction.WORSE):
         if _GOOD_WHEN_UP.search(names) and not any(is_cost(place) for place in result.places):
@@ -267,6 +344,11 @@ def _sizes(
         if abs(value - written) <= Decimal(5).scaleb(zeros - 1):
             reason = f"{number.text} matches only if its last zeros come from rounding."
             return Outcome(None, "rounding", reason)
+    step = Decimal(1).scaleb(-number.decimals)
+    rounded = value.quantize(step, ROUND_HALF_UP)
+    if abs(rounded - written) == step and gap <= MINOR:
+        reason = f"last digit: the source gives {value_text_of(number, rounded)}."
+        return Outcome(False, "last_digit", reason)
     return Outcome(False, "mismatch")
 
 
@@ -331,7 +413,7 @@ def source_value(number: MemoNumber, result: Result) -> str:
         points = term.kind is Kind.POINTS or (term.is_change and not term.relative)
         ending = " percentage points" if points else "%"
         text = f"{value:,.{max(number.decimals, 1)}f}{ending}"
-    if term.is_change:
+    if result.is_movement:
         return f"a {'fall' if term.value < 0 else 'rise'} of {text.replace('-', '', 1)}"
     return text
 

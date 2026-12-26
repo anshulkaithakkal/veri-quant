@@ -12,15 +12,15 @@ from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from typing import Any
 
-from veriquant.calculate import CalculationError, Result, calculate
+from veriquant.calculate import SAME_UNIT, CalculationError, Result, calculate
 from veriquant.claims import Finding
-from veriquant.compare import Outcome, compare, source_value
-from veriquant.describe import doubt_about, is_named, words_of
+from veriquant.compare import Outcome, compare, implied_scale, source_value
+from veriquant.describe import doubt_about, is_named, left_out, words_of
 from veriquant.library import Library, TextSource, holds_figure, plain, quote_in
 from veriquant.llm import LLM, CostLimitError, Reply
 from veriquant.memo import Memo, MemoNumber, read_memo
 from veriquant.source import Place
-from veriquant.units import Kind
+from veriquant.units import SCALE_NAMES, SCALES, Kind
 
 FIGURES_PER_CALL = 15  # more would not leave room for the answers
 MAX_TOKENS = 16_000
@@ -280,6 +280,19 @@ class CheckResult:
     value: str | None = None  # "agrees", "differs", "unsure", or None if not compared
     description: str | None = None  # "same", "differs", "unsure", or None if not compared
     answer: Answer | None = None
+    assumes_unit: str = ""  # "USD millions", if the source states no unit
+    note: str = ""  # what a reader should know about a number even if it is proven
+
+    @property
+    def suspected(self) -> bool:
+        """The model found a problem that code could not confirm."""
+        unproven = self.status is Finding.CANT_PROVE and self.answer is not None
+        return unproven and self.answer.verdict == "contradicted"
+
+    @property
+    def minor(self) -> bool:
+        """Wrong only in the last digit."""
+        return self.code == "last_digit"
 
     @property
     def places(self) -> tuple[Place, ...]:
@@ -291,12 +304,24 @@ class CheckResult:
 
 
 @dataclass(frozen=True)
+class Assumption:
+    """A unit that a source does not state, but that the memo's figures from it agree on."""
+
+    source: str
+    path: str
+    unit: str  # "USD millions" or, for shares, "millions"
+    scale: int
+    figures: int  # how many proven numbers rest on it
+
+
+@dataclass(frozen=True)
 class Check:
     memo: Memo
     library: Library
-    results: tuple[CheckResult, ...]  # wrong, then can't prove, then proven
+    results: tuple[CheckResult, ...]  # the most urgent first
     forecasts: tuple[MemoNumber, ...]  # not checked, because the model says they look ahead
     notices: tuple[str, ...] = ()
+    assumptions: tuple[Assumption, ...] = ()
 
     @property
     def not_checked(self) -> tuple[MemoNumber, ...]:
@@ -321,13 +346,94 @@ def judge(memo_text: str, library: Library, answers: Answers) -> Check:
             forecasts.append(number)
         else:
             results.append(_judge(number, answer, library))
-    order = [Finding.WRONG, Finding.CANT_PROVE, Finding.PROVEN]
-    results.sort(key=lambda result: (order.index(result.status), result.number.id))
+    results, assumptions = _with_assumed_units(results, answers, library)
+    results.sort(key=lambda result: (_urgency(result), result.number.id))
     notices = []
     if answers.unknown:
         many = "answer" if answers.unknown == 1 else "answers"
         notices.append(f"ignored {answers.unknown} {many} about numbers not in the memo")
-    return Check(memo, library, tuple(results), tuple(forecasts), tuple(notices))
+    return Check(memo, library, tuple(results), tuple(forecasts), tuple(notices), assumptions)
+
+
+def _urgency(result: CheckResult) -> int:
+    if result.status is Finding.WRONG:
+        return 1 if result.minor else 0
+    if result.status is Finding.CANT_PROVE:
+        return 2 if result.suspected else 3
+    return 4
+
+
+# --- units that no source states ----------------------------------------------
+
+
+def _with_assumed_units(
+    results: list[CheckResult], answers: Answers, library: Library
+) -> tuple[list[CheckResult], tuple[Assumption, ...]]:
+    """Judge figures from tables without a unit again, with the unit that all of them agree on.
+
+    One figure that is wrong by a factor of 1000 would point to another unit. Then no unit is
+    assumed for that table. Every use of an assumed unit is shown to the reader to confirm.
+    """
+    votes: dict[str, dict[int, list[CheckResult]]] = {}
+    for result in results:
+        if result.code == "unit_unknown" and result.result and result.result.term.unknown:
+            unit = result.number.unit
+            # A memo that says "294,000 sites" gives no unit to go by either.
+            stated_in_memo = unit.currency or unit.scale
+            scale = implied_scale(result.number, result.result) if stated_in_memo else None
+            if scale and result.result.term.unknown != SAME_UNIT:
+                table = votes.setdefault(result.result.term.unknown, {})
+                table.setdefault(scale, []).append(result)
+
+    stated = {
+        place.unit.scale
+        for place in library.places()
+        if place.unit.text and place.unit.kind is Kind.AMOUNT and place.unit.text != "index"
+    }
+    stated.discard(None)
+    assumed: dict[str, int] = {}
+    again: dict[int, CheckResult] = {}
+    for key, scales in votes.items():
+        table = key.rpartition(" ")[0]
+        said = ", ".join(
+            f"{SCALE_NAMES[scale]} (line {_lines_of(voters)})"
+            for scale, voters in sorted(scales.items())
+        )
+        problem = ""
+        if len(scales) > 1:
+            problem = f"{table} states no unit, and the memo's figures from it differ: {said}."
+        elif stated and not key.endswith(" count") and not scales.keys() <= stated:
+            others = " and ".join(SCALE_NAMES[scale] for scale in sorted(stated))
+            problem = f"{table} states no unit. The memo implies {said}, other tables use {others}."
+        if problem:
+            for result in (voter for voters in scales.values() for voter in voters):
+                again[result.number.id] = replace(result, reason=problem)
+        else:
+            assumed[key] = next(iter(scales))
+    known = replace(library, assumed=assumed)
+    units: dict[str, list[str]] = {}
+    for key, scale in assumed.items():
+        for voter in votes[key][scale]:
+            found = _judge(voter.number, answers.by_id[voter.number.id], known)
+            if found.status is Finding.PROVEN:
+                unit = SCALE_NAMES[scale]
+                if key.endswith(" amount") and voter.number.unit.currency:
+                    currency = voter.number.unit.currency.replace("$", "USD")
+                    unit = f"{currency} {unit}"
+                found = replace(found, assumes_unit=unit)
+                units.setdefault(key, []).append(unit)
+            again[voter.number.id] = found
+    paths = {source.name: source.path for source in library.sources}
+    assumptions = []
+    for key, used in units.items():
+        name = key.rpartition(" ")[0]
+        unit = max(used, key=used.count)
+        assumptions.append(Assumption(name, paths[name], unit, assumed[key], len(used)))
+    return [again.get(result.number.id, result) for result in results], tuple(assumptions)
+
+
+def _lines_of(results: Sequence[CheckResult]) -> str:
+    return ", ".join(str(line) for line in sorted({result.number.line for result in results}))
 
 
 def _judge(number: MemoNumber, answer: Answer | Missing, library: Library) -> CheckResult:
@@ -345,7 +451,8 @@ def _judge(number: MemoNumber, answer: Answer | Missing, library: Library) -> Ch
         return _not_covered(unproven, answer, library)
     try:
         _check_evidence(answer, library)
-        result = calculate(answer.calculation or _only_address(answer), library)
+        losses = re.search(r"\bloss(?:es)?\b", number.claim, re.I) is not None
+        result = calculate(answer.calculation or _only_address(answer), library, losses)
         _check_used(answer, result, library)
     except CalculationError as error:
         return replace(unproven, code=error.code, reason=_sentence(error.reason))
@@ -357,7 +464,18 @@ def _judge(number: MemoNumber, answer: Answer | Missing, library: Library) -> Ch
         value={True: "agrees", False: "differs", None: "unsure"}[outcome.agrees],
         description=_description(number, answer, result),
     )
-    return _decide(found, answer, result, outcome, library)
+    decided = _decide(found, answer, result, outcome, library)
+    return replace(decided, note=_note(number, answer, result, library))
+
+
+def _note(number: MemoNumber, answer: Answer, result: Result, library: Library) -> str:
+    notes = []
+    if found := left_out(number, result):
+        name, words = found
+        notes.append(f'the source says "{words}", the memo leaves out "{name}".')
+    if (twin := _twin(answer, result, library)) and twin.code is None:
+        notes.append(twin.reason)
+    return " ".join(notes)
 
 
 def _not_covered(unproven: CheckResult, answer: Answer, library: Library) -> CheckResult:
@@ -444,7 +562,8 @@ def _decide(
     """Combine the two checks, value and description, with what the model says."""
     number = found.number
     says = _quoted(answer.reasoning)
-    rival = _rival(number, result, library)
+    rival = _rival(number, result, library) or _twin(answer, result, library)
+    rival = rival if rival and rival.code else None
     doubt = doubt_about(number, result) if answer.description == "same" else None
 
     if outcome.agrees is None:
@@ -457,6 +576,16 @@ def _decide(
 
     if outcome.agrees is False:
         gives = f"the source gives {source_value(number, result)}"
+        same = answer.description == "same" and not doubt and not rival
+        if outcome.code == "last_digit" and same and answer.verdict != "unclear":
+            code, cause = _likely_cause(number, result, outcome, library)
+            return replace(
+                found,
+                status=Finding.WRONG,
+                code=code,
+                reason=cause or _sentence(outcome.reason),
+                cause=cause,
+            )
         if answer.verdict != "contradicted":
             reason = (
                 f"the model calls this {answer.verdict}, but {gives} at the place it points to."
@@ -508,33 +637,70 @@ def _quoted(reasoning: str) -> str:
     text = _sentence(reasoning)
     if len(text) > 300:
         text = text[:300].rsplit(" ", 1)[0] + " ..."
-    return f" The model's reason: {text}" if text else ""
+    return f" {MODEL_SAYS} {text}" if text else ""
+
+
+MODEL_SAYS = "The model's reason:"
 
 
 # --- other figures in the sources ---------------------------------------------
 
 
 def _rival(number: MemoNumber, result: Result, library: Library) -> Outcome | None:
-    """Another figure with the same name and heading but a different value."""
+    """Another figure in the same table with the same name and heading but a different value."""
     for used in result.places:
         if used.prose or not words_of(used.name):
             continue  # "Total" and "Other" appear in every table
         if used.section and is_named(used.section, f"{number.sentence} {number.heading}"):
             continue  # the memo says which one it means
         for other in library.places():
-            if other.prose or (other.source == used.source and other.section == used.section):
+            if other.prose or other.source != used.source or other.section == used.section:
                 continue
-            if other.source == used.source and not used.section:
+            if not used.section:
                 continue  # "Revenue" is the total, next to "Europe > Revenue"
-            same = plain(other.name) == plain(used.name)
-            if not same or plain(other.heading) != plain(used.heading) or _equal(used, other):
+            if _same_label(used, other) and not _equal(used, other):
+                reason = f"it could be {_naming(used)} or {_naming(other)}."
+                return Outcome(None, "ambiguous", reason)
+    return None
+
+
+def _same_label(one: Place, other: Place) -> bool:
+    return (plain(one.name), plain(one.heading)) == (plain(other.name), plain(other.heading))
+
+
+def _twin(answer: Answer, result: Result, library: Library) -> Outcome | None:
+    """The same row and column in another file, with a different value.
+
+    Equal labels are not equal facts: a report has a table like this for every segment. The files
+    disagree only if everything else they say is equal too. Otherwise the one that the model points
+    to stands, and the outcome has no code: it is something to tell the reader.
+    """
+    for used in result.places:
+        if used.prose or not words_of(used.name):
+            continue
+        for other in library.places():
+            if other.prose or other.source == used.source or not _same_label(used, other):
+                continue
+            if _equal(used, other):
                 continue
             one, two = _naming(used), _naming(other)
-            if other.source == used.source:
-                reason = f"it could be {one} or {two}."
-                return Outcome(None, "ambiguous", reason)
-            return Outcome(None, "sources_disagree", f"the sources disagree: {one}, {two}.")
+            mine, theirs = _subject(used), _subject(other)
+            if mine and mine == theirs and not answer.source_scope:
+                reason = f"the sources disagree: {one}, {two}."
+                return Outcome(None, "sources_disagree", reason)
+            if not mine or mine == theirs:
+                reason = f"{used.source} does not say what sets it apart from {two}."
+                return Outcome(None, None, reason)
     return None
+
+
+def _subject(place: Place) -> str:
+    """What a table says it is about, without its unit."""
+    words = re.findall(r"[^\W_]+", f"{place.title} {place.section}".lower())
+    return " ".join(word for word in words if word not in _UNIT_WORDS)
+
+
+_UNIT_WORDS = {"usd", "eur", "gbp", "us", "dollars", "amounts", "in", "of", *SCALES}
 
 
 def _naming(place: Place) -> str:

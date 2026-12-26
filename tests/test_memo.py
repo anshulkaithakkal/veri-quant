@@ -229,7 +229,7 @@ def test_hedges_after_a_number() -> None:
     [
         ("Net income fell 9.8%", Direction.DOWN),
         ("Costs were up 5%", Direction.UP),
-        ("Sales were up to $5 million", Direction.UP),
+        ("Sales were up to $5 million", None),
         ("There was a 5% decline in costs", Direction.DOWN),
         ("Sales saw 5% organic growth", Direction.UP),
         ("Margin improved 1.0 points", Direction.BETTER),
@@ -241,6 +241,26 @@ def test_hedges_after_a_number() -> None:
 )
 def test_direction(text: str, direction: Direction | None) -> None:
     assert only(f"{text}.").direction is direction
+
+
+def test_a_level_is_not_a_change() -> None:
+    assert only("Revenue rose to $5 million.").is_level
+    assert only("Margin fell to about 5%.").is_level
+    assert not only("Revenue rose $5 million.").is_level
+    first, second = read_memo("Revenue rose by $5 million to $9 million.").checked
+    assert (first.is_level, second.is_level) == (False, True)
+    assert (first.direction, second.direction) == (Direction.UP, None)
+
+
+def test_amounts_in_a_list_share_a_unit() -> None:
+    def scales(text: str) -> list[int | None]:
+        return [number.unit.scale for number in read_memo(text).checked]
+
+    assert scales("Gains were $278.5 and $119.4 million.") == [10**6, 10**6]
+    assert scales("Gains were $1.5, $2.5, and $3.5 billion.") == [10**9] * 3
+    assert scales("We paid $431,000 and $5 million.") == [None, 10**6]
+    assert scales("We hired 5 people and paid $5 million.") == [None, 10**6]
+    assert scales("Fees were $5 for each of them, and $3 million in all.") == [None, 10**6]
 
 
 def test_direction_does_not_cross_a_sentence() -> None:

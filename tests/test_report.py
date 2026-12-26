@@ -61,6 +61,8 @@ def test_json(capsys: pytest.CaptureFixture[str]) -> None:
         "cant_prove": 2,
         "proven": 3,
         "not_checked": 4,
+        "cant_prove_suspected": 0,
+        "wrong_minor": 0,
     }
     assert data["sources"][0]["units"] == "millions"
     assert len(data["memo"]["sha256"]) == 64

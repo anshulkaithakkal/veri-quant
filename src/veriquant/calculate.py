@@ -25,12 +25,16 @@ MAX_STEPS = 40
 _COST = re.compile(
     r"\b(?:costs?|expenses?|loss(?:es)?|tax(?:es)?|depreciation|amorti[sz]ation|impairments?"
     r"|charges?|write-?(?:off|down)s?|dividends|repurchases?|buybacks?|capex|expenditures?"
-    r"|purchases?|payments?|repayments?|used|outflows?|provisions?|interest paid)\b",
+    r"|purchases?|payments?|repayments?|used|outflows?|provisions?|interest paid|accretion"
+    r"|allowances?|reserves?|discounts?|deductions?|treasury (?:stock|shares))\b",
     re.I,
 )
 _NOT_COST = re.compile(
     r"\b(?:income|profits?|earnings|before|after|net of|credits?|gains?|benefits?|ebitda?)\b", re.I
 )
+
+
+SAME_UNIT = "same unit"  # for `Term.unknown`: an amount per count, both without a unit
 
 
 class CalculationError(ValueError):
@@ -69,6 +73,17 @@ class Result:
         return len(self.places) == 1 and self.term.text == _shown(self.places[0], False)
 
     @property
+    def is_movement(self) -> bool:
+        """Whether this is a change over time, and not one row minus another at one moment."""
+        if not self.term.is_change:
+            return False
+        rows = {(place.section, place.name) for place in self.places}
+        columns = {(place.source, place.heading) for place in self.places}
+        in_table = not any(place.prose for place in self.places)
+        dated = any(re.search(r"\b(?:19|20)\d\d\b", place.name) for place in self.places)
+        return not (in_table and len(rows) > 1 and len(columns) == 1 and not dated)
+
+    @property
     def scale(self) -> int | None:
         """The unit to show an amount in: the one of the source, if there is only one."""
         scales = {place.unit.scale for place in self.places if place.unit.kind is Kind.AMOUNT}
@@ -84,8 +99,11 @@ def is_cost(place: Place) -> bool:
     return bool(_COST.search(name)) and not _NOT_COST.search(name)
 
 
-def calculate(calculation: str, library: Library) -> Result:
-    """Run a calculation, or look up a single address."""
+def calculate(calculation: str, library: Library, losses: bool = False) -> Result:
+    """Run a calculation, or look up a single address.
+
+    `losses` says that the memo speaks of losses, so that negative figures go by their size.
+    """
     calculation = calculation.strip()
     addresses = list(dict.fromkeys(_ADDRESS.findall(calculation)))
     if not addresses:
@@ -97,20 +115,26 @@ def calculate(calculation: str, library: Library) -> Result:
             raise CalculationError("bad_evidence", f"there is no figure at {address}")
         places[address] = place
 
-    exact = _run(calculation, places, {})
+    exact = _run(calculation, places, {}, losses)
     low = high = exact.value
     for address, place in places.items():
         half = Decimal(5).scaleb(-place.cell.decimals - 1)
-        moved = [_run(calculation, places, {address: shift}).value for shift in (-half, half)]
+        moved = [
+            _run(calculation, places, {address: shift}, losses).value for shift in (-half, half)
+        ]
         low -= max(Decimal(0), exact.value - min(moved))
         high += max(Decimal(0), max(moved) - exact.value)
     return Result(exact, low, high, tuple(places.values()))
 
 
-def _run(calculation: str, places: Mapping[str, Place], shifts: Mapping[str, Decimal]) -> Term:
+def _run(
+    calculation: str, places: Mapping[str, Place], shifts: Mapping[str, Decimal], losses: bool
+) -> Term:
     # Costs shown in brackets: "costs rose 2.7%" is about their size.
     values = [place.cell.value for place in places.values() if place.cell.value is not None]
-    sizes = all(value < 0 for value in values) and all(is_cost(p) for p in places.values())
+    sizes = all(value < 0 for value in values) and (
+        losses or all(is_cost(place) for place in places.values())
+    )
     mixed = len({p.unit.scale for p in places.values() if p.unit.kind is Kind.AMOUNT}) > 1
     terms = {
         address: _term(place, shifts.get(address, Decimal(0)), sizes and len(places) > 1, mixed)
@@ -146,11 +170,7 @@ def _term(place: Place, shift: Decimal, size_only: bool, name_scale: bool) -> Te
     if size_only:
         value = abs(value)
     kind = place.unit.kind
-    if (
-        kind is Kind.AMOUNT
-        and not place.unit.currency
-        and re.search(r"\bshares\b", place.name, re.I)
-    ):
+    if place.counts_shares:
         kind = Kind.COUNT
     text = _shown(place, size_only)
     if name_scale and place.unit.scale in SCALE_NAMES and place.unit.scale != 1:
@@ -160,8 +180,7 @@ def _term(place: Place, shift: Decimal, size_only: bool, name_scale: bool) -> Te
         kind,
         text,
         place.unit.currency,
-        # Shares may be counted in another unit than the money in the same table.
-        f"{place.source} {kind}" if place.unit.scale is None else None,
+        place.unit_key if place.unit.scale is None else None,
     )
 
 
@@ -250,8 +269,11 @@ def _divide(first: Term, second: Term) -> Term:
     if second.constant and not first.constant and second.value == first.addends > 1:
         return replace(first, value=first.value / second.value, text=text, addends=1)
     per = {first.kind, second.kind} == {Kind.AMOUNT, Kind.COUNT} and second.kind is Kind.COUNT
-    if per and not first.unknown and not second.unknown:
-        return Term(first.value / second.value, Kind.AMOUNT, text, first.currency)
+    if per and (first.unknown or not second.unknown):
+        # Millions per million shares are dollars per share. If neither unit is stated, that both
+        # are the same is for the comparison to confirm.
+        unknown = SAME_UNIT if second.unknown else first.unknown
+        return Term(first.value / second.value, Kind.AMOUNT, text, first.currency, unknown)
     change = first.is_change and first.base == second.value
     if change and first.kind is Kind.POINTS and second.kind is Kind.PERCENT:
         first = replace(first, kind=Kind.PERCENT)

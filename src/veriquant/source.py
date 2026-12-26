@@ -9,9 +9,10 @@ import csv
 import hashlib
 import io
 import re
-from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, replace
 from decimal import Decimal
+from functools import cached_property
 from pathlib import Path
 from typing import TypeVar
 
@@ -132,6 +133,7 @@ class Row:
     section: str
     line: int  # in the file, counted from 1
     cells: tuple[Cell, ...]
+    note: str = ""  # its footnote, if the table has one for it
 
 
 @dataclass(frozen=True)
@@ -154,12 +156,26 @@ class Place:
     quote: str = ""  # in a text file: the sentence or table line
     direction: str | None = None  # in a text file: "up" for the 5% in "rose 5%"
     prose: bool = False  # in a sentence, so `name` is only the words around the figure
+    above: str = ""  # the row above: "Total" says little without it
+    rows: tuple[str, ...] = ()  # the names of all rows of the table
+    headings: tuple[str, ...] = ()
+    note: str = ""  # the footnote its label refers to
 
     @property
     def description(self) -> str:
         """All the words the source uses for this figure."""
-        parts = (self.title, self.section, self.name, self.heading, self.quote)
+        parts = (self.title, self.section, self.name, self.heading, self.quote, self.note)
         return " | ".join(part for part in parts if part)
+
+    @property
+    def unit_key(self) -> str:
+        """Which figures share a unit. Shares may be counted in another one than the money."""
+        return f"{self.source} {'count' if self.counts_shares else self.unit.kind}"
+
+    @property
+    def counts_shares(self) -> bool:
+        money = self.unit.kind is not Kind.AMOUNT or self.unit.currency
+        return not money and re.search(r"\bshares\b", self.name, re.I) is not None
 
     @property
     def full_name(self) -> str:
@@ -181,7 +197,8 @@ class Source:
     title: str  # everything above the table and in its top-left cell
     headings: tuple[str, ...]
     rows: tuple[Row, ...]
-    default_scale: int | None = None  # from --units, used only where the table says nothing
+    default_scale: int | None = None  # used only where the table says nothing
+    default_from: str = "from --units"
 
     @property
     def stated_scale(self) -> int | None:
@@ -213,7 +230,22 @@ class Source:
             cell,
             self._unit(cell, found, heading),
             self.title,
+            above=self.rows[row - 2].name if row > 1 else "",
+            rows=self._row_names,
+            headings=self.headings,
+            note=found.note,
         )
+
+    @cached_property
+    def _row_names(self) -> tuple[str, ...]:
+        return tuple(row.name for row in self.rows)
+
+    @cached_property
+    def _is_index(self) -> bool:
+        """Whether the table follows what 100 became, as stock performance tables do."""
+        words = " ".join((self.title, *self.headings, *self._row_names))
+        firsts = [row.cells[0].value for row in self.rows if row.cells]
+        return _INDEX.search(words) is not None and all(value == 100 for value in firsts)
 
     def places(self) -> Iterator[Place]:
         """Every cell that holds a number."""
@@ -269,8 +301,16 @@ class Source:
             return Unit(kind, currency, stated)
         if self.stated_scale:
             return Unit(kind, currency, self.stated_scale, self.title)
-        text = f"{self.scale_name}, from --units" if self.default_scale else ""
+        if not self.default_scale and (self._is_index or _INDEX_ROW.search(row.name)):
+            return Unit(kind, currency, 1, "index")
+        text = f"{self.scale_name}, {self.default_from}" if self.default_scale else ""
         return Unit(kind, currency, self.default_scale, text)
+
+
+_INDEX = re.compile(
+    r"\bindex(?:ed)?\b|\$\s?100\b|\b(?:share|stock)holder returns?\b|\bcumulative\b", re.I
+)
+_INDEX_ROW = re.compile(r"\bindex(?:\s*\([^)]*\))?\s*$", re.I)
 
 
 def _one_line(text: str) -> str:
@@ -287,13 +327,18 @@ def read_source(path: Path, name: str | None = None, units: str | None = None) -
     lines = _lines(decode(data, path), path)
     title, headings, body = _split(lines, path)
     rows = []
+    notes: dict[str, str] = {}
     section = ""
+    last = max((line for line, cells in body if any(c.strip() for c in cells[1:])), default=0)
     for line, cells in body:
         name_cell, values = cells[0].strip(), cells[1:]
         if not any(cell.strip() for cell in cells):
             section = ""  # a blank line ends a section
         elif not any(cell.strip() for cell in values):
-            section = name_cell.rstrip(" :")
+            if line > last and (note := _FOOTNOTE.match(name_cell)):
+                notes.setdefault(note[1].lower(), " ".join(name_cell.split()))
+            else:
+                section = name_cell.rstrip(" :")
         else:
             rows.append(Row(name_cell, section, line, tuple(read_cell(cell) for cell in values)))
     if not rows:
@@ -304,9 +349,20 @@ def read_source(path: Path, name: str | None = None, units: str | None = None) -
         hashlib.sha256(data).hexdigest(),
         title,
         headings,
-        tuple(rows),
+        tuple(replace(row, note=footnote_of(row.name, notes)) for row in rows),
         SCALES[units] if units else None,
     )
+
+
+# "(1) Includes two smaller sites", below the last figures. Above them it would be a section.
+_FOOTNOTE = re.compile(r"\s*\(?([0-9]{1,2}|[a-z]|\*{1,3})\)?\.?\s+(?=(?:\S+\s+){3})", re.I)
+_MARK = re.compile(r"\(([0-9]{1,2}|[a-z])\)\s*$|(\*{1,3})\s*$|\[([0-9]{1,2}|[a-z])\]\s*$", re.I)
+
+
+def footnote_of(label: str, notes: Mapping[str, str]) -> str:
+    """The footnote that a label such as "Leases (1)" refers to."""
+    mark = _MARK.search(label)
+    return notes.get((mark[1] or mark[2] or mark[3]).lower(), "") if mark else ""
 
 
 def decode(data: bytes, path: Path) -> str:

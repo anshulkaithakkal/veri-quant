@@ -317,3 +317,17 @@ def test_files_that_cannot_be_read(tmp_path: Path, data: bytes, message: str) ->
     path.write_bytes(data)
     with pytest.raises(ValueError, match=message):
         read_source(path)
+
+
+def test_footnotes(tmp_path: Path) -> None:
+    table = (
+        "x,2024\n(a) Leases of all kinds,\nDepots (1),5\nYards*,6\n(1) Includes one small yard,\n"
+    )
+    path = tmp_path / "a.csv"
+    path.write_text(table + "* Not all of them are open,\n", encoding="utf-8")
+    depots, yards = read_source(path).places()
+    assert depots.section == yards.section == "(a) Leases of all kinds"
+    assert (depots.note, yards.note) == (
+        "(1) Includes one small yard",
+        "* Not all of them are open",
+    )

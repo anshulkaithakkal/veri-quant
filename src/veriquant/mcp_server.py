@@ -32,7 +32,7 @@ NOT_FINISHED = "The check did not finish. Nothing has been verified."
 INSTALL = 'pip install "veriquant[mcp] @ git+https://github.com/anshulkaithakkal/veri-quant"'
 # Claude Code moves longer results to a file, where the assistant may not look.
 MAX_RESULT = 40_000
-_FIRST = ("all_proven", "summary", "rule")
+_FIRST = ("all_proven", "summary", "rule", "assumptions")
 _SHORT = ("id", "status", "line", "number")
 
 Units = Literal["ones", "thousands", "millions", "billions"]
@@ -98,11 +98,18 @@ def _arranged(result: dict[str, Any]) -> dict[str, Any]:
     ordered |= result
     if len(_as_text(ordered)) > MAX_RESULT:
         ordered["results"] = [
-            {name: found[name] for name in _SHORT} if found["status"] == "proven" else found
+            {name: found[name] for name in _SHORT} | _marks(found)
+            if found["status"] == "proven"
+            else found
             for found in ordered["results"]
         ]
         ordered["shortened"] = "Proven numbers are listed without their source cells."
     return ordered
+
+
+def _marks(found: dict[str, Any]) -> dict[str, Any]:
+    """What a reader must know about a proven number, however long the result is."""
+    return {name: found[name] for name in ("assumes_unit", "note") if found[name]}
 
 
 def _as_text(result: dict[str, Any]) -> str:

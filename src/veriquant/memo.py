@@ -72,6 +72,9 @@ class MemoNumber:
     may_be_forecast: bool = False
     start: int = 0
     end: int = 0
+    lead: str = ""  # the memo just before it: the nearest year, and what "it" refers to
+    after: str = ""  # the rest of its sentence
+    is_level: bool = False  # "rose to $5 million" gives where it ended, not by how much it rose
 
 
 @dataclass(frozen=True)
@@ -306,6 +309,9 @@ _CLAUSE_END = re.compile(
 _UP_TO = re.compile(
     r"\b(?:was|were|is|are|went|moved|came|climbed|jumped|rose|back)\s+up to\s+$", re.I
 )
+_LEVEL = re.compile(
+    r"\bto\s+(?:(?:an?|about|around|roughly|nearly|almost|some|over|just)\s+){0,2}$", re.I
+)
 _FORECAST = re.compile(
     r"\b(?:expect\w*|forecast\w*|target\w*|guid(?:ance|ed|es|ing)|plan(?:s|ned|ning)?|will)\b", re.I
 )
@@ -329,6 +335,9 @@ class _Block:
     labels: tuple[str, ...] = ()  # for a cell: row name, column heading, top-left cell
 
 
+_LEAD = 800
+
+
 def read_memo(text: str) -> Memo:
     clean = _clean(text)
     numbers: list[MemoNumber] = []
@@ -339,7 +348,13 @@ def read_memo(text: str) -> Memo:
         if block.kind == "heading":
             heading = " ".join(clean[block.start : block.end].replace("#", " ").split())
 
-    return Memo(clean, tuple(replace(n, id=index) for index, n in enumerate(numbers, 1)))
+    return Memo(
+        clean,
+        tuple(
+            replace(n, id=index, lead=clean[max(0, n.start - _LEAD) : n.start])
+            for index, n in enumerate(numbers, 1)
+        ),
+    )
 
 
 # --- blocks -------------------------------------------------------------------
@@ -554,7 +569,9 @@ def _read_amount(
     hedge = _hedge(before, after, span.match)
     number = replace(number, hedge=hedge, direction=_direction(before, after, span, amounts))
     if hedge is Hedge.AT_MOST and _UP_TO.search(before):
-        number = replace(number, hedge=None, direction=Direction.UP)
+        number = replace(number, hedge=None)
+    if _LEVEL.search(before):
+        number = replace(number, direction=None, is_level=True)
 
     match = span.match
     if match is None or match["more"]:
@@ -668,16 +685,22 @@ def _direction(before: str, after: str, span: _Span, amounts: list[_Span]) -> Di
 
 
 def _share_units(numbers: list[MemoNumber], words: str, block: _Block) -> list[MemoNumber]:
-    """Read "from $412.6 to $431.0 million" and "4 to 5%" with one unit for both."""
+    """Read "from $412.6 to $431.0 million" and "$4 and $5 million" with one unit for both."""
     shared = list(numbers)
     for index in range(len(shared) - 2, -1, -1):
         first, second = shared[index], shared[index + 1]
         between = words[first.end - block.start : second.start - block.start]
         if first.value is None or second.value is None:
             continue
-        if not re.search(r"\bfrom\s+$", _before(words, first.start - block.start)):
-            continue
-        if not re.fullmatch(r"\s+to\s+(?:\w+\s+)?", between):
+        from_to = re.fullmatch(r"\s+to\s+(?:\w+\s+)?", between) and re.search(
+            r"\bfrom\s+$", _before(words, first.start - block.start)
+        )
+        # "$278.5 and $119.4 million", but not "$5 and 3%" or "5 people and $3 million".
+        both_money = first.unit.currency and first.unit.currency == second.unit.currency
+        # Nor "$431,000 and $5 million".
+        alike = both_money and abs(first.value) < 1000 * abs(second.value)
+        listed = alike and re.fullmatch(r",?\s+and\s+|,\s+", between)
+        if not from_to and not listed:
             continue
         plain = first.unit.kind is Kind.AMOUNT and first.unit.scale is None
         if plain and second.unit.kind is Kind.AMOUNT and second.unit.scale:
@@ -729,6 +752,7 @@ def _add_context(
         number,
         sentence=sentence,
         claim=claim,
+        after=" ".join(words[number.end - offset : end].split()) if block.kind != "cell" else "",
         may_be_forecast=_FORECAST.search(sentence) is not None,
     )
 

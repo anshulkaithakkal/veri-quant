@@ -3,10 +3,11 @@
 import re
 from collections.abc import Iterable, Sequence
 from importlib.metadata import version
+from itertools import groupby
 from pathlib import Path
 from typing import Any
 
-from veriquant.check import Check, CheckResult
+from veriquant.check import MODEL_SAYS, Assumption, Check, CheckResult
 from veriquant.claims import Finding
 from veriquant.compare import calculation_text
 from veriquant.memo import MemoNumber, NotChecked
@@ -16,17 +17,21 @@ from veriquant.units import CURRENCY, SCALE_NAMES
 RULE = (
     "Show the user the summary. Call a number verified only if its status is proven. List every "
     "wrong and can't-prove number with its reason. Numbers in not_checked were not checked. This "
-    "covers only this exact text: check again after any edit."
+    "covers only this exact text: check again after any edit. If assumptions is not empty, name "
+    "each assumed unit and ask the user to confirm it."
 )
 CAUTION = (
     "Proven means the memo matches the source file. It does not mean the source is right.\n"
     "{} and can pick the wrong one. Compare the cells for any number that matters."
 )
+_LAST_DIGIT = "LAST DIGIT ({}): wrong, but only in the last digit"
+_LOOKS_WRONG = "LOOKS WRONG ({}): the AI found a problem that code could not confirm"
 _HEADINGS = {
     Finding.WRONG: "WRONG ({}): fix these",
     Finding.CANT_PROVE: "CAN'T PROVE ({}): check these by hand",
     Finding.PROVEN: "PROVEN ({})",
 }
+_MOST_NAMED = 5
 _NOT_CHECKED = {
     NotChecked.FORECAST: ("a forecast", "forecasts"),
     NotChecked.IN_WORDS: ("an amount in words", "amounts in words"),
@@ -46,20 +51,35 @@ def exit_code(check: Check) -> int:
 
 
 def all_proven(check: Check) -> bool:
-    return bool(check.results) and len(check.with_status(Finding.PROVEN)) == len(check.results)
+    proven = len(check.with_status(Finding.PROVEN)) == len(check.results)
+    return bool(check.results) and proven and not check.assumptions
 
 
 def summary(check: Check) -> str:
     skipped = len(check.not_checked)
     counts = [len(check.with_status(status)) for status in Finding]
     names = dict(zip(Finding, counts, strict=True))
+    minor = sum(result.minor for result in check.results)
+    assumed = sum(assumption.figures for assumption in check.assumptions)
     found = (
-        f"{names[Finding.WRONG]} wrong, {names[Finding.CANT_PROVE]} can't prove, "
-        f"{names[Finding.PROVEN]} proven."
+        f"{names[Finding.WRONG]} wrong{f' ({minor} only in the last digit)' if minor else ''}, "
+        f"{names[Finding.CANT_PROVE]} can't prove{_suspects(check)}, "
+        f"{names[Finding.PROVEN]} proven{f' ({assumed} with an assumed unit)' if assumed else ''}."
         if check.results
         else "No numbers to check."
     )
     return f"{found} {skipped} number{'' if skipped == 1 else 's'} not checked."
+
+
+def _suspects(check: Check) -> str:
+    """The unproven numbers that look wrong, by name: they are the first thing to look at."""
+    found = [result.number for result in check.results if result.suspected]
+    if not found:
+        return ""
+    named = [f"{_clean(number.text)} on line {number.line}" for number in found[:_MOST_NAMED]]
+    if len(found) > _MOST_NAMED:
+        named.append(f"{len(found) - _MOST_NAMED} more")
+    return f" ({len(found)} look{'s' if len(found) == 1 else ''} wrong: {_and(named)})"
 
 
 def _clean(text: str) -> str:
@@ -74,11 +94,12 @@ def text(check: Check, memo_name: str, cost: str, by_model: bool = True) -> str:
     """The report. `by_model` is False for a sample that no model has answered."""
     files = _and([Path(source.path).name for source in check.library.sources])
     lines = [_clean(f"{memo_name} checked against {files}"), summary(check)]
+    lines += [_clean(_assumption(assumption)) for assumption in check.assumptions]
     count = 0
-    for status, heading in _HEADINGS.items():
-        group = check.with_status(status)
-        if group:
-            lines += ["", heading.format(len(group))]
+    # The results are sorted, so each heading comes up once.
+    for heading, results in groupby(check.results, _heading):
+        group = list(results)
+        lines += ["", heading.format(len(group))]
         for result in group:
             count += 1
             lines += ["", *_entry(count, result)]
@@ -93,6 +114,20 @@ def text(check: Check, memo_name: str, cost: str, by_model: bool = True) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _heading(result: CheckResult) -> str:
+    if result.minor:
+        return _LAST_DIGIT
+    return _LOOKS_WRONG if result.suspected else _HEADINGS[result.status]
+
+
+def _assumption(assumption: Assumption) -> str:
+    many = "1 figure assumes" if assumption.figures == 1 else f"{assumption.figures} figures assume"
+    return (
+        f"{Path(assumption.path).name} states no unit. {many} {assumption.unit}. "
+        f"Confirm with --units {SCALE_NAMES[assumption.scale]}."
+    )
+
+
 def _entry(count: int, result: CheckResult) -> list[str]:
     number = result.number
     parts = _parts(result)
@@ -104,8 +139,11 @@ def _entry(count: int, result: CheckResult) -> list[str]:
 
 
 def _parts(result: CheckResult) -> list[tuple[str, str]]:
+    says = result.answer.reasoning if result.answer and result.suspected else ""
     wrong_value = result.status is Finding.WRONG and result.value == "differs"
     parts: list[tuple[str, str]] = []
+    if says and MODEL_SAYS not in result.reason:
+        parts.append(("AI says:", says))
     if wrong_value:
         parts.append(("Source gives:", result.source_value or ""))
     elif result.reason:
@@ -119,6 +157,8 @@ def _parts(result: CheckResult) -> list[tuple[str, str]]:
         parts.append(("Likely cause:", result.cause))
     elif wrong_value and result.code != "mismatch":
         parts.append(("Why:", result.reason))
+    if result.note and result.note not in result.reason:
+        parts.append(("Note:", result.note))
     return parts
 
 
@@ -138,6 +178,8 @@ def _cells(result: CheckResult) -> list[tuple[str, str]]:
     quotes = dict.fromkeys(p.quote for p in places if p.quote)
     parts += [("Table title:", f'"{title}"') for title in titles]
     parts += [("Source says:", f'"{quote}"') for quote in quotes]
+    notes = dict.fromkeys(p.note for p in places if p.note)
+    parts += [("Footnote:", f'"{note}"') for note in notes]
     return parts
 
 
@@ -157,6 +199,7 @@ def _figure(place: Place, with_unit: bool) -> str:
     stated = place.unit.text
     if _names(stated.removesuffix(", from --units")):
         stated = f"in {SCALE_NAMES[place.unit.scale]}" if place.unit.scale else ""
+        stated += ", assumed" if place.unit.text.endswith(", assumed") else ""
     unit = f" ({stated})" if with_unit and stated else ""
     return f"{place.source}{line} > {place.full_name}{heading} = {raw}{unit}"
 
@@ -205,7 +248,19 @@ def as_json(
             "cant_prove": counts["cant_prove"],
             "proven": counts["proven"],
             "not_checked": len(check.not_checked),
+            # Parts of the counts above, not further numbers.
+            "cant_prove_suspected": sum(result.suspected for result in check.results),
+            "wrong_minor": sum(result.minor for result in check.results),
         },
+        "assumptions": [
+            {
+                "source": assumption.source,
+                "path": assumption.path,
+                "unit": assumption.unit,
+                "figures": assumption.figures,
+            }
+            for assumption in check.assumptions
+        ],
         "memo": {"path": memo_path, "sha256": memo_sha256},
         "sources": [
             {
@@ -255,6 +310,10 @@ def _result(count: int, result: CheckResult) -> dict[str, Any]:
         "calculation": calculation_text(number, result.result) if result.result else None,
         "reason_code": result.code,
         "reason": result.reason or None,
+        "suspected": result.suspected,
+        "minor": result.minor,
+        "assumes_unit": result.assumes_unit or None,
+        "note": result.note or None,
         # The two halves of "proven": is it the right number, and is it described rightly?
         "value_check": result.value,
         "description_check": result.description,

@@ -110,10 +110,10 @@ def test_other_units(library: Library) -> None:
 def test_a_table_without_a_unit(tmp_path: Path) -> None:
     memo, table = "Revenue was $431.0 million in 2024.", INCOME.replace("USD in millions", "")
     result = judge_one(memo, make_library(tmp_path, income=table), "A1.3")
-    assert outcome(result) == ("cant_prove", "unit_unknown")
-    assert "--units" in result.next_step
-    result = judge_one(memo, make_library(tmp_path, "millions", income=table), "A1.3")
     assert outcome(result) == ("proven", None)
+    assert result.assumes_unit == "USD millions"  # so the check as a whole is not proven
+    result = judge_one(memo, make_library(tmp_path, "millions", income=table), "A1.3")
+    assert (outcome(result), result.assumes_unit) == (("proven", None), "")
 
 
 def test_a_cost_in_brackets(library: Library) -> None:
@@ -169,8 +169,9 @@ def test_the_same_row_in_two_sections(tmp_path: Path) -> None:
 
 
 def test_two_sources_that_disagree(tmp_path: Path) -> None:
-    other = "USD in millions,2023,2024\nRevenue,412.6,429.0\n"
-    library = make_library(tmp_path, income=INCOME, other=other)
+    title = "Statement of income (USD in millions)"
+    income = INCOME.replace("USD in millions", title)
+    library = make_library(tmp_path, income=income, other=f"{title},2024\nRevenue,429.0\n")
     result = judge_one("Revenue was $431.0 million in 2024.", library, "A1.3")
     assert outcome(result) == ("cant_prove", "sources_disagree")
     assert "income > Revenue > 2024 = 431.0" in result.reason
@@ -596,4 +597,5 @@ def test_the_report_counts_add_up(library: Library) -> None:
     memo = (SAMPLE / "memo.md").read_text(encoding="utf-8")
     done = judge(memo, library, answers_from([], memo))
     counts = report.as_json(done, "memo.md", "", "none", 0.0)["counts"]
-    assert counts["found"] == sum(count for name, count in counts.items() if name != "found") == 11
+    parts = ("wrong", "cant_prove", "proven", "not_checked")
+    assert counts["found"] == sum(counts[part] for part in parts) == 11
