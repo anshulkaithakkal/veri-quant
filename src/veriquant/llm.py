@@ -179,6 +179,23 @@ class LLM:
     def _send(self, request: dict[str, Any]) -> Reply:
         try:
             return _parse(self.client.messages.create(**request))
+        except anthropic.AuthenticationError as error:
+            raise CredentialsError(
+                "the API key was refused (401): create a new one at platform.claude.com and put "
+                f"ANTHROPIC_API_KEY=... in {HOME / '.env'}"
+            ) from error
+        except anthropic.APIConnectionError as error:
+            raise ValueError(
+                "cannot reach the Claude API: check the internet connection and try again"
+            ) from error
+        except (
+            AttributeError,
+            json.JSONDecodeError,
+            anthropic.APIResponseValidationError,
+        ) as error:
+            raise ValueError(
+                "the API sent an answer that is not a Claude reply: try again"
+            ) from error
         except TypeError as error:  # what the SDK raises when it finds no credentials
             if "authentication" not in str(error):
                 raise

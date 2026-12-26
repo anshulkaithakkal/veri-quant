@@ -41,7 +41,15 @@ _PER_UNIT = re.compile(
     r"|(?:on|for|of)\s+(?:the|a|each|every)\s+(?:\w+\s+)?dollar\b)",
     re.I,
 )
-_SIZE_ONLY = re.compile(r"\b(?:swing|accounted for|accounts for|contributed)\b", re.I)
+_SIZE_ONLY = re.compile(r"\b(?:swing|accounted for|accounts for)\b", re.I)
+# Measures that are good when they are positive. A charge or a reserve is not one of them.
+_PROFIT = re.compile(
+    r"\b(?:income|profits?|earnings|ebitda?|cash|results?|margins?|surplus|returns?)\b", re.I
+)
+_LOST = re.compile(
+    r"\b(?:loss(?:es)?|lost|deficits?|negative|(?:net )?outflows?|used|shortfall|overdrawn)\b", re.I
+)
+_ASIDE = re.compile(r"\b(?:after|before|excluding|despite|including|net of|without)\b.*$", re.I)
 _GOOD_WHEN_UP = re.compile(r"\b(?:revenues?|sales|profits?|income|earnings|margin|cash)\b", re.I)
 
 
@@ -312,6 +320,14 @@ def _signs(number: MemoNumber, result: Result, value: Decimal) -> Outcome:
     if result.is_direct and {Direction.UP, Direction.DOWN} <= ways:
         reason = "the size matches, but the memo and the source describe opposite directions."
         return Outcome(None, "sign", reason)
+    names = " ".join(place.name for place in result.places)
+    about_profit = _PROFIT.search(names) is not None and not any(map(is_cost, result.places))
+    own = _ASIDE.sub("", number.claim)  # "EBITDA was $30 million after charges" is no charge
+    # A label such as "Net income (loss)" or "provided by (used in)" covers both signs.
+    named_loss = _LOST.search(re.sub(r"\([^)]*\)", " ", names))
+    if about_profit and min(value, number.value) > 0 and _LOST.search(own) and not named_loss:
+        reason = "the memo speaks of a loss or an outflow, the source figure is positive."
+        return Outcome(None, "sign", reason)
     if number.sign_unclear or (value < 0) == (number.value < 0):
         return AGREES
     cost = all(is_cost(place) for place in result.places) or (
@@ -323,7 +339,12 @@ def _signs(number: MemoNumber, result: Result, value: Decimal) -> Outcome:
     gain = _GAIN.search(number.claim) and not _NEGATIVE_WORDS.search(number.claim)
     if gain and any(_LOSS.search(place.name) for place in result.places):
         cost = False
-    if cost or (value < 0 and not gain and _NEGATIVE_WORDS.search(number.sentence)):
+    words = _LOST if about_profit else _NEGATIVE_WORDS
+    # The sentence counts only if the figure's own words name nothing: "$5 and $4 million".
+    said = (
+        own if about_profit or re.search(r"[a-z]{4,}\s+(?:was|were|of)\b", own) else number.sentence
+    )
+    if cost or (value < 0 and not gain and words.search(said)):
         return AGREES
     sides = ("negative", "positive") if value < 0 else ("positive", "negative")
     reason = f"the size matches, but the source is {sides[0]} and the memo reads as {sides[1]}."

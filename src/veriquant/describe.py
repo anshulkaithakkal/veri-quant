@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from veriquant.calculate import Result
 from veriquant.memo import MemoNumber
+from veriquant.periods import when, years_back
 from veriquant.source import Place, years_in
 from veriquant.units import Kind
 
@@ -34,10 +35,11 @@ _QUALIFIERS = {
     "operating": r"operating",
     "continuing": r"continuing",
     "recurring": r"(?:non-?)?recurring",
+    "before tax": r"before (?:income )?tax(?:es)?|pre-?tax",
 }
 # In the source's label, these matter even if the memo is silent about them. The others are often
 # left out in good faith: "EPS" for "diluted EPS".
-_MUST_BE_SAID = ("adjusted", "average", "organic", "pro forma", "gross")
+_MUST_BE_SAID = ("adjusted", "average", "organic", "pro forma", "gross", "before tax")
 _YEAR_END = r"year-?end|period-?end|end of (?:the )?(?:year|period)|at (?:year|period) end|closing"
 _TIMES = r"thereafter|later|beyond|after|before|within|less than|more than|due|current|prior"
 _WHOLE = r"total|consolidated|company|group"
@@ -124,9 +126,9 @@ _OPENING = re.compile(
 _CONTRAST = re.compile(rf"{_ELSEWHERE.pattern}|\b(?:since|on the)\b", re.I)
 
 
-def _plain_years(text: str) -> set[int]:
+def plain_years(text: str) -> set[int]:
     """The years a text names, without limits and comparisons: "through 2044", "up from 2016"."""
-    parts = re.split(r"[,;:()\u2014]", _LIMIT.sub(" ", text))
+    parts = re.split(r"[;:()\u2014]|,(?!\d)", _LIMIT.sub(" ", text))
     return set().union(*(years_in(part) for part in parts if not _CONTRAST.search(part)))
 
 
@@ -135,19 +137,26 @@ _YEAR_LIST = re.compile(
 )
 
 
-def _own_years(number: MemoNumber) -> set[int]:
+def _own_years(number: MemoNumber, direct: bool) -> set[int]:
     """The years that the words of this very figure name, or its table cell, or its heading."""
+    if number.listed_year:
+        return {number.listed_year}
+    # "$388.4 million a year earlier", but not "up 10.6% from a year earlier".
+    back = years_back(number.claim) if direct else None
+    if back and not years_in(number.claim):
+        base = plain_years(number.sentence[: number.sentence.find(number.text)])
+        return {next(iter(base)) - back} if len(base) == 1 else set()
     if (listed := _YEAR_LIST.search(number.after)) and not years_in(number.after[: listed.start()]):
         return years_in(listed[0])  # "$5, $4 and $3 million in 2015, 2014 and 2013"
     if said := years_in(_LIMIT.sub(" ", number.claim)):
         # "In 2024, up from 2016, revenue was": the comparison does not count.
-        return (_plain_years(number.claim) or said) if len(said) > 1 else said
+        return (plain_years(number.claim) or said) if len(said) > 1 else said
     if _ELSEWHERE.search(number.claim):
         return set()  # "from $412.6 million": some earlier period, which the model must judge
     end = _NEXT_PART.search(number.after)
     if said := years_in(_LIMIT.sub(" ", number.after[: end.start() if end else None])):
         return said
-    if (opening := _OPENING.match(number.sentence)) and len(_plain_years(number.sentence)) == 1:
+    if (opening := _OPENING.match(number.sentence)) and len(plain_years(number.sentence)) == 1:
         return years_in(opening[0])
     if years_in(_LIMIT.sub(" ", number.sentence)):
         return set()  # another clause has a year, which may or may not be meant
@@ -157,7 +166,7 @@ def _own_years(number: MemoNumber) -> set[int]:
 def _nearest_years(number: MemoNumber) -> set[int]:
     """The years of the nearest sentence before a figure that has any, or of its own."""
     for sentence in reversed(_sentences(number.lead)):
-        if years := _plain_years(sentence):
+        if years := plain_years(sentence):
             return years
     return set()
 
@@ -165,6 +174,9 @@ def _nearest_years(number: MemoNumber) -> set[int]:
 def _source_years(said: set[int], result: Result) -> set[int]:
     found: set[int] = set()
     for place in result.places:
+        if place.prose and years_back(place.name) and (at := when(place)):
+            found.add(at[0])  # "compared with $412.6 million the year before"
+            continue
         texts = (place.heading, place.name, place.quote)
         found |= next(
             (years for text in texts if (years := years_in(_LIMIT.sub(" ", text)))), set()
@@ -196,7 +208,7 @@ def _allowed_years(number: MemoNumber, said: set[int], result: Result) -> set[in
 def _periods(number: MemoNumber, result: Result) -> Doubt | None:
     if number.formula and not years_in(number.formula):
         return None  # "(5,692 - 5,120) / 5,120" uses last year's figure on purpose
-    said = _own_years(number)
+    said = _own_years(number, result.is_direct)
     # "At the end of 2007, payments due in 2009": the table has a column for one of them.
     columns = {year for p in result.places for name in p.headings for year in years_in(name)}
     said = said & columns or said
@@ -218,7 +230,7 @@ def period_note(number: MemoNumber, result: Result) -> str:
     """What to tell the reader if the memo's years do not fit, but none is clearly the figure's."""
     if number.formula or _ELSEWHERE.search(number.claim):
         return ""
-    own = _own_years(number)
+    own = _own_years(number, result.is_direct)
     near = own or _nearest_years(number)
     found = _source_years(near, result)
     if not near or not found or _allowed_years(number, near, result) & found:
@@ -341,11 +353,38 @@ def _growth(number: MemoNumber, result: Result) -> Doubt | None:
     return None
 
 
+_COLUMN_KINDS = frozenset(
+    {
+        "three",
+        "six",
+        "nine",
+        "twelve",
+        "restated",
+        "audited",
+        "unaudited",
+        "reported",
+        "actual",
+        "fiscal",
+        "note",
+        "fair",
+        "carrying",
+    }
+    | {"cost", "budget", "plan", "high", "book", "notional", "gross", "adjustment", "share"}
+)
+
+
 def _part(number: MemoNumber, result: Result) -> Doubt | None:
     """A column for one part, next to a column for the whole, that the memo does not name."""
     memo = f"{number.sentence} {number.heading} {_sentence_before(number)}"
     for place in result.places:
         others = [heading for heading in place.headings if heading != place.heading]
+        named = words_of(place.heading) - _COLUMN_KINDS
+        # Columns for Europe and Asia, and a memo that names neither.
+        parts = [words for heading in others if (words := words_of(heading) - _COLUMN_KINDS)]
+        whole = re.search(rf"\b(?:{_WHOLE}|{_TIMES})\b", place.heading, re.I)
+        divided = named and any(part != named for part in parts) and not whole
+        if divided and not is_named(place.heading, memo):
+            return Doubt("wrong_scope", f'the source gives it only for "{place.heading}".')
         if not any(re.match(rf"\s*(?:{_WHOLE})\b", heading, re.I) for heading in others):
             continue
         if re.search(rf"\b(?:{_WHOLE}|{_TIMES})\b", place.heading, re.I):

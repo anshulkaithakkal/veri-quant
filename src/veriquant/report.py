@@ -47,6 +47,15 @@ _NOT_CHECKED = {
     NotChecked.LINK: ("a link, address or file name", "links, addresses or file names"),
     NotChecked.CONSTANT: ("a constant in a formula", "constants in formulas"),
 }
+# Numbers that claim nothing. A forecast or "one billion dollars" may be wrong all the same.
+_NO_CLAIM = (
+    NotChecked.DATE,
+    NotChecked.PERIOD,
+    NotChecked.NUMBERING,
+    NotChecked.REFERENCE,
+    NotChecked.LINK,
+    NotChecked.CONSTANT,
+)
 _ONE_BY_ONE = (NotChecked.FORECAST, NotChecked.IN_WORDS)
 
 
@@ -59,7 +68,10 @@ def exit_code(check: Check) -> int:
 
 def all_proven(check: Check) -> bool:
     proven = len(check.with_status(Finding.PROVEN)) == len(check.results)
-    return bool(check.results) and proven and not check.assumptions
+    open_ones = any(_why_skipped(number) not in _NO_CLAIM for number in check.not_checked)
+    guessed = any(result.guesses_unit for result in check.results)
+    clean = not (check.assumptions or check.memo.hidden or open_ones or guessed)
+    return bool(check.results) and proven and clean
 
 
 def summary(check: Check) -> str:

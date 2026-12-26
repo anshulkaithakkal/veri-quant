@@ -6,6 +6,7 @@ a `NotChecked` reason. When the text is unclear, the number is checked, and `pro
 says why it cannot be read.
 """
 
+import itertools
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
@@ -83,12 +84,17 @@ class MemoNumber:
     formula: str = ""  # for a figure inside a written calculation: the words next to it
     in_working: bool = False  # it is in a table column that says how a figure was worked out
     is_level: bool = False  # "rose to $5 million" gives where it ended, not by how much it rose
+    is_paired: bool = False  # "from $4 million to $5 million": the memo gives both ends
+    moved_from: int | None = None  # where in the memo the other end stands
+    clash: str = ""  # the memo contradicts itself: "rose from $5 million to $4 million"
+    listed_year: int | None = None  # 2023 for the $4 in "$5 and $4 million in 2024 and 2023"
 
 
 @dataclass(frozen=True)
 class Memo:
     text: str  # cleaned of Markdown marks, with every position unchanged
     numbers: tuple[MemoNumber, ...]
+    hidden: tuple[str, ...] = ()  # comments and tags with digits, which a reader does not see
 
     @property
     def checked(self) -> tuple[MemoNumber, ...]:
@@ -106,11 +112,39 @@ def _blank(match: re.Match[str]) -> str:
     return re.sub(r"[^\n]", " ", match[0])
 
 
+_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.S)
+# Only what has the form of a tag. "<budget of $240.0 million" is text that a reader sees.
+_TAG = re.compile(
+    r"</?(?:a|abbr|b|big|blockquote|br|center|cite|code|dd|del|details|div|dl|dt|em|figcaption"
+    r"|figure|font|h[1-6]|hr|i|img|ins|kbd|li|mark|ol|p|pre|s|section|small|span|strike|strong|sub"
+    r"|summary|sup|table|tbody|td|tfoot|th|thead|tr|tt|u|ul)"
+    r"(?:\s+[A-Za-z][\w:-]*\s*=\s*(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s\"'<>]+)|\s+hidden|\s+open)*\s*/?>",
+    re.I,
+)
+
+
+def without_comments(text: str) -> str:
+    """The memo as a reader sees it: a comment could give the model instructions."""
+    return _COMMENT.sub(_blank, text)
+
+
+def _hidden(text: str) -> tuple[str, ...]:
+    """Comments and tags that hold digits. They are not checked, so the user must hear of them."""
+    found = [*_COMMENT.finditer(text), *_TAG.finditer(without_comments(text))]
+    # The size of a picture or a table is not a figure.
+    layout = r"\b(?:width|height|size|colspan|rowspan|style|class|id|border|href|src|h[1-6])\b"
+    return tuple(
+        " ".join(match[0].split())
+        for match in found
+        if re.search(r"\d", match[0]) and not (match[0][1] != "!" and re.search(layout, match[0]))
+    )
+
+
 def _clean(text: str) -> str:
     """Blank out what a reader does not see, keeping every other character in place."""
     text = text.replace("\r\n", " \n").replace("\r", "\n").replace("\\|", "  ")
-    text = re.sub(r"<!--.*?-->", _blank, text, flags=re.S)
-    text = re.sub(r"</?[A-Za-z][^<>\n]*>|&(?:#\w+|\w+);|~~", _blank, text)
+    text = _TAG.sub(_blank, without_comments(text))
+    text = re.sub(r"&(?:#\w+|\w+);|~~", _blank, text)
     text = re.sub(r"(?<!\w)_+|_+(?!\w)", _blank, text)
     return text.translate(_MARKS)
 
@@ -129,11 +163,14 @@ _LIST_NUMBER = re.compile(r"\s*(?:[-+\u2022]\s+)?(\(?\d{1,3}(?:\.\d{1,3})*[.)])(
 _ORDINAL = re.compile(r"(?<![\w.,])\d+(?:st|nd|rd|th)\b", re.I)
 
 _REFERENCES = [
-    re.compile(r"\[\^?\d+\]|[\u00b9\u00b2\u00b3\u2070\u2074-\u2079]+|(?<=[A-Za-z])\(\d{1,2}\)"),
+    re.compile(
+        r"\[\^?\d+\]|[\u00b9\u00b2\u00b3\u2070\u2074-\u2079]+|(?<=[A-Za-z])\((?:[1-9]|1\d)\)"
+    ),
+    re.compile(rf"\bItems?\s+\d{{1,2}}[A-C]?\b{_NOT_A_UNIT}"),
     re.compile(rf"#\d+{_NOT_A_UNIT}"),
     re.compile(
         r"\b(?:pages?|pp?\.|notes?|footnotes?|tables?|figures?|fig\.|charts?|exhibits?|appendix"
-        r"|sections?|items?|slides?|chapters?|paragraphs?|steps?|schedules?|lines?|no\.|part)"
+        r"|sections?|slides?|chapters?|paragraphs?|steps?|schedules?|lines?|no\.|part)"
         rf"\s+\d{{1,4}}(?:\.\d+)*[A-Za-z]?\b(?:\s*(?:-|\u2013|and|to|&)\s*\d{{1,4}}\b{_NOT_A_UNIT})?"
         rf"{_NOT_A_UNIT}",
         re.I,
@@ -147,7 +184,7 @@ _REFERENCES = [
     re.compile(r"(?<![\w$\u20ac\u00a3\u00a5.,])3M\b(?!\s+(?:shares|units|people|customers))"),
     re.compile(r"\b(?:10-?[KQ]|8-K|20-F|6-K|S-[1-4]|401\(k\)|401k|G7|G20|24/7|[45]G|[23]D)(?!\w)"),
     re.compile(
-        rf"\b(?!(?:{CURRENCY})\d)(?:[A-Z]{{2,}}-\d+|[A-Za-z]+\d+[A-Za-z]?)(?:-\d+)?\b{_NOT_A_UNIT}"
+        rf"\b(?!(?:{CURRENCY}|Rs|INR|US|Fr|kr)\d)(?:[A-Z]{{2,}}-\d+|[A-Za-z]+\d+[A-Za-z]?)(?:-\d+)?\b{_NOT_A_UNIT}"
     ),
 ]
 
@@ -385,7 +422,7 @@ _HEDGE_AFTER = [
     (Hedge.ABOUT, re.compile(r"\s+or so\b", re.I)),
 ]
 
-_DIRECTIONS = {
+DIRECTIONS = {
     Direction.UP: r"rose|ris(?:e|es|en|ing)|gr[eo]w(?:s|n|ing|th)?|increas(?:e|es|ed|ing)|up|higher"
     r"|gain(?:s|ed)?|climb(?:s|ed)?|jump(?:s|ed)?|surg(?:e|es|ed)|expan(?:ded|sion)|widened",
     Direction.DOWN: r"fell|fall(?:s|en|ing)?|declin(?:e|es|ed|ing)|decreas(?:e|es|ed|ing)|down"
@@ -397,7 +434,7 @@ _DIRECTIONS = {
 }
 _DIRECTION = re.compile(
     r"(?<![\w-])(?:"
-    + "|".join(f"(?P<{direction.name}>{words})" for direction, words in _DIRECTIONS.items())
+    + "|".join(f"(?P<{direction.name}>{words})" for direction, words in DIRECTIONS.items())
     + r")(?![\w-])",
     re.I,
 )
@@ -413,11 +450,16 @@ _LEVEL = re.compile(
     r"\bto\s+(?:(?:an?|about|around|roughly|nearly|almost|some|over|just)\s+){0,2}$", re.I
 )
 _FORECAST = re.compile(
-    r"\b(?:expect\w*|forecast\w*|target\w*|guid(?:ance|ed|es|ing)|plan(?:s|ned|ning)?|will)\b", re.I
+    r"\b(?:expect\w*|forecast\w*|target\w*|guid(?:ance|ed|es|ing)|will"
+    r"|plan(?:s|ned|ning)?(?=\s+(?:to|for|on|a|is|calls)\b))\b",
+    re.I,
 )
+_PAST = re.compile(r"\b(?:was|were|had|came in|reached|rose|fell|grew|totall?ed)\b", re.I)
 _AMOUNT_BEFORE_YEAR = re.compile(
     rf"(?:{CURRENCY})\s*$|(?:^|\s)-$"
-    r"|\b(?:was|were|totall?ed|numbered|reached|hit|stood at|employed|employs)\s+$"
+    r"|\b(?:was|were|totall?ed|numbered|reached|hit|stood at|employed|employs|now|currently)\s+$"
+    # "Headcount rose 9% to 2010". But not "grew 9% a year to 2024".
+    r"|\d\s?(?:%|percent|per cent)\s+to\s+$"
     r"|\b(?:rose|fell|grew|increased|decreased|declined|dropped|up|down)\s+(?:by|to)\s+$",
     re.I,
 )
@@ -448,13 +490,44 @@ def read_memo(text: str) -> Memo:
         if block.kind == "heading":
             heading = " ".join(clean[block.start : block.end].replace("#", " ").split())
 
+    numbers += _unread(clean, numbers)
     return Memo(
         clean,
         tuple(
             replace(n, id=index, lead=clean[max(0, n.start - _LEAD) : n.start])
             for index, n in enumerate(numbers, 1)
         ),
+        _hidden(text),
     )
+
+
+def _unread(text: str, numbers: list[MemoNumber]) -> list[MemoNumber]:
+    """Digits that no rule has read. They come last, as numbers that cannot be proven.
+
+    This should find nothing. It is here so that no number can disappear without a word.
+    """
+    covered = bytearray(len(text))
+    for number in numbers:
+        covered[number.start : number.end] = b"\1" * (number.end - number.start)
+    missed = []
+    for match in re.finditer(r"\d(?:[\d.,]*\d)?", text):
+        if any(covered[match.start() : match.end()]):
+            continue
+        line = text.count("\n", 0, match.start()) + 1
+        words = " ".join(text[max(0, match.start() - 40) : match.end() + 40].split())
+        missed.append(
+            MemoNumber(
+                id=0,
+                line=line,
+                text=match[0],
+                claim=words,
+                sentence=words,
+                problem="no rule reads it",
+                start=match.start(),
+                end=match.end(),
+            )
+        )
+    return missed
 
 
 # --- blocks -------------------------------------------------------------------
@@ -572,7 +645,8 @@ def _read_block(text: str, block: _Block) -> list[MemoNumber]:
         if span.skip is None:
             number = _read_amount(number, words, span, block, amounts)
         numbers.append(number)
-    numbers = _share_units(numbers, words, block)
+    numbers = _pair(_share_units(numbers, words, block), words, block)
+    numbers = _list_years(numbers, words, block)
     finished: list[MemoNumber] = []
     for start, end in _sentences(words):
         inside = [n for n in numbers[len(finished) :] if n.start - block.start < end]
@@ -877,6 +951,83 @@ def _share_units(numbers: list[MemoNumber], words: str, block: _Block) -> list[M
     return shared
 
 
+_FROM_TO = re.compile(
+    r"(?:\s+(?:in|for|during|at|as of|on)\s+[^.;]{1,40}?"
+    r"|\s+(?:a|one) year (?:earlier|before|ago))?,?"
+    r"\s+to\s+(?:(?:about|around|nearly|almost|just|over|under|roughly)\s+){0,2}",
+    re.I,
+)
+_TO_FROM = re.compile(
+    r"(?:\s+(?:in|for|during|at|as of|on)\s+[^.;]{1,40}?)?,?\s+(?:(?P<move>[a-z]+)\s+)?from\s+"
+    r"(?:(?:about|around|nearly|almost|just|over|under|roughly)\s+){0,2}",
+    re.I,
+)
+
+
+def _pair(numbers: list[MemoNumber], words: str, block: _Block) -> list[MemoNumber]:
+    """Find "rose from $4 million to $5 million", and say so if the two contradict the verb."""
+    paired = list(numbers)
+    for index, second in enumerate(numbers):
+        before = [i for i in range(index) if numbers[i].skip is None]
+        if second.skip is not None or not before or second.formula:
+            continue
+        first = numbers[before[-1]]
+        between = words[first.end - block.start : second.start - block.start]
+        lead = _clause_before(_before(words, first.start - block.start))
+        if _FROM_TO.fullmatch(between) and re.search(r"\bfrom\s+(?:\w+\s+){0,2}$", lead, re.I):
+            start, end, verb = first, second, lead
+        elif (back := _TO_FROM.fullmatch(between)) and (back["move"] or first.is_level):
+            start, end, verb = second, first, back["move"] or lead
+        else:
+            continue
+        clash = _clash(start, end, verb)
+        for at in (before[-1], index):
+            paired[at] = replace(paired[at], is_paired=True, clash=clash or paired[at].clash)
+        # By position, because the numbers have no ids yet.
+        paired[index if end is second else before[-1]] = replace(
+            paired[index if end is second else before[-1]], moved_from=start.start
+        )
+    return paired
+
+
+def _clash(start: MemoNumber, end: MemoNumber, verb: str) -> str:
+    moves = [match.lastgroup for match in _DIRECTION.finditer(verb)]
+    known = [n.value * (n.unit.scale or 1) for n in (start, end) if n.value is not None]
+    if not moves or len(known) < 2 or start.unit != end.unit or min(known) < 0:
+        return ""
+    wrong = {"UP": known[1] <= known[0], "DOWN": known[1] >= known[0]}.get(moves[-1] or "", False)
+    way = "rise" if moves[-1] == "UP" else "fall"
+    return f"the memo says {way}, but goes from {start.text} to {end.text}." if wrong else ""
+
+
+_YEARS_LISTED = re.compile(rf"{_YEAR}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+){_YEAR})+")
+_AMOUNTS_JOINED = re.compile(r"\s*,\s*(?:and\s+)?|\s+and\s+")
+
+
+def _list_years(numbers: list[MemoNumber], words: str, block: _Block) -> list[MemoNumber]:
+    """Give each of "$5 and $4 million in 2024 and 2023" its year, if there are as many."""
+    listed = list(numbers)
+    for start, end in _sentences(words):
+        years = [m for m in _YEARS_LISTED.finditer(words, start, end)]
+        inside = [
+            i
+            for i, n in enumerate(numbers)
+            if n.skip is None and start <= n.start - block.start < end
+        ]
+        if len(years) != 1 or len(inside) < 2 or block.kind == "cell":
+            continue
+        gaps = [
+            words[numbers[a].end - block.start : numbers[b].start - block.start]
+            for a, b in itertools.pairwise(inside)
+        ]
+        found = re.findall(_YEAR, years[0][0])
+        if len(found) != len(inside) or not all(_AMOUNTS_JOINED.fullmatch(gap) for gap in gaps):
+            continue
+        for i, year in zip(inside, found, strict=True):
+            listed[i] = replace(listed[i], listed_year=int(year))
+    return listed
+
+
 # --- the words around a number ------------------------------------------------
 
 _ABBREVIATIONS = re.compile(
@@ -924,8 +1075,14 @@ def _add_context(
         claim=claim,
         formula=near,
         after=" ".join(words[number.end - offset : end].split()) if block.kind != "cell" else "",
-        may_be_forecast=_FORECAST.search(sentence) is not None,
+        may_be_forecast=_is_forecast(claim),
     )
+
+
+def _is_forecast(claim: str) -> bool:
+    """Whether the words of this very number look ahead. "Pension plan assets were" do not."""
+    word = _FORECAST.search(claim)
+    return word is not None and not _PAST.search(claim[word.end() :])
 
 
 def _between_operators(words: str, start: int, end: int) -> str:

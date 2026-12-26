@@ -157,6 +157,7 @@ class Row:
     section: str
     line: int  # in the file, counted from 1
     cells: tuple[Cell, ...]
+    account: str = ""  # its name, if the first column holds only a code such as 4000
     note: str = ""  # its footnote, if the table has one for it
 
 
@@ -184,6 +185,7 @@ class Place:
     rows: tuple[str, ...] = ()  # the names of all rows of the table
     headings: tuple[str, ...] = ()
     note: str = ""  # the footnote its label refers to
+    unread: str = ""  # why code cannot tell which row or column this is
 
     @property
     def description(self) -> str:
@@ -247,7 +249,7 @@ class Source:
             self.name,
             row,
             column,
-            found.name,
+            found.account or found.name,
             found.section,
             heading,
             found.line,
@@ -258,11 +260,22 @@ class Source:
             rows=self._row_names,
             headings=self.headings,
             note=found.note,
+            unread=self._unread(found, column, heading),
         )
+
+    def _unread(self, row: Row, column: int, heading: str) -> str:
+        if not re.search(r"[^\W\d_]", f"{row.name}{row.account}{row.section}") and not years_in(
+            row.name
+        ):
+            return "its row has no name"
+        filled = {
+            c for r in self.rows for c, cell in enumerate(r.cells, 1) if cell.value is not None
+        }
+        return "its column has no heading" if not heading and len(filled) > 1 else ""
 
     @cached_property
     def _row_names(self) -> tuple[str, ...]:
-        return tuple(row.name for row in self.rows)
+        return tuple(row.account or row.name for row in self.rows)
 
     @cached_property
     def _is_index(self) -> bool:
@@ -380,7 +393,8 @@ def read_source(path: Path, name: str | None = None, units: str | None = None) -
             else:
                 section = name_cell.rstrip(" :")
         else:
-            rows.append(Row(name_cell, section, line, tuple(read_cell(cell) for cell in values)))
+            found = tuple(read_cell(cell) for cell in values)
+            rows.append(Row(name_cell, section, line, found, _account(name_cell, found)))
     if not rows:
         raise ValueError(f"{path}: found no rows with figures")
     return Source(
@@ -392,6 +406,14 @@ def read_source(path: Path, name: str | None = None, units: str | None = None) -
         tuple(replace(row, note=footnote_of(row.name, notes)) for row in rows),
         SCALES[units] if units else None,
     )
+
+
+def _account(name: str, cells: tuple[Cell, ...]) -> str:
+    """ "Revenue" for "4000 | Revenue | 431.0"."""
+    if not re.fullmatch(r"[\d.\s-]*", name) or years_in(name) or not cells:
+        return ""
+    first = cells[0]
+    return "" if first.empty or first.value is not None else " ".join(first.raw.split())
 
 
 # "(1) Includes two smaller sites", below the last figures. Above them it would be a section.
@@ -456,7 +478,7 @@ def _split(
     first = head + 1
     if _are_figures(headings[1:]):  # no headings at all: do not lose the first row
         headings, first = [], head
-    elif first < len(lines) and _is_second_heading(lines[first][1]):
+    while headings and first < len(lines) and _is_second_heading(lines[first][1]):
         # "Three months ended,,Year ended," above "2024,2023,2024,2023"
         headings = _join_headings(headings, lines[first][1])
         first += 1

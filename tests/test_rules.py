@@ -420,11 +420,10 @@ def test_last_years_figure_still_fails(tmp_path: Path, memo: str) -> None:
         "Costs, high in 2024, were stable, and revenue was $3,400 million.",
     ],
 )
-def test_a_year_in_another_clause_is_only_a_note(tmp_path: Path, memo: str) -> None:
-    result = judge_one(memo, make_library(tmp_path, page=YEARS), "A1.2")
-    assert outcome(result) == PROVEN
-    wanted = "the nearest year in the memo is 2024, the source figure is for 2023."
-    assert result.note == wanted
+def test_the_year_of_the_clause_before_counts(tmp_path: Path, memo: str) -> None:
+    library = make_library(tmp_path, page=YEARS)
+    assert outcome(judge_one(memo, library, "A1.2")) == ("cant_prove", "wrong_period")
+    assert outcome(judge_one(memo.replace("3,400", "3,592"), library, "A1.3")) == PROVEN
 
 
 def test_each_end_of_a_move_has_its_own_date(tmp_path: Path) -> None:

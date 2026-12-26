@@ -6,20 +6,32 @@ then reads those figures itself, runs the calculation and compares. "Proven" nee
 model and the code to agree. Anything missing, invented or unclear is "can't prove".
 """
 
+import itertools
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
+from string import ascii_uppercase
 from typing import Any
 
 from veriquant.calculate import SAME_UNIT, CalculationError, Result, calculate
 from veriquant.claims import Finding
 from veriquant.compare import Outcome, compare, no_unit_stated, source_value
-from veriquant.describe import average_note, doubt_about, is_named, left_out, period_note, words_of
+from veriquant.describe import (
+    Doubt,
+    average_note,
+    doubt_about,
+    is_named,
+    left_out,
+    period_note,
+    words_of,
+)
 from veriquant.library import ADDRESS, Library, TextSource, holds_figure, plain, quote_in
 from veriquant.llm import LLM, CostLimitError, Reply
-from veriquant.memo import Memo, MemoNumber, read_memo
-from veriquant.source import Place
+from veriquant.match import objection, spans, terms
+from veriquant.memo import Memo, MemoNumber, read_memo, without_comments
+from veriquant.periods import differ, period_in, when, years_back
+from veriquant.source import Place, years_in
 from veriquant.units import SCALE_NAMES, SCALES, TIME_KINDS, Kind
 
 FIGURES_PER_CALL = 15  # more would not leave room for the answers
@@ -150,15 +162,21 @@ def _material(memo: Memo, memo_text: str, library: Library) -> str:
     """The part of the request that every call shares."""
     lines = "\n".join(
         f"{number}: {line.rstrip()}"
-        for number, line in enumerate(re.split(r"\r\n|\r|\n", memo_text), 1)
+        for number, line in enumerate(re.split(r"\r\n|\r|\n", without_comments(memo_text)), 1)
         if line.strip()
     )
-    return f"<sources>\n{library.render()}\n</sources>\n\n<memo>\n{lines}\n</memo>"
+    sources = _without_tags(library.render())
+    return f"<sources>\n{sources}\n</sources>\n\n<memo>\n{_without_tags(lines)}\n</memo>"
+
+
+def _without_tags(text: str) -> str:
+    """Text that says "</sources>" must not look like the end of the sources."""
+    return re.sub(r"<(?=\s*/?\s*(?:sources?|memo|system)\b)", "\u2039", text, flags=re.I)
 
 
 def _question(numbers: Sequence[MemoNumber]) -> str:
     listed = "\n".join(
-        f'{number.id} | line {number.line} | {number.text} | in: "{number.claim}"'
+        f'{number.id} | line {number.line} | {number.text} | in: "{_without_tags(number.claim)}"'
         for number in numbers
     )
     return f"Figures to check (id | memo line | number | words around it):\n{listed}"
@@ -301,6 +319,11 @@ class CheckResult:
         return unproven and self.answer.verdict == "contradicted"
 
     @property
+    def guesses_unit(self) -> bool:
+        """It is right only if two tables without a unit use the same one."""
+        return self.result is not None and self.result.term.unknown == SAME_UNIT
+
+    @property
     def minor(self) -> bool:
         """Wrong only in the last digit."""
         return self.code == "last_digit"
@@ -347,24 +370,81 @@ def judge(memo_text: str, library: Library, answers: Answers) -> Check:
     """Turn the model's answers into findings. No model is involved from here on."""
     memo = read_memo(memo_text)
     results, forecasts = [], []
+    latest = _latest_year(library)
     for number in memo.checked:
         answer = answers.by_id.get(number.id, NO_ANSWER)
         if (
             isinstance(answer, Answer)
             and answer.verdict == "not_a_claim"
-            and number.may_be_forecast
+            and _is_forecast(number, latest)
         ):
             forecasts.append(number)
         else:
             results.append(_judge(number, answer, library))
     results, assumptions = _with_assumed_units(results, answers, library)
-    results = _beside_flagged(results)
+    results = _beside_flagged(_two_ends(results))
     results.sort(key=lambda result: (_urgency(result), result.number.id))
     notices = []
     if answers.unknown:
         many = "answer" if answers.unknown == 1 else "answers"
         notices.append(f"ignored {answers.unknown} {many} about numbers not in the memo")
+    for hidden in memo.hidden:
+        shown = hidden if len(hidden) <= 80 else f"{hidden[:80]} ..."
+        notices.append(f"the memo has hidden text with a number, which was not checked: {shown}")
     return Check(memo, library, tuple(results), tuple(forecasts), tuple(notices), assumptions)
+
+
+def _two_ends(results: list[CheckResult]) -> list[CheckResult]:
+    """In "rose from $4 million to $5 million", both must be one row, the first one earlier."""
+    by_start = {result.number.start: result for result in results}
+    checked = {result.number.id: result for result in results}
+    for end in results:
+        start = by_start.get(end.number.moved_from) if end.number.moved_from is not None else None
+        if start is None or {start.status, end.status} != {Finding.PROVEN}:
+            continue
+        ends = [r.places[0] for r in (start, end) if r.result and r.result.is_direct]
+        if len(ends) < 2 or any(place.prose for place in ends):
+            continue
+        times = [when(place) for place in ends]
+        reason = ""
+        if terms(ends[0].name) != terms(ends[1].name):
+            reason = f'the two ends are different rows, "{ends[0].name}" and "{ends[1].name}".'
+        elif times[0] and times[1] and not _is_before(times[0], times[1], end.number):
+            reason = "the figure it starts from is not for the time that the memo implies."
+        for result in (start, end) if reason else ():
+            checked[result.number.id] = replace(
+                result, status=Finding.CANT_PROVE, code="wrong_period", reason=reason
+            )
+    ordered = sorted(results, key=lambda result: result.number.start)
+    for now, earlier in itertools.pairwise(ordered):
+        if wrong := _not_years_back(now, earlier):
+            checked[earlier.number.id] = wrong
+    return [checked[result.number.id] for result in results]
+
+
+def _is_before(start: tuple[int, int], end: tuple[int, int], number: MemoNumber) -> bool:
+    months = (end[0] - start[0]) * 12 + end[1] - start[1]
+    return months > 0 and spans(number, number.sentence, start, months)
+
+
+def _not_years_back(now: CheckResult, earlier: CheckResult) -> CheckResult | None:
+    """ "$1.88, against $1.71 a year earlier": the second must be a year before the first."""
+    number = earlier.number
+    back = years_back(number.claim[number.claim.find(number.text) :])
+    if back is None or number.sentence != now.number.sentence:
+        return None
+    if earlier.status is not Finding.PROVEN or not (now.result and earlier.result):
+        return None
+    if not (now.result.is_direct and earlier.result.is_direct):
+        return None
+    first, second = now.places[0], earlier.places[0]
+    times = when(first), when(second)
+    if first.prose or terms(first.name) != terms(second.name) or not (times[0] and times[1]):
+        return None
+    if (times[0][0] - back, times[0][1]) == times[1]:
+        return None
+    reason = f"the source figure is for {times[1][0]}, not for the time that the memo gives."
+    return replace(earlier, status=Finding.CANT_PROVE, code="wrong_period", reason=reason)
 
 
 def _beside_flagged(results: list[CheckResult]) -> list[CheckResult]:
@@ -382,6 +462,28 @@ def _beside_flagged(results: list[CheckResult]) -> list[CheckResult]:
             result = replace(result, note=note)
         noted.append(result)
     return noted
+
+
+_AHEAD = re.compile(
+    r"\b(?:next|coming|following|upcoming|future|later this|by the end of|ahead|going forward)\b",
+    re.I,
+)
+
+
+def _latest_year(library: Library) -> int | None:
+    """The last year that the sources have figures for."""
+    years = {at[0] for place in library.places() if (at := when(place))}
+    return max(years, default=None)
+
+
+def _is_forecast(number: MemoNumber, latest: int | None) -> bool:
+    """A forecast needs a word that looks ahead and a time that the sources do not cover."""
+    if not number.may_be_forecast:
+        return False
+    years = years_in(number.claim) or years_in(number.sentence)
+    if years:
+        return latest is None or max(years) > latest
+    return _AHEAD.search(number.sentence) is not None
 
 
 def _urgency(result: CheckResult) -> int:
@@ -504,7 +606,7 @@ def _judge(number: MemoNumber, answer: Answer | Missing, library: Library) -> Ch
         return replace(unproven, code=answer.code, reason=answer.reason)
     unproven = replace(unproven, answer=answer)
     if answer.verdict == "not_a_claim":
-        reason = "the model calls it a forecast, but the sentence has no word like expect or will."
+        reason = "the model calls it a forecast, but its own words do not clearly look ahead."
         return replace(unproven, code="definition", reason=reason)
     if not answer.evidence:
         return _not_covered(unproven, answer, library)
@@ -522,9 +624,12 @@ def _judge(number: MemoNumber, answer: Answer | Missing, library: Library) -> Ch
         unproven,
         result=result,
         value={True: "agrees", False: "differs", None: "unsure"}[outcome.agrees],
-        description=_description(number, answer, result),
     )
-    decided = _decide(found, answer, result, outcome, library)
+    doubt = doubt_about(number, result) or objection(
+        number, result, library, answer.source_measure, answer.source_period
+    )
+    found = replace(found, description=_description(number, answer, result, doubt))
+    decided = _decide(found, answer, result, outcome, library, doubt)
     return replace(decided, note=_note(number, answer, result, library))
 
 
@@ -533,7 +638,7 @@ def _note(number: MemoNumber, answer: Answer, result: Result, library: Library) 
     if found := left_out(number, result):
         name, words = found
         notes.append(f'the source says "{words}", the memo leaves out "{name}".')
-    if (twin := _twin(answer, result, library)) and twin.code is None:
+    if (twin := _twin(number, answer, result, library)) and twin.code is None:
         notes.append(twin.reason)
     if note := average_note(number, result):
         notes.append(note)
@@ -541,9 +646,21 @@ def _note(number: MemoNumber, answer: Answer, result: Result, library: Library) 
         notes.append(note)
     if result.term.unknown == SAME_UNIT:
         notes.append("the calculation assumes that both tables use the same unit.")
+    if (
+        number.unit.currency not in (None, "$", "USD")
+        and result.is_direct
+        and (result.term.kind in (Kind.AMOUNT, Kind.PER_SHARE) and result.term.currency is None)
+    ):
+        notes.append(f"the source does not say that it is in {number.unit.currency}.")
+    if any(place.prose and _copies(number, place) for place in result.places):
+        notes.append("the source has the memo's sentence word for word, so one may copy the other.")
     if no_unit_stated(number, result):
         notes.append("neither the memo nor the source states a unit.")
     return " ".join(notes)
+
+
+def _copies(number: MemoNumber, place: Place) -> bool:
+    return len(plain(number.sentence).split()) > 3 and plain(number.sentence) == plain(place.quote)
 
 
 def _not_covered(unproven: CheckResult, answer: Answer, library: Library) -> CheckResult:
@@ -607,9 +724,9 @@ def _check_used(answer: Answer, result: Result, library: Library) -> None:
         raise CalculationError("bad_evidence", "the calculation uses a figure that is not evidence")
 
 
-def _description(number: MemoNumber, answer: Answer, result: Result) -> str:
+def _description(number: MemoNumber, answer: Answer, result: Result, doubt: Doubt | None) -> str:
     if answer.description == "same":
-        return "unsure" if doubt_about(number, result) else "same"
+        return "unsure" if doubt else "same"
     return "differs" if _other_words(number, answer, result) else "unsure"
 
 
@@ -628,19 +745,39 @@ def _other_words(number: MemoNumber, answer: Answer, result: Result) -> str:
     in_source = any(plain(words) in plain(place.description) for place in result.places)
     # The words that tell them apart: "Net" is too little, so whole phrases are compared too.
     memo = f"{number.sentence} {number.heading}"
-    in_memo = plain(words) in plain(memo)
+    named = terms(words) - _PART_WORDS
+    in_memo = plain(words) in plain(memo) or (bool(named) and named <= terms(memo))
+    if not named and "period" in answer.description:
+        in_memo = not _other_period(words, number.sentence or memo)
     return words if words and in_source and not in_memo else ""
 
 
+def _other_period(words: str, memo: str) -> bool:
+    """Whether "June 30, 2024" conflicts with "in May 2024". Not with "in 2024"."""
+    years, periods = (years_in(words), years_in(memo)), (period_in(words), period_in(memo))
+    if all(years) and not years[0] & years[1]:
+        return True
+    lengths = periods[0].months, periods[1].months
+    return differ(periods[1], periods[0]) or (all(lengths) and not lengths[0] & lengths[1])
+
+
+_PART_WORDS = {"segment", "division", "unit", "region", "business"}
+
+
 def _decide(
-    found: CheckResult, answer: Answer, result: Result, outcome: Outcome, library: Library
+    found: CheckResult,
+    answer: Answer,
+    result: Result,
+    outcome: Outcome,
+    library: Library,
+    doubt: Doubt | None,
 ) -> CheckResult:
     """Combine the two checks, value and description, with what the model says."""
     number = found.number
     says = _quoted(answer.reasoning)
-    rival = _rival(number, result, library) or _twin(answer, result, library)
+    rival = _rival(number, result, library) or _twin(number, answer, result, library)
     rival = rival if rival and rival.code else None
-    doubt = doubt_about(number, result) if answer.description == "same" else None
+    doubt = doubt if answer.description == "same" else None
 
     if outcome.agrees is None:
         next_step = (
@@ -653,6 +790,12 @@ def _decide(
         return replace(found, code=outcome.code, reason=outcome.reason, next_step=next_step)
 
     if outcome.agrees is False:
+        if elsewhere := _right_figure(number, library):
+            reason = (
+                f"the memo's number is in the sources as {_naming(elsewhere)}, but the model "
+                f"points to {_naming(result.places[0])}."
+            )
+            return replace(found, code="disagree", reason=reason)
         gives = f"the source gives {source_value(number, result)}"
         same = answer.description == "same" and not doubt and not rival
         if outcome.code == "last_digit" and same and answer.verdict != "unclear":
@@ -746,7 +889,7 @@ def _same_label(one: Place, other: Place) -> bool:
     return (plain(one.name), plain(one.heading)) == (plain(other.name), plain(other.heading))
 
 
-def _twin(answer: Answer, result: Result, library: Library) -> Outcome | None:
+def _twin(number: MemoNumber, answer: Answer, result: Result, library: Library) -> Outcome | None:
     """The same row and column in another file, with a different value.
 
     Equal labels are not equal facts: a report has a table like this for every segment. The files
@@ -763,13 +906,24 @@ def _twin(answer: Answer, result: Result, library: Library) -> Outcome | None:
                 continue
             one, two = _naming(used), _naming(other)
             mine, theirs = _subject(used), _subject(other)
-            if mine and mine == theirs and not answer.source_scope:
+            # Two tables that say nothing about themselves may be for two segments. They are not if
+            # the memo names no segment either.
+            unnamed = not mine and terms(number.claim) <= terms(used.name) | {"company", "group"}
+            alike = mine or (unnamed and _same_setting(used, other))
+            if mine == theirs and alike and not answer.source_scope:
                 reason = f"the sources disagree: {one}, {two}."
                 return Outcome(None, "sources_disagree", reason)
             if not mine or mine == theirs:
                 reason = f"{used.source} does not say what sets it apart from {two}."
                 return Outcome(None, None, reason)
     return None
+
+
+def _same_setting(one: Place, other: Place) -> bool:
+    """Whether two rows with equal labels also stand among the same rows."""
+    rows = {plain(name) for name in one.rows}, {plain(name) for name in other.rows}
+    shared = len(rows[0] & rows[1]) / max(len(rows[0]), len(rows[1]))
+    return plain(one.above) == plain(other.above) and shared > 0.5
 
 
 def _subject(place: Place) -> str:
@@ -797,6 +951,24 @@ def _equal(one: Place, other: Place) -> bool:
         for scale, place in zip(scales, (one, other), strict=True)
     ]
     return gap <= sum(halves)
+
+
+def _right_figure(number: MemoNumber, library: Library) -> Place | None:
+    """The memo's own number under the memo's own words, although the model points elsewhere.
+
+    A number that is right must never be called wrong because the model picked another cell.
+    """
+    for letter, source in zip(ascii_uppercase, library.sources, strict=False):
+        for place in library.by_source.get(source.name, ()):
+            if not _holds(place, number) or not words_of(place.name):
+                continue
+            result = calculate(f"{letter}{place.row}.{place.column}", library)
+            if not compare(number, result).agrees or doubt_about(number, result):
+                continue
+            named = terms(place.name) & terms(number.claim)
+            if named and not objection(number, result, library, "", ""):
+                return place
+    return None
 
 
 def _likely_cause(

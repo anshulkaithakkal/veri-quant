@@ -94,13 +94,14 @@ def _place(
     value, unit = number.value, number.unit
     # In prose the words around a figure are its name; `quote` keeps the whole sentence.
     row_name, heading, corner = number.labels or (number.claim, "", "")
-    quote, title = number.sentence, corner
+    quote, title, unread = number.sentence, corner, ""
     in_columns = not number.labels and _COLUMNS.search(line) is not None
     if number.labels:
         quote = " ".join(line.split())
     elif in_columns:
         quote = " ".join(line.split())
         row_name = re.split(r"\s{2,}|\t", line.strip())[0]
+        heading, unread = _heading_above(lines, number.line, column)
         if number.text.startswith("(") or number.sign_unclear:
             value = -abs(value)
 
@@ -130,7 +131,34 @@ def _place(
         quote,
         number.direction,
         prose=not number.labels and not in_columns,
+        unread=unread,
     )
+
+
+_PERIOD = re.compile(
+    r"(?:(?:Q[1-4]|H[12]|[1-4]Q|[A-Z][a-z]{2,8}\.?(?:\s\d{1,2},?)?)\s)?(?:19|20)\d\d\b|\bFY\s?\d\d\b"
+)
+_FIGURE = re.compile(
+    r"(?:\s{2,}|\t|\s(?=\$))\(?[$\u20ac\u00a3]?\s?\(?-?\d[\d,.]*%?\)?|\s{2,}[-\u2013\u2014](?=\s|$)"
+)
+
+
+def _heading_above(lines: tuple[str, ...], line: int, column: int) -> tuple[str, str]:
+    """The heading of a column made with spaces, or why there is none.
+
+    The nearest line above with periods must have one for each figure of this line.
+    """
+    figures = _FIGURE.findall(lines[line - 1])
+    filled = [index for index, figure in enumerate(figures) if re.search(r"\d", figure)]
+    if len(figures) < 2:
+        return "", ""
+    for text in reversed(lines[max(0, line - 1 - _LOOK_BACK) : line - 1]):
+        periods = _PERIOD.findall(text)
+        if len(periods) > 1 and not _FIGURE.search(_PERIOD.sub("", text)):
+            if len(periods) == len(figures) and column <= len(filled):
+                return " ".join(periods[filled[column - 1]].split()), ""
+            break
+    return "", "the columns of this text table have no headings that code can match"
 
 
 def _unit_above(lines: tuple[str, ...], line: int, title: str) -> tuple[str, int | None]:
@@ -189,6 +217,13 @@ class Library:
     def _places(self) -> tuple[Place, ...]:
         """Kept, because every number in the memo is compared with every figure."""
         return tuple(self._with_unit(p) for source in self.sources for p in source.places())
+
+    @cached_property
+    def by_source(self) -> dict[str, tuple[Place, ...]]:
+        found: dict[str, list[Place]] = {}
+        for place in self._places:
+            found.setdefault(place.source, []).append(place)
+        return {name: tuple(places) for name, places in found.items()}
 
     def _with_unit(self, place: Place) -> Place:
         scale = self.assumed.get(place.unit_key)
