@@ -69,13 +69,28 @@ def test_bad_requests_never_reach_the_model(
     assert claude.requests == []
 
 
-def test_model_outage_is_a_bad_gateway(http: TestClient, claude: FakeClient) -> None:
+class PagesOnly:
+    """Enough of a store for a question that never gets an answer, so no database is needed."""
+
+    page = staticmethod(PAGES.get)
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        anthropic.APIConnectionError(request=httpx2.Request("POST", "https://example.com")),
+        TypeError("Could not resolve authentication method"),
+        AttributeError("not a Claude reply"),
+    ],
+)
+def test_model_outage_is_a_bad_gateway(claude: FakeClient, error: Exception) -> None:
     def fail(**_: object) -> None:
-        raise anthropic.APIConnectionError(request=httpx2.Request("POST", "https://example.com"))
+        raise error
 
     claude.messages.create = fail
-    response = http.post("/ask", json={"question": "debt?", "page_id": "EEE/2015/page_2.pdf"})
-    assert response.status_code == 502
+    app = create_app(PagesOnly(), None, LLM(cache_dir=None, client=claude))
+    question = {"question": "debt?", "page_id": "EEE/2015/page_2.pdf"}
+    assert TestClient(app).post("/ask", json=question).status_code == 502
 
 
 def test_search(http: TestClient, claude: FakeClient) -> None:

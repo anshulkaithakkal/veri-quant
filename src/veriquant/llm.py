@@ -53,7 +53,11 @@ LONG_PROMPT = 100_000
 LONG_PROMPT_PRICES = {"claude-haiku-5-5": Price(0.50, 2.50, 0.05)}
 
 
-class CredentialsError(ValueError):
+class UnavailableError(ValueError):
+    """The API gave no usable answer, through no fault of the request."""
+
+
+class CredentialsError(UnavailableError):
     """The Anthropic SDK found no API key or sign-in."""
 
 
@@ -185,7 +189,7 @@ class LLM:
                 f"ANTHROPIC_API_KEY=... in {HOME / '.env'}"
             ) from error
         except anthropic.APIConnectionError as error:
-            raise ValueError(
+            raise UnavailableError(
                 "cannot reach the Claude API: check the internet connection and try again"
             ) from error
         except (
@@ -193,7 +197,7 @@ class LLM:
             json.JSONDecodeError,
             anthropic.APIResponseValidationError,
         ) as error:
-            raise ValueError(
+            raise UnavailableError(
                 "the API sent an answer that is not a Claude reply: try again"
             ) from error
         except TypeError as error:  # what the SDK raises when it finds no credentials
