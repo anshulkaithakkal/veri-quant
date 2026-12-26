@@ -31,9 +31,12 @@ claude plugin install veriquant --marketplace anshulkaithakkal/veri-quant
 
 Start Claude Code in the folder with your files and ask:
 
-> Check the numbers in report.md against accounts.xlsx and notes.txt
+> Check the numbers in report.docx against accounts.xlsx and notes.txt
 
-The report is a `.md` or `.txt` file. Sources are Excel workbooks (`.xlsx`, `.xlsm`) or `.csv` tables,
+The report is a Word file (`.docx`), or `.md` or `.txt`. For a Word file you also get a copy with a
+comment on every number that is not proven. Your own file is never changed.
+
+Sources are Excel workbooks (`.xlsx`, `.xlsm`) or `.csv` tables,
 with row names in the first column, or `.txt` and `.md` text. For one sheet of a workbook, write
 `accounts.xlsx#Income`. The result names the Excel cell of each figure, such as `Income!C5`.
 
@@ -58,10 +61,11 @@ Do not use files you are not allowed to share.
 | **Proven** | The model found the source of the number and says the memo describes it rightly. Code read those cells itself, redid the calculation, and got the memo's number |
 | **Wrong** | The model and code agree that the source shows something else, or describes the number differently. An error only in the last digit is listed separately |
 | **Looks wrong** | The model found a problem that code could not confirm. Look at these first after the wrong ones |
+| **Number matches, wording not confirmed** | The number is in the cell shown, and the model says that it fits. Code could not confirm the words around it. Compare the two, which takes a few seconds |
 | **Can't prove** | Anything else: not in the sources, more than one reading, or a reply that code could not verify. Check these by hand |
 | **Not checked** | Dates, forecasts, page numbers, links and amounts in words such as "doubled". Each is listed |
 
-"Looks wrong" is part of "can't prove" in the counts. Every number in digits gets one of
+"Looks wrong" and "number matches" are parts of "can't prove" in the JSON counts. Every number in digits gets one of
 these results. Numbers in words are listed as not checked, except for "one" and words that refer
 back, such as "the two segments". Statements without a number are not listed.
 
@@ -139,7 +143,10 @@ not a new accuracy result.
 - **Excel formulas are not calculated.** VeriQuant reads the results that Excel saved. It refuses a
   workbook with formulas that were never calculated, so open and save it in Excel first. Hidden
   sheets are not read, and the report says so.
-- **PDF and Word files are not read.** A page copied out of a PDF works as a `.txt` file.
+- **PDF files are not read.** A page copied out of a PDF works as a `.txt` file.
+- **In a Word file, only paragraphs and tables are read.** If a header, footnote, text box, formula
+  or chart has figures, the result says so and does not count as fully proven. A file with tracked changes is
+  refused until you accept or reject them.
 - **English only,** with numbers written like 1,234.5. Ranges such as 10-15% are not read and
   come out as can't prove. The memo and sources together can have 200,000 characters.
 - **Never tested on confidential or live client work.**

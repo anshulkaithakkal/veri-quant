@@ -16,7 +16,7 @@ from typing import Any
 from veriquant import check
 from veriquant.library import Library, SourceFile, read_sources
 from veriquant.llm import LLM
-from veriquant.source import decode
+from veriquant.word import Document, read_document
 
 QUESTIONS = "questions.md"
 RECORD = "check.json"
@@ -44,7 +44,8 @@ class Job:
     """A prepared check, read again from its folder."""
 
     memo_path: Path
-    memo: str
+    memo: Document
+    memo_data: bytes
     memo_sha256: str
     library: Library
     replies: tuple[Path, ...]  # where the replies should be; some may be missing
@@ -149,13 +150,13 @@ def load(folder: Path) -> Job:
             raise ValueError(f"{name} has changed since the questions were written: prepare again")
     library = read_sources(files, units)
     check.refuse_memo_as_source(memo_sha256, library)
-    memo = decode(data, memo_path)
-    requests = _requests(memo, library)
+    memo = read_document(data, memo_path)
+    requests = _requests(memo.text, library)
     if not requests or _digest(questions(requests)) != asked:
         # The same number could have another id now, and the replies go by the old ones.
         raise ValueError(f"{folder} was made by another version of VeriQuant: prepare again")
     replies = tuple(folder / _reply_name(number) for number in range(1, len(requests) + 1))
-    return Job(memo_path, memo, memo_sha256, library, replies, folder / REPORT)
+    return Job(memo_path, memo, data, memo_sha256, library, replies, folder / REPORT)
 
 
 def _requests(memo: str, library: Library) -> list[dict[str, Any]]:

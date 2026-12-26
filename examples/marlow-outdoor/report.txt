@@ -1,5 +1,5 @@
 report.md checked against accounts.xlsx
-3 wrong, 1 can't prove (1 looks wrong: £45.8m on line 17), 22 proven (2 with an assumed unit). 2 numbers not checked.
+4 of 26 numbers need your eyes: 3 wrong, 1 looks wrong (£45.8m on line 17). 22 proven (2 with an assumed unit). 2 numbers not checked.
 accounts.xlsx states no unit. 2 figures assume GBP thousands. Confirm with --units thousands.
 
 WRONG (3): fix these
@@ -136,4 +136,4 @@ NOT CHECKED (2)
 
 Proven means the memo matches the source file. It does not mean the source is right.
 An AI model picked these cells and can pick the wrong one. Compare the cells for any number that matters.
-3 wrong, 1 can't prove (1 looks wrong: £45.8m on line 17), 22 proven (2 with an assumed unit). 2 numbers not checked. Cost: $0.00 (reply from a file).
+4 of 26 numbers need your eyes: 3 wrong, 1 looks wrong (£45.8m on line 17). 22 proven (2 with an assumed unit). 2 numbers not checked. Cost: $0.00 (reply from a file).

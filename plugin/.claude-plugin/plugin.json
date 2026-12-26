@@ -1,6 +1,6 @@
 {
   "name": "veriquant",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Checks every number in a report against the tables and text it came from. Needs no API key.",
   "author": { "name": "Anshul Kaithakkal" },
   "repository": "https://github.com/anshulkaithakkal/veri-quant",

@@ -84,7 +84,7 @@ def test_a_missing_reply_proves_nothing(folder: Path, capsys: pytest.CaptureFixt
     assert cli.main(["check", "--finish", "job"]) == 3
     captured = capsys.readouterr()
     assert "no reply-2.json" in captured.err
-    assert "0 wrong, 5 can't prove, 15 proven." in captured.out
+    assert "5 of 20 numbers need your eyes: 5 can't be proven. 15 proven." in captured.out
 
 
 @pytest.mark.parametrize("name", ["memo.md", "income.csv", "notes.txt"])
@@ -132,7 +132,7 @@ def test_answers_to_other_or_repeated_figures_prove_nothing(
     assert cli.main(["check", "--finish", "job"]) == 3
     captured = capsys.readouterr()
     assert "ignored 1 answer" in captured.err
-    assert "0 wrong, 2 can't prove, 0 proven." in captured.out
+    assert "2 of 2 numbers need your eyes: 2 can't be proven. 0 proven." in captured.out
 
 
 def test_a_used_folder_is_refused(folder: Path, capsys: pytest.CaptureFixture[str]) -> None:

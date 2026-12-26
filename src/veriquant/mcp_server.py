@@ -18,9 +18,9 @@ from typing import Annotated, Any, Literal
 import anthropic
 
 from veriquant import check, report
-from veriquant.library import TEXT_TYPES, parse_spec, read_sources
+from veriquant.library import parse_spec, read_sources
 from veriquant.llm import LLM
-from veriquant.source import decode
+from veriquant.word import Document, read_document, refuse_other_types
 
 DESCRIPTION = (
     "Checks every number in a finance memo against source files on this computer. Returns each as "
@@ -59,13 +59,12 @@ class Checker:
             raise ValueError("give at least one file in source_paths")
         if memo_path is not None:
             path = _full_path(memo_path)
-            if path.suffix.lower() not in TEXT_TYPES:
-                raise ValueError(f"{path}: a memo must be one of {', '.join(TEXT_TYPES)}")
+            refuse_other_types(path)
             data = path.read_bytes()
-            memo = decode(data, path)
+            memo = read_document(data, path)
         else:
-            memo = memo_text or ""
-            data = memo.encode("utf-8", "replace")
+            memo = Document(memo_text or "")
+            data = memo.text.encode("utf-8", "replace")
         files = [parse_spec(source) for source in source_paths]
         for file in files:
             _full_path(str(file.path))
@@ -75,7 +74,7 @@ class Checker:
 
         with self._one_at_a_time:
             before = self.llm.new_cost or 0.0
-            done = check.judge(memo, library, check.ask(memo, library, self.llm))
+            done = check.judge(memo, library, check.ask(memo.text, library, self.llm))
             cost = (self.llm.new_cost or 0.0) - before
         result = report.as_json(done, memo_path, digest, self.llm.model, cost)
         if any(found.code == "cost_limit" for found in done.results):
