@@ -47,5 +47,5 @@ NOT CHECKED (4)
    Lines 1, 3, 6: 2024, 2024 and 2025 are dates.
 
 Proven means the memo matches the source file. It does not mean the source is right.
-An AI model picked these cells and can pick the wrong one. Compare the cells for any number that matters.
-2 wrong, 2 can't prove, 3 proven. 4 numbers not checked. Cost: $0.00 (sample, saved replies).
+In a real check an AI model picks cells and can pick the wrong one. Compare the cells for any number that matters.
+2 wrong, 2 can't prove, 3 proven. 4 numbers not checked. Cost: $0.00 (sample, with a reply written by hand and not by a model).

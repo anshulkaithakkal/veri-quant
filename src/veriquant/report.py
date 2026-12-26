@@ -20,8 +20,7 @@ RULE = (
 )
 CAUTION = (
     "Proven means the memo matches the source file. It does not mean the source is right.\n"
-    "An AI model picked these cells and can pick the wrong one. Compare the cells for any number "
-    "that matters."
+    "{} and can pick the wrong one. Compare the cells for any number that matters."
 )
 _HEADINGS = {
     Finding.WRONG: "WRONG ({}): fix these",
@@ -71,7 +70,8 @@ def _clean(text: str) -> str:
 # --- for a person -------------------------------------------------------------
 
 
-def text(check: Check, memo_name: str, cost: str) -> str:
+def text(check: Check, memo_name: str, cost: str, by_model: bool = True) -> str:
+    """The report. `by_model` is False for a sample that no model has answered."""
     files = _and([Path(source.path).name for source in check.library.sources])
     lines = [_clean(f"{memo_name} checked against {files}"), summary(check)]
     count = 0
@@ -85,7 +85,11 @@ def text(check: Check, memo_name: str, cost: str) -> str:
     if check.not_checked:
         lines += ["", f"NOT CHECKED ({len(check.not_checked)})"]
         lines += [f"   {_clean(line)}" for line in _skipped(check)]
-    lines += ["", *([CAUTION] if check.results else []), f"{summary(check)} {cost}"]
+    who = (
+        "An AI model picked these cells" if by_model else "In a real check an AI model picks cells"
+    )
+    caution = [CAUTION.format(who)] if check.results else []
+    lines += ["", *caution, f"{summary(check)} {cost}"]
     return "\n".join(lines) + "\n"
 
 

@@ -1,0 +1,60 @@
+memo.md checked against income.csv, segments.csv and page.txt
+3 wrong, 0 can't prove, 6 proven. 1 number not checked.
+
+WRONG (3): fix these
+
+1. Line 6: "Contract revenue was $101.7 million"
+   Why:          the number is in the source, but the source gives it for "Road". The model's reason: This is contract revenue in Road only; Rail has another 64.1.
+   Cell:         segments > Road > Contract revenue > 2024 = 101.7 (in millions)
+   Table title:  "Segments, three months ended June 30 (USD in millions)"
+
+2. Line 7: "Operating cash flow was $41.5 million in the second quarter"
+   Why:          the number is in the source, but the source gives it for "six months ended June 30, 2024". The model's reason: The source gives this for the first six months, not for the quarter.
+   Figure:       page line 5 = $41.5 million
+   Source says:  "Net cash provided by operating activities was $41.5 million for the six months ended June 30, 2024, compared with $36.2 million for the six months ended June 30, 2023."
+
+3. Line 8: "Net debt at the end of June was $310.0 million"
+   Why:          the number is in the source, but the source calls it "Average net debt". The model's reason: The source gives an average over the quarter, not the balance at its end.
+   Figure:       page line 8 = $310.0 million
+   Source says:  "Average net debt during the second quarter of 2024 was $310.0 million."
+
+PROVEN (6)
+
+4. Line 3: "Revenue rose 6.3%"
+   Cells:        income > Revenue > 2024 = 214.6
+                 income > Revenue > 2023 = 201.9
+   Table title:  "Statements of income, three months ended June 30 (USD in millions)"
+   Calculation:  (214.6 - 201.9) / 201.9 = 6.29%
+
+5. Line 3: "to $214.6 million in the quarter"
+   Cell:         income > Revenue > 2024 = 214.6 (in millions)
+   Table title:  "Statements of income, three months ended June 30 (USD in millions)"
+
+6. Line 3: "Operating income was $25.8 million"
+   Cell:         income > Operating income > 2024 = 25.8 (in millions)
+   Table title:  "Statements of income, three months ended June 30 (USD in millions)"
+
+7. Line 4: "a margin of 12.0%"
+   Cells:        income > Operating income > 2024 = 25.8
+                 income > Revenue > 2024 = 214.6
+   Table title:  "Statements of income, three months ended June 30 (USD in millions)"
+   Calculation:  25.8 / 214.6 = 12.02%
+
+8. Line 5: "Total revenue in the Rail segment was $78.4 million"
+   Cells:        segments > Rail > Contract revenue > 2024 = 64.1
+                 segments > Rail > Spot revenue > 2024 = 14.3
+   Table title:  "Segments, three months ended June 30 (USD in millions)"
+   Calculation:  64.1 + 14.3 = 78.4
+
+9. Line 5: "up from $71.0 million a year earlier"
+   Cells:        segments > Rail > Contract revenue > 2023 = 57.6
+                 segments > Rail > Spot revenue > 2023 = 13.4
+   Table title:  "Segments, three months ended June 30 (USD in millions)"
+   Calculation:  57.6 + 13.4 = 71.0
+
+NOT CHECKED (1)
+   Line 1: 2024 is a date or period.
+
+Proven means the memo matches the source file. It does not mean the source is right.
+An AI model picked these cells and can pick the wrong one. Compare the cells for any number that matters.
+3 wrong, 0 can't prove, 6 proven. 1 number not checked. Cost: $0.00 (reply from a file).

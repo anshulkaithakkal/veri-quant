@@ -52,6 +52,7 @@ def test_the_example_is_exactly_the_documented_report(capsys: pytest.CaptureFixt
 def test_json(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["check", "--example", "--json"]) == 4
     data = json.loads(capsys.readouterr().out)
+    assert "written by hand and not by a model" in data["model"]
     assert (data["schema_version"], data["all_proven"], data["cost_usd"]) == (1, False, 0.0)
     assert data["summary"] == "2 wrong, 2 can't prove, 3 proven. 4 numbers not checked."
     assert data["counts"] == {
@@ -153,6 +154,51 @@ def test_a_missing_answer_is_reported(folder: Path, capsys: pytest.CaptureFixtur
     captured = capsys.readouterr()
     assert "the model gave no answer for this number." in captured.out
     assert "note: ignored 1 answer about numbers not in the memo" in captured.err
+
+
+# --- the example with three sources ---------------------------------------------
+
+ALDER = Path(__file__).parents[1] / "examples" / "alder-freight"
+
+
+def alder(monkeypatch: pytest.MonkeyPatch, reply: Path, *options: str) -> int:
+    monkeypatch.chdir(ALDER)
+    sources = [
+        part for name in ("income.csv", "segments.csv", "page.txt") for part in ("--source", name)
+    ]
+    return cli.main(["check", "memo.md", *sources, "--reply", str(reply), *options])
+
+
+def test_right_numbers_with_wrong_descriptions(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert alder(monkeypatch, ALDER / "reply.json") == 4
+    assert capsys.readouterr().out == (ALDER / "report.txt").read_text(encoding="utf-8")
+    assert alder(monkeypatch, ALDER / "reply.json", "--json") == 4
+    results = json.loads(capsys.readouterr().out)["results"]
+    # All three numbers are in the sources, to the last digit.
+    assert [(r["number"], r["reason_code"], r["value_check"]) for r in results[:3]] == [
+        ("$101.7 million", "wrong_scope", "agrees"),
+        ("$41.5 million", "wrong_period_length", "agrees"),
+        ("$310.0 million", "wrong_measure", "agrees"),
+    ]
+
+
+def test_a_model_that_misses_them_does_not_get_them_proven(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    reply = json.loads((ALDER / "reply.json").read_text(encoding="utf-8"))
+    for figure in reply["figures"]:
+        figure |= {"description": "same", "verdict": "supported"}
+    path = tmp_path / "reply.json"
+    path.write_text(json.dumps(reply), encoding="utf-8")
+    assert alder(monkeypatch, path, "--json") == 3
+    results = json.loads(capsys.readouterr().out)["results"]
+    assert {r["number"] for r in results if r["status"] == "cant_prove"} == {
+        "$101.7 million",
+        "$41.5 million",
+        "$310.0 million",
+    }
 
 
 # --- requests and replies in files --------------------------------------------

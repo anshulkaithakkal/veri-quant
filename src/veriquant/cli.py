@@ -83,6 +83,7 @@ def _ask(args: argparse.Namespace) -> int:
 
 
 SAMPLE = Path(__file__).parent / "sample"
+BY_HAND = "sample, with a reply written by hand and not by a model"
 MAX_COST = 0.50  # USD
 
 
@@ -115,10 +116,9 @@ def _check(args: argparse.Namespace) -> int:
         return _save_request(args.save_request, memo, library, llm)
     if replies:
         answers = check.answers_from([part for path in replies for part in _replies(path)], memo)
-        cost = "Cost: $0.00 (" + (
-            "sample, saved replies)." if args.example else "reply from a file)."
-        )
-        model = "from a file"
+        cost, model = "Cost: $0.00 (reply from a file).", "from a file"
+        if args.example:
+            cost, model = f"Cost: $0.00 ({BY_HAND}).", BY_HAND
     else:
         answers = _ask_model(memo, memo_path, library, llm)
         cost = f"Cost: ${llm.new_cost:.4f}."
@@ -131,7 +131,7 @@ def _check(args: argparse.Namespace) -> int:
         result = report.as_json(done, str(memo_path), digest, model, llm.new_cost or 0.0)
         output = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
     else:
-        output = report.text(done, memo_path.name, cost)
+        output = report.text(done, memo_path.name, cost, by_model=not args.example)
     # Windows would otherwise use an old code page when the output goes to a file.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -394,7 +394,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     command.add_argument("--units", choices=list(SCALES)[:4], help="for tables that state no unit")
     command.add_argument("--json", action="store_true", help="print JSON instead of a report")
-    command.add_argument("--example", action="store_true", help="check a sample; needs no key")
+    command.add_argument(
+        "--example",
+        action="store_true",
+        help="check a sample with a reply written by hand; needs no key",
+    )
     command.add_argument(
         "--max-cost", type=_dollars, default=MAX_COST, metavar="USD", help="default: %(default)s"
     )
