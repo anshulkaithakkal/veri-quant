@@ -190,6 +190,8 @@ def _amount(number: MemoNumber, result: Result) -> Outcome:
         reason = f"the memo is in {number.unit.currency}, the source is in {term.currency}."
         return Outcome(None, "currency", reason)
     memo_scale = number.unit.scale
+    if number.unit.kind is Kind.PER_SHARE and term.kind is Kind.AMOUNT and result.is_direct:
+        return _per_share(number, result)
     if _same_things(number, result) or _same_digits(number, result):
         return _judge(number, result, 1 / Decimal(result.scale or 1))
     if term.unknown:
@@ -210,6 +212,23 @@ def _amount(number: MemoNumber, result: Result) -> Outcome:
             if _same_size(number, result, Decimal(10) ** power / (memo_scale or 1)):
                 return Outcome(False, "wrong_unit", "the digits are right, the unit is not.")
     return outcome
+
+
+_PER_SHARE_ROW = re.compile(r"\b(?:basic|diluted|high|low|price)\b", re.I)
+
+
+def _per_share(number: MemoNumber, result: Result) -> Outcome:
+    """Compare "$1.96 per diluted share" with a row that does not say "per share".
+
+    No unit of the table applies to such a row, and it says nothing about the unit of the others.
+    """
+    place = result.places[0]
+    label = f"{place.section} {place.name} {place.heading}"
+    paid = re.search(r"\bdividends?\b", label, re.I) and place.cell.decimals >= 2
+    if not (paid or _PER_SHARE_ROW.search(label)):
+        reason = "the source does not say that this is an amount per share."
+        return Outcome(None, "not_comparable", reason)
+    return _judge(number, result, 1 / Decimal(place.unit.scale or 1))
 
 
 def implied_scale(number: MemoNumber, result: Result) -> int | None:
@@ -245,7 +264,9 @@ def _same_digits(number: MemoNumber, result: Result) -> bool:
 
 def no_unit_stated(number: MemoNumber, result: Result) -> bool:
     """Whether only equal digits speak for a match, so that a reader should know."""
-    bare = number.unit.kind is Kind.AMOUNT and not number.unit.currency and not number.unit.scale
+    bare = number.unit.kind is Kind.AMOUNT and not number.unit.scale
+    if re.search(r"\bper (?:\w+ )?share\b|\bEPS\b", number.claim, re.I):
+        return False
     counted = number.decimals == 0 and _COUNTED.match(number.after)
     return bool(bare and result.is_direct and result.term.unknown and not counted)
 
@@ -396,7 +417,7 @@ def _directions(number: MemoNumber, result: Result, source: Direction) -> Outcom
         else:
             reason = f'the size matches, but whether that is "{said}" is your call.'
             return Outcome(None, "definition", reason)
-    if re.search(r"\bswing\b", number.claim, re.I):
+    if number.only_size and not result.term.relative:
         return AGREES
     if said in (None, Direction.UNCLEAR):
         same = (number.value < 0) == (source is Direction.DOWN)
@@ -407,9 +428,10 @@ def _directions(number: MemoNumber, result: Result, source: Direction) -> Outcom
         return Outcome(None, "sign", reason)
     if number.value < 0 and said is Direction.UP:
         return Outcome(None, "sign", "the memo gives a negative number for a rise.")
-    if said is source:
-        return AGREES
     negative = all((place.cell.value or 0) < 0 for place in result.places)
+    deficit = negative and re.search(r"\bdeficits?\b", names, re.I) and not result.is_direct
+    if said is source and not deficit:
+        return AGREES
     if negative and not result.is_direct and not all(is_cost(p) for p in result.places):
         reason = "both figures are negative, so it is unclear which way counts as up."
         return Outcome(None, "sign", reason)

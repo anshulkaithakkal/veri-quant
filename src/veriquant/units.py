@@ -167,6 +167,10 @@ def scale_in(text: str) -> int | None:
 # --- kinds --------------------------------------------------------------------
 
 _PER_SHARE = re.compile(r"\bper\s(?:\w+\s){0,3}(?:share|unit|ads|adr)\b|\beps\b|\bdps\b", re.I)
+# Prices of one share. An "average selling price" may well be in thousands.
+_SHARE_PRICE = re.compile(
+    r"\b(?:stock|share|market|exercise|option|closing|conversion)\s+(?:\w+\s+)?prices?\b", re.I
+)
 _POINTS = re.compile(r"\b(?:percentage points?|basis points?|bps|ppts?|pp)\b", re.I)
 _PERCENT = re.compile(r"%|\bper\s?cent(?:age)?\b|\bpct\b", re.I)
 _PERCENT_LIKE = re.compile(r"\b(?:margin|rate|yield|growth|roe|roa|roi|roce|roic)$", re.I)
@@ -191,7 +195,7 @@ def kind_in(label: str) -> Kind | None:
     """What a row name or heading says it measures, or None if it does not say."""
     if time := _TIME_LABEL.search(label):
         return time_kind(time[1] or time[2] or time[3])
-    if _PER_SHARE.search(label):
+    if _PER_SHARE.search(label) or _SHARE_PRICE.search(label):
         return Kind.PER_SHARE
     if _POINTS.search(label):
         return Kind.POINTS

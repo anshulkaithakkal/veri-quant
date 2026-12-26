@@ -47,6 +47,7 @@ def objection(
         lambda: _kind(number, result),
         lambda: _parts_of_years(number, result, source_period),
         lambda: _dates(number, result),
+        lambda: _at_start(number, result),
         lambda: _nearest_year(number, result, library),
         lambda: _scenario(number, result),
         lambda: _better_fit(number, result, library),
@@ -55,7 +56,7 @@ def objection(
         lambda: _average_of(number, result),
         lambda: _odd_sign(number, result, library),
         lambda: _twice(result, library),
-        lambda: _qualifier(number, source_measure),
+        lambda: _qualifier(number, result, source_measure),
     )
     return next((doubt for check in checks if (doubt := check())), None)
 
@@ -76,7 +77,7 @@ _PERIOD_WORDS = frozenset(
 @lru_cache(maxsize=20_000)
 def terms(text: str) -> frozenset[str]:
     """The words that tell one measure from another: "Net sales" is {net, revenue}."""
-    text, before_tax = _PRETAX.subn(" pretax ", text)
+    text, before_tax = _PRETAX.subn(" pretax ", text.replace("-of-", " of "))
     said = set(re.findall(r"[a-z]+", text.lower()))
     found = words_of(text) | (said & _QUALIFIERS)
     if before_tax:
@@ -117,8 +118,14 @@ def _better_fit(number: MemoNumber, result: Result, library: Library) -> Doubt |
     used = {(place.source, place.row, place.column) for place in result.places}
     names = {terms(place.name) for place in result.places}
     for place in result.places:
+        if _OTHERS.match(place.name) and not place.prose and result.is_direct:
+            said = f"{number.sentence} {number.heading}"
+            if not re.search(r"\b(?:other|others|remaining|rest|remainder)\b", said, re.I):
+                return Doubt("wrong_measure", f'the source calls this "{_short(place.name)}".')
+        if place in result.places[1:] and _is_total(place) and " / " in result.term.text:
+            continue  # "62% of the total": `_base` looks at what a share is divided by
         names_a_row = _names_any(place, claim)
-        for other, theirs_is, mine in _rivals(place, library):
+        for other, theirs_is, mine in _rivals(place, library, "total" in claim):
             theirs, own = terms(theirs_is), terms(mine)
             if (other.source, other.row, other.column) in used or theirs in names:
                 continue
@@ -128,6 +135,12 @@ def _better_fit(number: MemoNumber, result: Result, library: Library) -> Doubt |
                 and (len(result.places) > 1 and theirs - own)
             ):
                 continue  # "Revenue growth" is what the calculation gives
+            if _is_total(place) and other.column == place.column:
+                said = claim if names_a_row else _before(number)
+                fits = _names_component(other, own, said, number.claim)
+                if fits and not _same_value(place, other):
+                    return _better(theirs_is, mine)
+                continue
             fits = _fits_better(theirs, own, claim)
             if not fits and not own & claim and not names_a_row:
                 fits = _fits_better(theirs, own, _before(number))
@@ -137,33 +150,83 @@ def _better_fit(number: MemoNumber, result: Result, library: Library) -> Doubt |
                 unnamed = own and not terms(label) & (claim | _before(number))
                 fits = bool(unnamed and theirs & claim - _QUALIFIERS - {"cash"})
             if fits and not _same_value(place, other):
-                return Doubt(
-                    "wrong_measure",
-                    f'the memo\'s words fit "{_short(theirs_is)}" better, the source figure is '
-                    f'"{_short(mine)}".',
-                )
-    return _another_table(number, result, library)
+                return _better(theirs_is, mine)
+    return _another_sentence(number, result, library) or _another_table(number, result, library)
+
+
+def _another_sentence(number: MemoNumber, result: Result, library: Library) -> Doubt | None:
+    """The memo says "equipment revenue", and the sentence it points to is about services."""
+    if number.formula or not result.is_direct or not result.places[0].prose:
+        return None
+    place = result.places[0]
+    sentences = {o.quote: o for o in _table(place, library) if o.prose and o.quote != place.quote}
+    mine = terms(f"{place.section} {place.quote}")
+    known = frozenset().union(mine, *map(terms, sentences))
+    claim = _claim(number) & known
+    if claim <= mine:
+        return None
+    for quote, other in sentences.items():
+        if other.unit.kind is place.unit.kind and claim & mine and claim <= terms(quote):
+            return _better(quote, place.quote)
+    return None
+
+
+def _better(theirs: str, mine: str) -> Doubt:
+    return Doubt(
+        "wrong_measure",
+        f'the memo\'s words fit "{_short(theirs)}" better, the source figure is "{_short(mine)}".',
+    )
+
+
+_OTHERS = re.compile(r"\s*(?:all )?others?\b", re.I)
+
+
+def _is_total(place: Place) -> bool:
+    """A row that is only called "Total", so that its table or section says of what."""
+    return not place.prose and terms(place.name) == {"total"}
+
+
+def _names_component(other: Place, own: frozenset[str], claim: frozenset[str], words: str) -> bool:
+    """Whether the memo names a part, and not what the whole table adds up.
+
+    In a table of revenues, "revenue" is the total and not "Other revenues".
+    """
+    named = [
+        row
+        for row in dict.fromkeys(other.rows)
+        if terms(row) - own - {"total"} and terms(row) <= claim and not _OTHERS.match(row)
+    ]
+    if _OTHERS.match(other.name):
+        return terms(other.name) <= claim and re.search(r"\bother\b", words, re.I) is not None
+    return named == [other.name]  # "debt and leases" names two parts, so it may mean all
 
 
 def _names_any(place: Place, claim: frozenset[str]) -> bool:
     return any(terms(row) and terms(row) <= claim for row in place.rows)
 
 
-def _rivals(place: Place, library: Library) -> Iterator[tuple[Place, str, str]]:
-    """Figures that differ from this one in one label only: its row, column or section."""
+def _rivals(place: Place, library: Library, total: bool) -> Iterator[tuple[Place, str, str]]:
+    """Figures that differ from this one in one label only: its row, column or section.
+
+    `total` says that the claim is about a total. Then "Total" in a table called "Debt" is a rival.
+    """
     for other in _table(place, library):
         if other.row == place.row and other.column == place.column:
             continue
         if place.prose:
-            if other.prose and other.row == place.row and terms(place.name):
+            same_kind = other.unit.kind is place.unit.kind
+            if other.prose and same_kind and other.row == place.row and terms(place.name):
                 yield other, other.name, place.name
         elif other.prose:
             continue
         elif other.column == place.column and other.heading == place.heading:
             if terms(other.name) - {"total"} == terms(place.name) - {"total"}:
                 yield other, other.section, place.section
+            elif _is_total(place):
+                yield other, other.name, f"{place.name} {place.section or place.title}"
             elif terms(place.name):
-                yield other, other.name, place.name
+                whole = f"{other.name} {other.section or other.title}"
+                yield other, whole if _is_total(other) and total else other.name, place.name
         elif other.row == place.row and terms(place.heading):
             yield other, other.heading, place.heading
 
@@ -264,13 +327,15 @@ def _headless(result: Result) -> Doubt | None:
     return None
 
 
-def _qualifier(number: MemoNumber, source_measure: str) -> Doubt | None:
+def _qualifier(number: MemoNumber, result: Result, source_measure: str) -> Doubt | None:
     """The model's own name for the figure says "operating" and the memo says "net"."""
     ignored = {"total", "average", "current"}
     source = terms(source_measure) & _QUALIFIERS - ignored
     memo = _claim(number) & _QUALIFIERS - ignored
     if not source or not memo or source & memo:
         return None
+    if any(memo & terms(place.name) for place in result.places):
+        return None  # a calculation has more than one name, and the source has the memo's word
     return Doubt(
         "wrong_measure", f'the model calls the source figure "{_short(source_measure)}" itself.'
     )
@@ -279,7 +344,8 @@ def _qualifier(number: MemoNumber, source_measure: str) -> Doubt | None:
 # --- periods ------------------------------------------------------------------
 
 _ELSEWHERE = re.compile(
-    r"\b(?:from|compared|versus|vs|prior|previous|earlier|last|year-ago|against|than|before)\b",
+    r"\b(?:(?<!ranged )(?<!ranging )from|compared|versus|vs|prior|previous|earlier|last|year-ago"
+    r"|against|than|before)\b",
     re.I,
 )
 _NEXT_PART = re.compile(r"[;:(\u2014]|\b(?:compared|versus|vs|from|against|than|while|but)\b", re.I)
@@ -402,6 +468,8 @@ def _dates(number: MemoNumber, result: Result) -> Doubt | None:
     later, earlier = when(first), when(second)
     if later is None or earlier is None or later == earlier:
         return None
+    if later < earlier and number.only_size and not result.term.relative:
+        later, earlier = earlier, later  # "changed by $37 million" is true either way
     if later < earlier:
         return Doubt("definition", "the calculation takes the later figure from the earlier one.")
     months = (later[0] - earlier[0]) * 12 + later[1] - earlier[1]
@@ -409,6 +477,15 @@ def _dates(number: MemoNumber, result: Result) -> Doubt | None:
     if _A_YEAR.search(text) and months > 12:
         return Doubt(
             "definition", "the memo gives growth per year, the calculation gives all of it."
+        )
+    if (stated := _between_years(f"{number.claim} {number.after}")) and stated != {
+        earlier[0],
+        later[0],
+    }:
+        return Doubt(
+            "wrong_period",
+            f"the memo is about {min(stated)} to {max(stated)}, the calculation about "
+            f"{earlier[0]} to {later[0]}.",
         )
     # The words behind the number come first: "10.6% from a year earlier and 3.0% from Q2".
     behind = re.split(r"\d", re.sub(r"\b(?:19|20)\d\d\b", "", number.after))[0]
@@ -420,6 +497,26 @@ def _dates(number: MemoNumber, result: Result) -> Doubt | None:
         "wrong_period_length",
         f'the calculation starts at "{_short(start)}", the memo does not say so.',
     )
+
+
+_TWO_YEARS = re.compile(
+    r"\b((?:19|20)\d\d)\s*(?:to|through|until|versus|vs\.?|over|-|\u2013)\s*(?:FY\s?)?((?:19|20)\d\d)\b",
+    re.I,
+)
+
+
+def _between_years(text: str) -> set[int]:
+    """The two years of "2013 to 2015" or "2014 vs 2013", if the text has one such pair."""
+    pairs = {frozenset(map(int, match.groups())) for match in _TWO_YEARS.finditer(text)}
+    return set(pairs.pop()) if len(pairs) == 1 else set()
+
+
+_SINCE_YEAR = re.compile(
+    r"\b(?:above|below|over|than|from|since|versus|vs\.?|compared (?:with|to))\s+(?:in\s+)?"
+    r"((?:19|20)\d\d)\b",
+    re.I,
+)
+_AT_START = re.compile(r"\b(?:start|beginning|opening)\b", re.I)
 
 
 def _says_since_when(text: str) -> bool:
@@ -440,17 +537,41 @@ def spans(number: MemoNumber, text: str, start: tuple[int, int], months: int) ->
         return months == 12
     if _FROM_QUARTER.search(text):
         return months == 3
+    if (base := _SINCE_YEAR.search(text)) and int(base[1]) != start[0]:
+        return False  # "9.5% above 2014" is not measured from 2013
     if months == 12:
         return True
     named = years_in(f"{number.sentence} {number.heading}")
-    if start[1] == 12:
+    if start[1] == 12 and _AT_START.search(number.sentence):
         named |= {year - 1 for year in named}  # the start of 2011 is the end of 2010
     if start[0] in named and months > 12:
         return True
+    if months == 11 and _AT_START.search(number.sentence):
+        return True  # "Balance at January 1" and "Balance at December 31"
     if months < 12:  # a part of a year, which the memo must name
         said = period_in(f"{number.sentence} {number.heading}")
         return said.is_known and 12 not in said.months
     return False
+
+
+_START_OF = re.compile(r"\b(?:start|beginning) of (?:fiscal )?((?:19|20)\d\d)\b", re.I)
+
+
+def _at_start(number: MemoNumber, result: Result) -> Doubt | None:
+    """ "At the start of 2011" is the end of 2010, if the table has that column."""
+    match = _START_OF.search(number.claim)
+    if not match or not result.is_direct:
+        return None
+    place, year = result.places[0], int(match[1])
+    period = of_place(place)
+    if place.prose or years_in(place.heading) != {year} or period.ends == {1} or period.is_short:
+        return None
+    if not any(years_in(heading) == {year - 1} for heading in place.headings):
+        return None
+    return Doubt(
+        "wrong_period",
+        f"the memo is about the start of {year}, the source figure is for {year}.",
+    )
 
 
 def _one_moment(number: MemoNumber, result: Result) -> Doubt | None:
@@ -506,26 +627,48 @@ def _nearest_year(number: MemoNumber, result: Result, library: Library) -> Doubt
 
 _PLANNED = (
     r"budget(?:ed|s)?|forecast(?:ed|s)?|projected|projections?|target(?:ed|s)?|guidance|outlook"
-    r"|planned|(?<!pension )(?<!benefit )(?<!retirement )(?<!stock )(?<!incentive )(?<!share )"
-    r"plan(?!\s+(?:assets|participants|expenses?|contributions?|obligations?)|s\b)"
+    r"|planned|plan"
+)
+# In a label, "plan" is mostly a name: "Pension plan", "Equity compensation plan information".
+_PLANNED_LABEL = (
+    r"budget(?:ed|s)?|forecast(?:ed)?|projected(?!\s+benefit)|projections?|guidance|outlook"
+    r"|target(?:ed|s)?(?!\s+(?:date|allocation|range))|planned"
+    r"|expect(?:ed|s)?(?!\s+(?:life|term|return|volatility|dividend|credit|benefit|lives))"
+    r"|plan (?:for (?:19|20)\d\d|calls for|called for)"
+    r"|(?:business|annual|operating|financial|long-range) plan(?! (?:assets|of))"
+    r"|(?<!\w )plan(?=\W*(?:(?:FY\s?)?(?:19|20)?\d\d)?\W*(?:$|\|))"
+)
+_FIRST_REPORTED = (
+    r"as (?:first|originally|previously|initially)"
+    r" (?:reported|stated)|before restatement|preliminary"
 )
 _SCENARIOS = {
-    "a plan or budget": _PLANNED,
-    "a figure as first reported": r"as (?:first|originally|previously|initially)"
-    r" (?:reported|stated)|before restatement|preliminary",
+    "a plan or budget": (_PLANNED, _PLANNED_LABEL),
+    "a figure as first reported": (_FIRST_REPORTED, _FIRST_REPORTED),
 }
+_MEASURED_AGAINST = re.compile(
+    r"\b(?:below|above|against|than|short of|versus|vs|compared|missed|beat|exceed\w*|ahead of)\b",
+    re.I,
+)
 
 
 def _scenario(number: MemoNumber, result: Result) -> Doubt | None:
-    memo = f"{number.sentence} {number.heading}"
-    for name, pattern in _SCENARIOS.items():
+    # "Revenue was $440 million, short of the plan": the plan is another figure.
+    before = number.sentence[: max(0, number.sentence.find(number.text))]
+    memo = f"{number.claim} {number.heading}"
+    if not _MEASURED_AGAINST.search(before):
+        memo = f"{before} {memo}"
+    for name, (pattern, pattern_in_label) in _SCENARIOS.items():
         words = re.compile(rf"\b(?:{pattern})\b", re.I)
+        marked = re.compile(rf"(?<![\w-])(?:{pattern_in_label})(?![\w-])", re.I)
         for place in result.places:
-            label = place.quote if place.prose else f"{place.section} {place.name} {place.heading}"
-            if words.search(label) and not words.search(memo):
+            # In a sentence, only the words next to the figure are about it.
+            parts = (place.name,) if place.prose else (place.section, place.name, place.heading)
+            label = " | ".join(parts)
+            if marked.search(label) and not words.search(memo):
                 return Doubt("wrong_measure", f"the source gives {name}, the memo does not say so.")
             actual = re.search(r"\bactuals?\b", place.heading, re.I)
-            if actual and words.search(number.claim) and not words.search(label):
+            if actual and words.search(number.claim) and not marked.search(label):
                 return Doubt("wrong_measure", f"the memo gives {name}, the source an actual one.")
     return None
 
@@ -542,7 +685,7 @@ _MOVED_BY = re.compile(
 )
 _MOVE_AFTER = re.compile(
     r"\s*(?:(?!of|in|on|to|and|from|as|while|with|for|by)[\w-]+\s+){0,2}"
-    r"(?:increase|decrease|decline|growth|rise|drop|fall|higher|lower)\b",
+    r"(?:increase|decrease|decline|growth|rise|drop|fall(?! due)|higher|lower)\b",
     re.I,
 )
 # A row that is itself a movement: "Repayment of debt" is by how much the debt fell.
@@ -555,6 +698,7 @@ _FLOW = re.compile(
 )
 _SAYS_CHANGE = re.compile(
     rf"\b(?:{_ANY_MOVE}|difference|gap|spread|swing|variance|add(?:s|ed)|additional|extra|more|less"
+    r"|total return|returned"
     r"|fewer|than|between|expansion|contraction|delta|net)\b|[+\u0394]",
     re.I,
 )
@@ -569,22 +713,37 @@ def _kind(number: MemoNumber, result: Result) -> Doubt | None:
     moved = bool(_MOVED_BY.search(before)) and not number.labels
     moved = moved or (not number.labels and _MOVE_AFTER.match(number.after) is not None)
     labels = " ".join(
-        f"{place.section} {place.name} {place.heading} {place.quote}" for place in result.places
+        place.name if place.prose else f"{place.section} {place.name} {place.heading}"
+        for place in result.places
     )
     if moved and not result.term.is_change and not _FLOW.search(labels):
         return Doubt("definition", "the memo gives a change, the source figure is not one.")
     share = number.unit.kind in PERCENT_KINDS and re.match(
         r"\s*of\s+(?!growth|the (?:growth|increase|decline|rise|change))", number.after, re.I
     )
-    if share and result.term.is_change:
-        return Doubt("definition", "the memo gives a share, the calculation gives a change.")
+    stated_move = result.is_direct and result.places[0].prose and result.places[0].direction
+    if share and (result.term.is_change or stated_move in (Direction.UP, Direction.DOWN)):
+        return Doubt("definition", "the memo gives a share, the source gives a change.")
     if result.term.is_change and result.term.years is None and result.is_movement:
         near = number.claim
         if not _STATED.search(near):
             near = f"{number.sentence} {number.heading}"
-        if not _SAYS_CHANGE.search(near) and number.direction is None and not number.is_level:
+        silent = number.direction is None and not number.is_level
+        if silent and not _SAYS_CHANGE.search(near) and not _compares_columns(number, result):
             return Doubt("definition", "the calculation gives a change, the memo a level.")
     return None
+
+
+def _compares_columns(number: MemoNumber, result: Result) -> bool:
+    """Whether a difference is between two measures: fair value less carrying value.
+
+    Not if the memo gives it the name of one of the two.
+    """
+    if any(period_in(p.heading).is_known or years_in(p.heading) for p in result.places):
+        return False
+    names = [set(re.findall(r"[a-z]{3,}", place.heading.lower())) for place in result.places]
+    said = set(re.findall(r"[a-z]{3,}", number.claim.lower()))
+    return len(names) == 2 and all(names) and not any(name <= said for name in names)
 
 
 _MOVED_TO = re.compile(

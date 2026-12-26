@@ -4,16 +4,19 @@ Only code can object then. `fixtures/careless.json` holds memos that are wrong i
 with a reply that points to the place where the wrong number comes from.
 """
 
+import itertools
 import json
 import re
 import time
 from collections import Counter
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from statements import STATEMENTS
+from ordinary import ORDINARY
+from statements import STATEMENTS, growth
 from test_check import entry, make_library, outcome
 from veriquant import report
 from veriquant.check import Check, answers_from, judge
@@ -136,6 +139,42 @@ def test_true_statements_are_still_proven(tmp_path: Path) -> None:
     assert found.total() == 115
     assert found["wrong"] == 0
     assert found["proven"] >= 105
+
+
+@pytest.mark.parametrize(("files", "memo", "calculations", "is_true"), ORDINARY)
+def test_ordinary_text(
+    tmp_path: Path, files: dict[str, str], memo: str, calculations: list[str], is_true: bool
+) -> None:
+    done = careless(memo, make_library(tmp_path, **files), calculations)
+    assert len(done.results) == len(calculations)
+    proven = [outcome(result)[0] == "proven" for result in done.results]
+    reasons = [(result.number.text, result.reason) for result in done.results]
+    assert all(proven) is is_true, reasons
+
+
+def test_a_change_must_cover_the_years_of_its_row(tmp_path: Path) -> None:
+    """Every pair of years, for a table row that says "2013 to 2015"."""
+    years = "USD in millions,2007,2013,2014,2015\nNet sales,300.0,412.6,431.0,452.0\n"
+    library = make_library(tmp_path, page=years)
+    cells = [Decimal(value) for value in ("300.0", "412.6", "431.0", "452.0")]
+    proven = []
+    for old, new in itertools.permutations(range(4), 2):
+        change = (cells[new] / cells[old] - 1) * 100
+        row = f"| Net sales | 2013 to 2015 | {change:.1f}% |"
+        memo = f"| Item | Period | Change |\n|---|---|---|\n{row}"
+        done = careless(memo, library, [growth(f"A1.{new + 1}", f"A1.{old + 1}")])
+        proven += [(old, new)] * report.all_proven(done)
+    assert proven == [(1, 3)]
+
+
+def test_basic_earnings_per_share_get_a_note(tmp_path: Path) -> None:
+    (result,) = run_case("v08-basic-eps-silent", tmp_path).results
+    assert "basic" in result.note
+
+
+def test_dollars_without_a_unit_in_the_source_get_a_note(tmp_path: Path) -> None:
+    (result,) = run_case("u09-cents-price-no-unit", tmp_path).results
+    assert "does not state its unit" in result.note
 
 
 def test_a_neighbours_number_is_not_proven(tmp_path: Path) -> None:

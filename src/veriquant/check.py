@@ -511,6 +511,8 @@ def _with_assumed_units(
         # A memo that says "294,000 sites" gives no unit to go by either.
         if result.code != "unit_unknown" or not (unit.currency or unit.scale) or not result.answer:
             continue
+        if unit.kind is Kind.PER_SHARE:
+            continue  # "$1.96 per share" says nothing about a table in millions
         keys = _without_unit(result.answer, library)
         if scale := _implied_scale(result.number, result.answer, keys, library):
             for key in keys:
@@ -576,7 +578,7 @@ def _implied_scale(
     """The one unit that makes a calculation give the memo's number, or None."""
     used = [p for a in ADDRESS.findall(answer.calculation) if (p := library.find(a))]
     stated = {place.unit.scale for place in used} - {None}
-    fitting = []
+    fitting, sure = [], []
     for scale in SCALES.values() if keys else ():
         # "$2,410 per share" would otherwise prove that the shares are in thousands.
         if stated and scale not in stated:
@@ -590,6 +592,9 @@ def _implied_scale(
         off = ("mismatch", "wrong_unit", "last_digit", "unit_unknown", "not_comparable")
         if outcome.code not in off:
             fitting.append(scale)
+            if outcome.agrees:
+                sure.append(scale)  # "up to $212 million" allows $0.2 million, but means 212
+    fitting = sure if len(sure) == 1 else fitting
     return fitting[0] if len(fitting) == 1 else None
 
 
@@ -598,6 +603,18 @@ def _lines_of(results: Sequence[CheckResult]) -> str:
 
 
 def _judge(number: MemoNumber, answer: Answer | Missing, library: Library) -> CheckResult:
+    """Judge a number by its own words and, in a table, by the other cells of its row."""
+    if not number.row:
+        return _judge_words(number, answer, library)
+    whole = replace(
+        number,
+        claim=f"{number.row}; {number.claim}",
+        sentence=f"{number.row}; {number.sentence}",
+    )
+    return replace(_judge_words(whole, answer, library), number=number)
+
+
+def _judge_words(number: MemoNumber, answer: Answer | Missing, library: Library) -> CheckResult:
     unproven = CheckResult(number, Finding.CANT_PROVE)
     if number.value is None:
         reason = f"code cannot read this number: {number.problem}."
@@ -655,7 +672,14 @@ def _note(number: MemoNumber, answer: Answer, result: Result, library: Library) 
     if any(place.prose and _copies(number, place) for place in result.places):
         notes.append("the source has the memo's sentence word for word, so one may copy the other.")
     if no_unit_stated(number, result):
-        notes.append("neither the memo nor the source states a unit.")
+        notes.append(
+            "the source does not state its unit."
+            if number.unit.currency
+            else "neither the memo nor the source states a unit."
+        )
+    basic = any(re.match(r"\W*basic\b", place.name, re.I) for place in result.places)
+    if basic and not re.search(r"\bbasic\b", number.sentence, re.I):
+        notes.append('the source says "basic", the memo does not.')
     return " ".join(notes)
 
 

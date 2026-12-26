@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from veriquant.calculate import Result
 from veriquant.memo import MemoNumber
-from veriquant.periods import when, years_back
+from veriquant.periods import when, without_base, years_back
 from veriquant.source import Place, years_in
 from veriquant.units import Kind
 
@@ -32,10 +32,11 @@ _QUALIFIERS = {
     "diluted": r"diluted",
     "basic": r"basic",
     "gross": r"gross",
-    "operating": r"operating",
+    "operating": r"operating|(?:provided by|used (?:in|by)|from) operations",
     "continuing": r"continuing",
     "recurring": r"(?:non-?)?recurring",
     "before tax": r"before (?:income )?tax(?:es)?|pre-?tax",
+    "net of tax": r"net[- ]of[- ](?:income[- ])?tax(?:es)?|after[- ]tax",
 }
 # In the source's label, these matter even if the memo is silent about them. The others are often
 # left out in good faith: "EPS" for "diluted EPS".
@@ -137,6 +138,13 @@ _YEAR_LIST = re.compile(
 )
 
 
+_ITS_YEAR = re.compile(
+    r"\s*(?:in|for|during|at(?: the)? (?:end of|year-end)|at year-end)\s+(?:fiscal\s+)?"
+    r"((?:19|20)\d\d)\b(?!\s*(?:to|and|-|\u2013|,\s*(?:19|20)\d\d))",
+    re.I,
+)
+
+
 def _own_years(number: MemoNumber, direct: bool) -> set[int]:
     """The years that the words of this very figure name, or its table cell, or its heading."""
     if number.listed_year:
@@ -148,6 +156,11 @@ def _own_years(number: MemoNumber, direct: bool) -> set[int]:
         return {next(iter(base)) - back} if len(base) == 1 else set()
     if (listed := _YEAR_LIST.search(number.after)) and not years_in(number.after[: listed.start()]):
         return years_in(listed[0])  # "$5, $4 and $3 million in 2015, 2014 and 2013"
+    before = number.claim[: max(0, number.claim.find(number.text))]
+    if theirs := re.search(r"\b((?:19|20)\d\d)['\u2019]s\s+(?:[a-z]+\s+){0,2}$", before):
+        return {int(theirs[1])}  # "against 2013's $3.6 billion"
+    if (its := _ITS_YEAR.match(number.after)) and not number.formula:
+        return {int(its[1])}  # "$4.3 billion in 2014, against $3.6 billion in 2013"
     if said := years_in(_LIMIT.sub(" ", number.claim)):
         # "In 2024, up from 2016, revenue was": the comparison does not count.
         return (plain_years(number.claim) or said) if len(said) > 1 else said
@@ -178,6 +191,8 @@ def _source_years(said: set[int], result: Result) -> set[int]:
             found.add(at[0])  # "compared with $412.6 million the year before"
             continue
         texts = (place.heading, place.name, place.quote)
+        if place.prose:
+            texts = tuple(map(without_base, texts))
         found |= next(
             (years for text in texts if (years := years_in(_LIMIT.sub(" ", text)))), set()
         )
@@ -373,6 +388,59 @@ _COLUMN_KINDS = frozenset(
 )
 
 
+# Headings made of these words only say what is measured: "Interest rate", "Asset fair value".
+_MEASURES = frozenset(
+    {"rate", "price", "interest", "asset", "liability", "income", "cost", "revenue", "yield"}
+    | {
+        "fair",
+        "carrying",
+        "book",
+        "notional",
+        "principal",
+        "share",
+        "security",
+        "number",
+        "maturity",
+    }
+    | {"unit", "effective", "weighted-average", "outstanding", "gain", "loss", "exercise", "market"}
+    | {
+        "approximate",
+        "paid",
+        "purchased",
+        "term",
+        "life",
+        "cash",
+        "equity",
+        "debt",
+        "tax",
+        "dollar",
+    }
+)
+_BENCHMARK = re.compile(
+    r"\b(?:index|peers?|s&p|composite|russell|nasdaq|dow jones|industry)\b", re.I
+)
+
+
+def _is_no_part(place: Place, others: Sequence[str]) -> bool:
+    """Whether a column is a measure or the company itself, and not one part of the business."""
+    if words_of(place.heading) <= _MEASURES:
+        return True
+    # A table of stock returns has a column for the company next to those for an index.
+    return any(map(_BENCHMARK.search, others)) and not _BENCHMARK.search(place.heading)
+
+
+_INVESTED = re.compile(r"\b(?:returns?|returned|worth|invest\w*)\b", re.I)
+
+
+def _is_own_return(number: MemoNumber, result: Result) -> bool:
+    """Whether the memo gives the company's return, from its row or column among indexes."""
+    return _INVESTED.search(number.sentence) is not None and all(
+        not _BENCHMARK.search(f"{place.name} {place.heading} {number.claim}")
+        and any(map(_BENCHMARK.search, (*place.headings, *place.rows)))
+        for place in result.places
+    )
+
+
 def _part(number: MemoNumber, result: Result) -> Doubt | None:
     """A column for one part, next to a column for the whole, that the memo does not name."""
     memo = f"{number.sentence} {number.heading} {_sentence_before(number)}"
@@ -383,6 +451,8 @@ def _part(number: MemoNumber, result: Result) -> Doubt | None:
         parts = [words for heading in others if (words := words_of(heading) - _COLUMN_KINDS)]
         whole = re.search(rf"\b(?:{_WHOLE}|{_TIMES})\b", place.heading, re.I)
         divided = named and any(part != named for part in parts) and not whole
+        if divided and _is_no_part(place, others):
+            divided = False
         if divided and not is_named(place.heading, memo):
             return Doubt("wrong_scope", f'the source gives it only for "{place.heading}".')
         if not any(re.match(rf"\s*(?:{_WHOLE})\b", heading, re.I) for heading in others):
@@ -402,7 +472,11 @@ def _qualifiers(number: MemoNumber, result: Result) -> Doubt | None:
     everything = " ".join(place.description for place in result.places)
     # Checked against the words next to the number, because a sentence may cover two measures.
     for name, pattern in _QUALIFIERS.items():
-        if _has(pattern, number.claim) and not _has(pattern, everything):
+        in_source = rf"(?:weighted[- ])?(?:{pattern})" if name == "average" else pattern
+        if _has(pattern, number.claim) and not _has(in_source, everything):
+            rows = {row for place in result.places for row in place.rows}
+            if name == "net of tax" and not any(_has(pattern, row) for row in rows):
+                continue  # "after-tax profit" for a row called "Net income"
             if name == "average" and re.search(r" [+/] ", result.term.text):
                 continue  # an average the calculation makes
             if number.formula or _is_about_another_row(pattern, number, result):
@@ -435,6 +509,8 @@ def _title_averages(place: Place, memo: str) -> bool:
 
     "Average balances" covers every row. "Revenue and average headcount" does not cover revenue.
     """
+    if any(_has(_QUALIFIERS["average"], name) for name in (*place.rows, *place.headings)):
+        return False  # the rows that are averages say so
     phrases = re.findall(
         rf"\b(?:{_QUALIFIERS['average']}|averages)(?!\w)([^,;.(|\n]*)", place.title, re.I
     )
@@ -574,6 +650,8 @@ def _names(number: MemoNumber, result: Result) -> Doubt | None:
     else:
         said = _said_names(number, result)
     names = [name for name in _different_names(result.places) if _name_words(name)]
+    if _is_own_return(number, result):
+        return None
     if (free_cash := _is_free_cash_flow(number, result)) is not None and len(names) > 1:
         reason = f"it is unclear whether {_and(names)} give free cash flow for that year."
         return None if free_cash else Doubt("definition", reason)
@@ -669,7 +747,13 @@ def _table_names(number: MemoNumber, said: set[str], result: Result) -> Doubt | 
     """For a row that is only called "Total": whether the table is about something else."""
     for place in result.places:
         own = words_of(f"{place.section} {place.title}") - {"usd", "dollar", "table"}
+        if not place.name.strip() or years_in(place.name):
+            own |= words_of(place.heading)  # "October 2013" says when, the column says what
         if own & said:
+            continue
+        dollars = number.unit.scale in (None, 1) and _has("per share|eps", number.sentence)
+        per_share = number.unit.kind is Kind.PER_SHARE or dollars
+        if per_share and re.match(r"(?:basic|diluted)\b", place.name, re.I):
             continue
         # Next to "Equity" and "Debt", "Total" is not what the memo calls equity.
         here = words_of(number.sentence)

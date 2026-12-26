@@ -137,8 +137,13 @@ def _is_note(rest: str, number: str) -> bool:
 # --- tables -------------------------------------------------------------------
 
 
-def _names_shares(name: str, section: str, title: str) -> bool:
+_NUMBER_OF = re.compile(r"\bnumber of (?:\w+ )?(?:shares|securities|options|units|awards)\b", re.I)
+
+
+def _names_shares(name: str, section: str, title: str, heading: str) -> bool:
     """Whether a row counts shares, also as "Average shares outstanding > Diluted"."""
+    if _NUMBER_OF.search(heading) or re.fullmatch(r"\W*shares\W*", heading, re.I):
+        return True
     if re.search(r"\bshares\b", name, re.I):
         return True
     if not section and re.match(r"\s*(?:basic|diluted)\b", name, re.I):
@@ -201,7 +206,7 @@ class Place:
     @property
     def counts_shares(self) -> bool:
         money = self.unit.kind is not Kind.AMOUNT or self.unit.currency
-        return not money and _names_shares(self.name, self.section, self.title)
+        return not money and _names_shares(self.name, self.section, self.title, self.heading)
 
     @property
     def full_name(self) -> str:
@@ -344,7 +349,7 @@ class Source:
             table = None if currency_in(self.title) else self.stated_scale or self.default_scale
             return Unit(kind, None, stated or (1 if table in (None, 1) else None))
         # Shares are often counted in another unit than the money around them.
-        shares = _names_shares(row.name, row.section, self.title) and not cell.currency
+        shares = _names_shares(row.name, row.section, self.title, heading) and not cell.currency
         if shares and not stated and self.stated_scale and currency_in(self.title):
             return Unit(kind, None, None)
         if stated:

@@ -87,7 +87,16 @@ class MemoNumber:
     is_paired: bool = False  # "from $4 million to $5 million": the memo gives both ends
     moved_from: int | None = None  # where in the memo the other end stands
     clash: str = ""  # the memo contradicts itself: "rose from $5 million to $4 million"
+    row: str = ""  # in a table: the row's other cells that give no amount, such as its period
     listed_year: int | None = None  # 2023 for the $4 in "$5 and $4 million in 2024 and 2023"
+
+    @property
+    def only_size(self) -> bool:
+        """ "Changed by $5 million" says how much, and not which way."""
+        moved = re.search(r"\b(?:chang(?:e|es|ed)|moved|swung|swing)\b", self.claim, re.I)
+        denied = re.search(r"\b(?:not|never|no|without)\b|n't", self.claim, re.I)
+        positive = self.value is not None and self.value >= 0 and not self.sign_unclear
+        return bool(self.direction is Direction.UNCLEAR and moved and positive and not denied)
 
 
 @dataclass(frozen=True)
@@ -475,6 +484,7 @@ class _Block:
     end: int
     kind: str  # "text", "heading", "list", "cell" or "label" (a table's names and headings)
     labels: tuple[str, ...] = ()  # for a cell: row name, column heading, top-left cell
+    row: str = ""  # for a cell: the words of the other cells in its row
 
 
 _LEAD = 800
@@ -601,12 +611,20 @@ def _table(text: str, rows: list[tuple[int, int]]) -> Iterator[_Block]:
     corner = read(headings[0]) if headings else ""
     for row in rows[1:]:
         columns = cells(*row)
+        words = [read(span) for span in columns]
+        about = [cell if _is_about(cell) else "" for cell in words]
         for column, span in enumerate(columns):
             if column == 0:
                 yield _Block(*span, "label")
                 continue
             heading = read(headings[column]) if column < len(headings) else ""
-            yield _Block(*span, "cell", (read(columns[0]), heading, corner))
+            beside = "; ".join(cell for cell in (*about[1:column], *about[column + 1 :]) if cell)
+            yield _Block(*span, "cell", (words[0], heading, corner), beside)
+
+
+def _is_about(cell: str) -> bool:
+    """Whether a cell says what its row is about, such as "2013 to 2015", and gives no amount."""
+    return bool(cell) and all(span.skip for span in _spans(cell, _Block(0, len(cell), "text")))
 
 
 # --- numbers in a block -------------------------------------------------------
@@ -639,6 +657,7 @@ def _read_block(text: str, block: _Block) -> list[MemoNumber]:
             start=block.start + span.start,
             end=block.start + span.end,
             labels=block.labels,
+            row=block.row,
             formula="yes" if span.in_formula else "",
             in_working=span.in_formula and block.kind == "cell",
         )
@@ -904,6 +923,13 @@ def _clause_before(before: str) -> str:
     return before[ends[-1] :] if ends else before
 
 
+_BEYOND_YEAR = re.compile(
+    rf"\s+(above|below)\s+(?:(?:the|its|that|of|in|fiscal|level|figure)\s+){{0,4}}"
+    rf"(?:{_YEAR}\b|(?:prior|previous|preceding) year)",
+    re.I,
+)
+
+
 def _direction(before: str, after: str, span: _Span, amounts: list[_Span]) -> Direction | None:
     """Whether the words around a number say up or down."""
     clause = _clause_before(before)
@@ -925,6 +951,8 @@ def _direction(before: str, after: str, span: _Span, amounts: list[_Span]) -> Di
         reach = range(span.end, span.end + ahead.end())
         if later and any(amount.start in reach for amount in amounts):
             later = None
+    if beyond := _BEYOND_YEAR.match(after):  # "58% above 2010"
+        later = later or (Direction.UP if beyond[1].lower() == "above" else Direction.DOWN)
     if earlier and later and earlier is not later:
         return Direction.UNCLEAR
     return later or earlier
@@ -983,7 +1011,9 @@ def _pair(numbers: list[MemoNumber], words: str, block: _Block) -> list[MemoNumb
         lead = _clause_before(_before(words, first.start - block.start))
         if _FROM_TO.fullmatch(between) and re.search(r"\bfrom\s+(?:\w+\s+){0,2}$", lead, re.I):
             start, end, verb = first, second, lead
-        elif (back := _TO_FROM.fullmatch(between)) and (back["move"] or first.is_level):
+        elif (back := _TO_FROM.fullmatch(between)) and (
+            _DIRECTION.fullmatch(back["move"]) if back["move"] else first.is_level
+        ):
             start, end, verb = second, first, back["move"] or lead
         else:
             continue

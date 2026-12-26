@@ -62,6 +62,21 @@ class Period:
         return next(iter(ends)) if len(ends) == 1 else None
 
 
+_BASE_YEAR = re.compile(
+    r"\b(?:from|over|versus|vs\.?|than|above|below|on|compared (?:with|to)|against)\s+(?:in\s+)?"
+    r"(?:fiscal\s+)?(?:19|20)\d\d\b",
+    re.I,
+)
+
+
+def without_base(text: str) -> str:
+    """Leave out the year that a change is measured from: "up 6.4% from 2013" is not about 2013.
+
+    "from $14 million in 2013" is.
+    """
+    return _BASE_YEAR.sub(" ", text)
+
+
 def period_in(text: str) -> Period:
     text = _A_FRACTION.sub(" ", text)
     quarters = {int(m[1] or m[2] or _ORDINALS[m[3].lower()]) for m in _QUARTER.finditer(text)}
@@ -134,6 +149,8 @@ def years_back(text: str) -> int | None:
 def when(place: Place) -> tuple[int, int] | None:
     """The year and month in which the period of a figure ends."""
     texts = (place.name, place.quote) if place.prose else (place.heading, place.name, place.title)
+    if place.prose:
+        texts = tuple(map(without_base, texts))
     years = next((found for text in texts if (found := years_in(text))), set())
     if len(years) != 1:
         return None
