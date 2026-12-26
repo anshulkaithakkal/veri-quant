@@ -136,7 +136,10 @@ class Row:
 
 @dataclass(frozen=True)
 class Place:
-    """One cell with everything needed to name it and to read its unit."""
+    """One figure in a source, with everything the source says about it.
+
+    In a text file, `row` is the line and `column` counts the figures on that line.
+    """
 
     source: str
     row: int
@@ -147,6 +150,15 @@ class Place:
     line: int
     cell: Cell
     unit: Unit
+    title: str = ""  # what stands above the table
+    quote: str = ""  # in a text file: the sentence or table line
+    direction: str | None = None  # in a text file: "up" for the 5% in "rose 5%"
+
+    @property
+    def description(self) -> str:
+        """All the words the source uses for this figure."""
+        parts = (self.title, self.section, self.name, self.heading, self.quote)
+        return " | ".join(part for part in parts if part)
 
     @property
     def full_name(self) -> str:
@@ -199,6 +211,7 @@ class Source:
             found.line,
             cell,
             self._unit(cell, found, heading),
+            self.title,
         )
 
     def places(self) -> Iterator[Place]:
@@ -207,6 +220,27 @@ class Source:
             for c, cell in enumerate(row.cells, 1):
                 if cell.value is not None and (place := self.at(r, c)):
                     yield place
+
+    def render(self, letter: str) -> str:
+        """The table with an address for every cell: ".2" in row "A5" is cell "A5.2"."""
+        rows = []
+        if self.title:
+            rows.append(f"Title: {_one_line(self.title)}")
+        width = max(len(row.cells) for row in self.rows)
+        headings = [_one_line(heading) for heading in self.headings] + [""] * width
+        columns = " | ".join(
+            f".{c} = {headings[c - 1] or 'no heading'}" for c in range(1, width + 1)
+        )
+        rows.append(f"Columns: {columns}")
+        for number, row in enumerate(self.rows, 1):
+            name = " > ".join(part for part in (row.section, row.name or "no name") if part)
+            cells = [
+                f".{c} {_one_line(cell.raw)}"
+                for c, cell in enumerate(row.cells, 1)
+                if not cell.empty
+            ]
+            rows.append(" | ".join([f"{letter}{number} {_one_line(name)}", *cells]))
+        return "\n".join(rows)
 
     def _unit(self, cell: Cell, row: Row, heading: str) -> Unit:
         labels = (row.name, row.section, heading)
@@ -238,6 +272,10 @@ class Source:
         return Unit(kind, currency, self.default_scale, text)
 
 
+def _one_line(text: str) -> str:
+    return " ".join(text.split())
+
+
 def _first(find: Callable[[str], T | None], labels: Sequence[str]) -> T | None:
     return next((found for label in labels if (found := find(label)) is not None), None)
 
@@ -245,7 +283,7 @@ def _first(find: Callable[[str], T | None], labels: Sequence[str]) -> T | None:
 def read_source(path: Path, name: str | None = None, units: str | None = None) -> Source:
     """Read a CSV table. `units` is used only where the table states no unit."""
     data = path.read_bytes()
-    lines = _lines(_decode(data, path), path)
+    lines = _lines(decode(data, path), path)
     title, headings, body = _split(lines, path)
     rows = []
     section = ""
@@ -270,15 +308,9 @@ def read_source(path: Path, name: str | None = None, units: str | None = None) -
     )
 
 
-def check_names(sources: Sequence[Source]) -> None:
-    names = [source.name for source in sources]
-    if twice := sorted({name for name in names if names.count(name) > 1}):
-        raise ValueError(f"two sources are called {twice[0]}: name them with NAME=FILE")
-
-
-def _decode(data: bytes, path: Path) -> str:
+def decode(data: bytes, path: Path) -> str:
     if data.startswith((b"\xff\xfe", b"\xfe\xff")) or b"\0" in data:
-        raise ValueError(f"{path} is not a plain CSV file: save it as CSV (UTF-8)")
+        raise ValueError(f"{path} is not a plain text file: save it as UTF-8")
     try:
         return data.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -286,7 +318,7 @@ def _decode(data: bytes, path: Path) -> str:
     try:
         return data.decode("cp1252")  # what Excel on Windows writes
     except UnicodeDecodeError as error:
-        raise ValueError(f"{path}: cannot read the text, save it as CSV (UTF-8)") from error
+        raise ValueError(f"{path}: cannot read the text, save it as UTF-8") from error
 
 
 def _lines(text: str, path: Path) -> list[tuple[int, list[str]]]:

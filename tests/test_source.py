@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from veriquant.source import Source, check_names, read_cell, read_source
+from veriquant.source import Source, read_cell, read_source
 from veriquant.units import Kind, currency_in, kind_in, money, same_currency, scale_in
 
 INCOME = """\
@@ -308,7 +308,7 @@ def test_a_cell_over_two_lines_keeps_the_line_numbers(tmp_path: Path) -> None:
         (b"Item;2024;2023\nRevenue;431,0;412,6\n", "not separated by commas"),
         (b"Item,2024\n", "no rows with figures"),
         (b'Item,2024\n"Revenue,5\nCosts,4\n', "line 2"),
-        ("Item,2024\nRevenue,5\n".encode("utf-16"), "save it as CSV"),
+        ("Item,2024\nRevenue,5\n".encode("utf-16"), "save it as UTF-8"),
         (b"Item,2024\nRev\x81enue,5\n", "cannot read the text"),
     ],
 )
@@ -317,10 +317,3 @@ def test_files_that_cannot_be_read(tmp_path: Path, data: bytes, message: str) ->
     path.write_bytes(data)
     with pytest.raises(ValueError, match=message):
         read_source(path)
-
-
-def test_two_sources_need_two_names(tmp_path: Path) -> None:
-    first = table(tmp_path, INCOME)
-    with pytest.raises(ValueError, match="two sources are called income"):
-        check_names([first, first])
-    check_names([first])

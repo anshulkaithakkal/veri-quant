@@ -67,7 +67,8 @@ class MemoNumber:
     sign_unclear: bool = False  # "(94)" in a sentence: a negative, or an aside?
     hedge: Hedge | None = None
     direction: Direction | None = None
-    heading: str = ""  # the memo heading above it
+    heading: str = ""  # the heading above it
+    labels: tuple[str, ...] = ()  # in a table: row name, column heading, top-left cell
     may_be_forecast: bool = False
     start: int = 0
     end: int = 0
@@ -354,9 +355,11 @@ def _blocks(text: str) -> Iterator[_Block]:
     kind = "text"
     index = 0
 
+    def has_bar(at: int) -> bool:
+        return at < len(lines) and "|" in text[slice(*lines[at])]
+
     def is_rule(at: int) -> bool:
-        line = text[slice(*lines[at])] if at < len(lines) else ""
-        return "|" in line and _TABLE_RULE.fullmatch(line) is not None
+        return has_bar(at) and _TABLE_RULE.fullmatch(text[slice(*lines[at])]) is not None
 
     while index < len(lines):
         start, end = lines[index]
@@ -365,16 +368,18 @@ def _blocks(text: str) -> Iterator[_Block]:
         if listed and listed[1] and open_from is not None and kind == "text":
             # A sentence can wrap at a number: "... which cost\n412. Net income ...".
             listed = listed if listed[1] == "1" else None
-        table = "|" in line and is_rule(index + 1)
+        # Text copied out of a report often lacks the "|---|" line below the headings.
+        table = has_bar(index) and has_bar(index + 1) and not is_rule(index)
         starts_new = bool(listed) or table or _HEADING_LINE.match(line) or not line.strip()
         if starts_new and open_from is not None:
             yield _Block(open_from, lines[index - 1][1], kind)
             open_from = None
         if table:
-            rows = index + 2
-            while rows < len(lines) and "|" in text[slice(*lines[rows])]:
+            rows = index + 1
+            while has_bar(rows):
                 rows += 1
-            yield from _table(text, [lines[index], *lines[index + 2 : rows]])
+            first = index + 2 if is_rule(index + 1) else index + 1
+            yield from _table(text, [lines[index], *lines[first:rows]])
             index = rows
             continue
         if _HEADING_LINE.match(line):
@@ -444,6 +449,7 @@ def _read_block(text: str, block: _Block) -> list[MemoNumber]:
             skip=span.skip,
             start=block.start + span.start,
             end=block.start + span.end,
+            labels=block.labels,
         )
         if span.skip is None:
             number = _read_amount(number, words, span, block, amounts)
