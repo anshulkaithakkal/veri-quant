@@ -46,6 +46,16 @@ To see a result without any AI, run `veriquant check --example`. It uses a reply
 Anthropic, like any file it reads, and the check counts toward your plan's usage. Nothing goes to us.
 Do not use files you are not allowed to share.
 
+## After an edit
+
+Change the report or the workbook as you like, then ask Claude to check it again. Only the numbers that
+the edit may have changed go back to the AI: those in the edited sentence and the ones next to it, under
+a changed heading, in a changed table, or taken from a changed cell. The result starts with them.
+
+Every other number keeps its earlier answer, and code compares it with the files again. If a row, column
+or title of a source changes, everything is asked again. Rankings such as "the highest" are always asked again.
+Without Claude Code, run `veriquant check --again FOLDER` with the folder of the last check.
+
 ## How it works
 
 1. Code finds every number in the report and gives every number in the sources an address.

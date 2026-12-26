@@ -11,8 +11,10 @@ from collections.abc import Hashable
 
 from veriquant.check import Answer, Answers, judge
 from veriquant.claims import Finding
-from veriquant.library import ADDRESS, AnySource, Library, TextSource
+from veriquant.library import ADDRESS, AnySource, Library, TextSource, plain
+from veriquant.match import terms
 from veriquant.memo import contexts, read_memo
+from veriquant.source import Row
 
 # A figure anywhere in the sources can break a record or a streak, so no cell settles these.
 _RANKED = re.compile(
@@ -27,12 +29,21 @@ def still_valid(
     old_memo: str, old_library: Library, answers: Answers, memo: str, library: Library
 ) -> dict[int, Answer]:
     """The earlier answers that can stay, by the id that their number has now."""
-    if [_shape(source) for source in old_library.sources] != [
-        _shape(source) for source in library.sources
-    ]:
-        return {}  # with another row, column or title, another figure may fit better
     before, now = contexts(read_memo(old_memo)), contexts(read_memo(memo))
+    pairs = list(zip(old_library.sources, library.sources, strict=False))
+    if len(old_library.sources) != len(library.sources) or any(
+        type(old) is not type(new)
+        or old.name != new.name
+        or (isinstance(old, TextSource) and _shape(old) != _shape(new))
+        for old, new in pairs
+    ):
+        return {}  # the addresses may mean something else, or a text says something else
+    reshaped = {new.name for old, new in pairs if _shape(old) != _shape(new)}
+    # A new row or title in one table may fit a number that was found in another.
+    added = [_labels(new) - _labels(old) for old, new in pairs]
+    new_words = terms(" ".join(label for labels in added for label in labels))
     same_sources = [s.sha256 for s in old_library.sources] == [s.sha256 for s in library.sources]
+    moved = _changed_rows(old_library, library)
     proven = {
         result.number.id
         for result in judge(old_memo, old_library, answers).results
@@ -51,7 +62,10 @@ def still_valid(
             # What was not proven may be right with the new figures, wherever they are.
             if not same_sources and old not in proven:
                 continue
-            if _same_figures(answer, old_library, library):
+            around = " ".join((now[new].sentence, *now[new].labels, *now[new].headings))
+            if new_words & terms(around):
+                continue
+            if _same_figures(answer, old_library, library, reshaped, moved):
                 kept[new] = answer
     return kept
 
@@ -66,23 +80,49 @@ def _by_context(contexts: dict[int, Hashable]) -> dict[Hashable, list[int]]:
 def _shape(source: AnySource) -> Hashable:
     """Everything about a source except its figures."""
     if isinstance(source, TextSource):
-        return source.name, tuple(without_figures(line) for line in source.lines)
+        return tuple(re.sub(r"\d[\d,.]*", "#", line) for line in source.lines)
     rows = tuple((row.name, row.section, row.account, row.note) for row in source.rows)
-    return source.name, source.title, source.headings, rows, source.default_scale
+    return source.title, source.headings, rows, source.below, source.default_scale
 
 
-def without_figures(text: str) -> str:
-    return re.sub(r"\d[\d,.]*", "#", text)
+def _labels(source: AnySource) -> set[str]:
+    if isinstance(source, TextSource):
+        return set()
+    rows = {label for row in source.rows for label in (row.name, row.section, row.account)}
+    return {source.title, *source.headings, *source.below, *rows}
 
 
-def _same_figures(answer: Answer, old: Library, new: Library) -> bool:
+def _changed_rows(old: Library, new: Library) -> set[str]:
+    """The names of rows with another figure than before, in any table.
+
+    "Income of 4.50m is slightly ahead" rests on the budget too, whichever cell the answer names,
+    and the budget may be on another sheet.
+    """
+
+    def rows(library: Library) -> dict[str, list[Hashable]]:
+        found: dict[str, list[Hashable]] = {}
+        for source in library.sources:
+            for row in () if isinstance(source, TextSource) else source.rows:
+                raw = tuple(cell.raw for cell in row.cells)
+                found.setdefault(_name(row), []).append((source.name, raw))
+        return found
+
+    before, now = rows(old), rows(new)
+    return {name for name in before.keys() | now.keys() if before.get(name) != now.get(name)}
+
+
+def _name(row: Row) -> str:
+    return plain(row.account or row.name)
+
+
+def _same_figures(
+    answer: Answer, old: Library, new: Library, reshaped: set[str], changed_rows: set[str]
+) -> bool:
     cited = {address for address, _ in answer.evidence} | set(ADDRESS.findall(answer.calculation))
     for address in cited:
         before, now = old.row_of(address), new.row_of(address)
         if before is None or now is None:
-            if before != now:
-                return False
-            continue
+            return False
         (source, line), (other, _) = before, now
         if isinstance(source, TextSource) and isinstance(other, TextSource):
             # A sentence often leans on the ones around it.
@@ -90,7 +130,8 @@ def _same_figures(answer: Answer, old: Library, new: Library) -> bool:
             if source.lines[around] != other.lines[around]:
                 return False
             continue
-        place = old.find(address)
-        if place != new.find(address) or (place is None and source.sha256 != other.sha256):
+        if source.name in reshaped or isinstance(source, TextSource):
+            return False
+        if not 1 <= line <= len(source.rows) or _name(source.rows[line - 1]) in changed_rows:
             return False
     return True

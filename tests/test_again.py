@@ -113,31 +113,37 @@ def test_nothing_changed(folder: Path, capsys: pytest.CaptureFixture[str]) -> No
 
 
 ALL = set(CELLS)
-TABLE = {"964", "900", "1,188", "1,100"}
-SHOPS = {"£2,314k", "£2,450k", "£140k"} | TABLE
+TOP = {"£4,466k", "£812k"}
+SHOPS = {"£2,314k", "£2,450k", "£140k", "964", "900", "1,188", "1,100"}
+CASH = {"£581k", "£300k", "£720k", "£655k"}
 
 
 @pytest.mark.parametrize(
     ("old", "new", "asked"),
     [
-        # its own sentence, and the ones next to it
+        # another figure: its own sentence, and the ones next to it
         ("Payroll was £812k", "Payroll was £813k", {"£4,466k", "£813k"}),
-        # and the list that this paragraph introduces
-        ("Loans stood at", "Loans still stood at", {"£581k", "£300k", "£720k", "£655k"}),
-        ("Stock was", "Inventory was", {"£720k", "£655k"}),
-        # words before it in its paragraph may say what it is about
-        ("The shops had", "The stands had", {"£2,314k", "£2,450k", "£140k"}),
-        # a line above a table, a heading of a column, the name of a row
-        ("Key figures in £000", "Key figures in £m", TABLE | {"£140k"}),
-        ("| Item | Actual | Budget |", "| Item | Actual | Forecast |", {"900", "1,100"}),
-        ("| Online |", "| Web |", TABLE),
-        # a heading, the title, and a sentence about all figures
+        ("cash was £581k", "cash was £582k", {"£582k", "£300k"}),
+        ("| Online | 964 |", "| Online | 965 |", {"965", "900"}),
+        # other words: all that stands under the same heading
+        ("Loans stood at", "Loans still stood at", CASH),
+        ("The shops had", "The stands had", SHOPS),
+        ("Key figures in £000", "Key figures in £m", SHOPS),
+        ("| Item | Actual | Budget |", "| Item | Actual | Forecast |", SHOPS),
+        ("| Online |", "| Web |", SHOPS),
         ("## Shops", "## Stands", SHOPS),
-        ("## Cash", "## Cash, October", {"£581k", "£300k", "£720k", "£655k"}),
+        ("## Shops", "## 2. Shops compared with last year", SHOPS),
+        ("At the end of November", "At the end of October", CASH),
+        # a line further down in the section, or under the table
+        ("- Stock was £655k.\n", "- Stock was £655k.\n- Each is against last year.\n", ALL),
+        ("| 1,188 | 1,100 |\n", "| 1,188 | 1,100 |\n\nAfter central costs.\n", SHOPS),
+        # the title, the opening, and a sentence about figures elsewhere
         ("November 2026\n", "October 2026\n", ALL),
         ("in pounds unless stated", "in dollars unless stated", ALL),
-        # the time it is for
-        ("At the end of November", "At the end of October", {"£581k", "£300k", "£720k", "£655k"}),
+        ("Revenue for", "The Leeds shop is left out throughout. Revenue for", ALL),
+        ("Rent was", "Unless I say otherwise, I compare with last year. Rent was", ALL),
+        ("Rent was", "This note leaves out £5k of late invoices. Rent was", ALL | {"£5k"}),
+        ("Rent was", "Online is not in any of the totals above. Rent was", ALL),
     ],
 )
 def test_an_edit_reopens_what_it_may_change(
@@ -151,7 +157,10 @@ def test_an_edit_reopens_what_it_may_change(
     ("old", "new", "asked"),
     [
         ("Rent,140,140", "Rent,141,140", {"£140k"}),
-        ("Online,964,900", "Online,964,901", {"900"}),
+        # "ahead of budget" rests on the budget, whichever cell the answer names
+        ("Online,964,900", "Online,964,901", {"964", "900"}),
+        # a note under the table
+        ("Stock,655,640\n", "Stock,655,640\nStock excludes the Leeds depot,,\n", ALL),
         # another row, name or title: another figure may fit better now
         ("Rent,140,140", "Rent,140,140\nRent of shops,99,99", ALL),
         ("Rent,140,140", "Rent and rates,140,140", ALL),
@@ -163,6 +172,44 @@ def test_a_changed_source_reopens_what_rests_on_it(
     folder: Path, old: str, new: str, asked: set[str]
 ) -> None:
     assert again(folder, source=SOURCE.replace(old, new)) == asked
+
+
+TWO = """# Notes
+
+Rent was £140k.
+
+The team has 212 people.
+"""
+
+
+@pytest.mark.parametrize(
+    ("people", "asked"),
+    [
+        ("Measure,Nov 2026\nPeople,212\nSites,8\n", {"£140k"}),  # another cell of the rent row
+        ("Measure,Nov 2026\nPeople,212\nDepots,7\n", set()),
+        ("Measure,Nov 2026\nPeople,212\nRent of depots,140\n", {"212", "£140k"}),
+        ("Measure,Nov 2026\nPeople,212\nSites,7\nDepots,2\n", {"212"}),
+    ],
+)
+def test_a_change_in_one_table_of_two(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, people: str, asked: set[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    write(tmp_path / "memo.md", TWO)
+    write(tmp_path / "accounts.csv", SOURCE)
+    write(tmp_path / "people.csv", "Measure,Nov 2026\nPeople,212\nSites,7\n")
+    base = ["memo.md", "--source", "accounts.csv", "--source", "people.csv"]
+    assert cli.main(["check", "--prepare", "job-1", *base]) == 0
+    answer(tmp_path / "job-1", TWO, {"£140k": "A4.1", "212": "B1.1"})
+    if "Sites,8" in people:  # the budget for rent changes, in the other table
+        write(tmp_path / "accounts.csv", SOURCE.replace("Rent,140,140", "Rent,140,150"))
+        people = people.replace("Sites,8", "Sites,7")
+    if "Depots,7" in people:
+        people = people.replace("Depots,7", "Sites,9")
+    write(tmp_path / "people.csv", people)
+    assert cli.main(["check", "--again", "job-1"]) == 0
+    found = set(asked_in(tmp_path / "job-2"))
+    assert {n.text for n in read_memo(TWO).checked if n.id in found} == asked
 
 
 def test_text_that_only_moves_is_not_asked_again(folder: Path) -> None:

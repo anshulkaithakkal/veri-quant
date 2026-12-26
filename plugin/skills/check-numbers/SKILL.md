@@ -1,7 +1,7 @@
 ---
 name: check-numbers
-description: Check every number in a report, memo or summary against the Excel workbooks, CSV tables and text files it came from, with the VeriQuant command. Use when the user asks to check, verify or prove the numbers in a document.
-allowed-tools: Bash(veriquant check --prepare *) Bash(veriquant check --finish *) PowerShell(veriquant check --prepare *) PowerShell(veriquant check --finish *)
+description: Check every number in a report, memo or summary against the Excel workbooks, CSV tables and text files it came from, with the VeriQuant command. Use when the user asks to check, verify or prove the numbers in a document, or to check it again after an edit.
+allowed-tools: Bash(veriquant check --prepare *) Bash(veriquant check --finish *) Bash(veriquant check --again *) PowerShell(veriquant check --prepare *) PowerShell(veriquant check --finish *) PowerShell(veriquant check --again *)
 ---
 
 # Check the numbers in a report
@@ -57,6 +57,18 @@ yourself, because you may have written the report.
    the figure it should be. Put it under a heading of its own that says it is your reading and not
    VeriQuant's result. Never call a number verified because you looked at it.
 
-6. **Do not change the report** unless the user asks. After any edit, the check no longer covers it:
-   run it again with a new folder. Tell the user that the folder holds a copy of the report and its
-   sources, and can be deleted.
+6. **Do not change the report** unless the user asks. After any edit, the check no longer covers it.
+   Tell the user that the folder holds a copy of the report and its sources. It can be deleted once
+   they need no further check of this report.
+
+7. **After an edit, check again.** With the folder of the last finished check:
+
+   ```
+   veriquant check --again veriquant-check-1
+   ```
+
+   It makes the next folder and prints its name and how many numbers have to be asked again. If the new draft or
+   a source is now another file, name it after the folder: `report-v2.docx`, or `--source` for
+   every source. If the new folder has a `questions.md`, do step 3 for it. Then do steps 4 and 5 for it. Tell the
+   user first about the numbers listed under "SINCE", because those are new. If the command
+   says that the folder is from another version, start from step 2.

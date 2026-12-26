@@ -1254,37 +1254,38 @@ def _tail(words: str, start: int, next_number: int) -> int:
 
 @dataclass(frozen=True)
 class Context:
-    """All the words that can change what a number means. Two equal ones mean the same."""
+    """All the words that can change what a number means. Two equal ones mean the same.
+
+    A sentence such as "Eastfield is not in these totals" can be worded in any way and stand
+    anywhere near the number. So any change of wording in its section counts. Other figures of the
+    section count only in the sentence itself and in the ones next to it.
+    """
 
     text: str
     position: int  # among the numbers of its sentence
     sentence: str  # or its row, in a table
-    beside: tuple[str, str]  # the sentences before and after, or the row above
+    beside: tuple[str, str]  # the sentences before and after
     labels: tuple[str, ...]
     headings: tuple[str, ...]  # all that it stands under
-    paragraph: str  # what comes before the sentence, without its figures
-    intro: str  # the line that introduces its list or table
-    times: tuple[str, ...]  # the last ones named before it in its section: "november", "2026"
-    whole: tuple[str, ...]  # the title, and sentences about the whole memo
+    section: str  # everything under the same heading, without its figures
+    whole: tuple[str, ...]  # the title, the opening, and what may be about the whole memo
 
 
-_FOR_ALL = re.compile(
-    r"\b(?:all|the|these|our) (?:figures|amounts|numbers|comparisons|variances|percentages)\b"
-    r"|\bunless (?:otherwise )?(?:stated|noted|shown)\b|\bbasis\b|\brestated\b|\bcurrency\b",
-    re.I,
+# Words that can limit or define figures elsewhere in the memo. One too many only costs a question.
+_LIMITS = (
+    r"exclud\w*|omit\w*|le(?:ft|aves?|aving) (?:\w+ ){0,6}out"
+    r"|(?:not|never) (?:\w+ )?(?:includ\w*|in any|part of|count\w*)"
+    r"|unless|otherwise|throughout|everything|elsewhere|restat\w*|reclass\w*|basis|defin\w*"
+    r"|currency|provisional|unaudited|in (?:thousands|millions)"
+    r"|th(?:is|e) (?:report|note|memo|paper|update|review|pack|summary|commentary|document)"
+    r"|(?:all|every|each|any|these|those|our|the) (?:\w+ )?"
+    r"(?:figures?|amounts?|numbers?|comparisons?|variances?|percentages?|totals?|lines?)"
 )
-_ABOUT_MEMO = re.compile(
-    r"\bth(?:is|e) (?:report|note|memo|paper|update|review|pack|summary|commentary)\b"
-    r"|\b(?:covers|refers? to|relates? to|compared? (?:with|to|against))\b"
-    r"|\bin (?:thousands|millions)\b",
-    re.I,
-)
-_TIMES = re.compile(
-    r"\b(?:(?:19|20)\d\d|q[1-4]|h[12]|fy\s?\d+|ytd|year[- ]to[- ]date"
-    r"|(?:last|prior|previous|this|next) (?:year|month|quarter|week)"
-    r"|(?:first|second|third|fourth) (?:half|quarter)|(?:full|half)[- ]year"
-    r"|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"
-    r"|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b",
+_LIMITS_ALL = re.compile(rf"\b(?:{_LIMITS})\b", re.I)
+_MAY_LIMIT_ALL = re.compile(
+    rf"\b(?:{_LIMITS}|above|below|only|every|each|all|any|these|those|except|apart from|without"
+    r"|includ\w*|adjusted|covers?|refers?|relates?|compar\w*|measured|against|versus|estimate\w*"
+    r"|budget|plan|forecast|re-?forecast|last year|prior year|year[- ]to[- ]date)\b",
     re.I,
 )
 
@@ -1292,72 +1293,73 @@ _TIMES = re.compile(
 def contexts(memo: Memo) -> dict[int, Context]:
     """What each checked number's meaning rests on, by its id."""
     text = memo.text
+    starts = [number.start for number in memo.checked]
 
     def words(start: int, end: int) -> str:
         return " ".join(text[start:end].split())
 
+    def without_figures(start: int, end: int) -> str:
+        return re.sub(r"\d[\d,.]*", "#", words(start, end))
+
     blocks = [block for block in _blocks(text) if text[block.start : block.end].strip()]
-    pieces: list[tuple[int, int, int]] = []  # sentences outside tables, with their section
-    under: list[tuple[str, ...]] = []  # the headings above each block
     chain: dict[int, str] = {}
-    sections, section = [], 0
+    headings: list[tuple[str, ...]] = []  # above each section
+    opened: list[int] = []  # where each section starts
+    pieces: list[tuple[int, int, int]] = []  # sentences outside tables, with their section
     for block in blocks:
-        if block.kind == "heading":
-            line = words(block.start, block.end)
-            level = len(line) - len(line.lstrip("#"))
-            chain = {depth: name for depth, name in chain.items() if depth < level} | {level: line}
-            section += 1
-        under.append(tuple(chain.values()))
-        sections.append(section)
+        if block.kind == "heading" or not opened:
+            if block.kind == "heading":
+                line = words(block.start, block.end)
+                level = len(line) - len(line.lstrip("#"))
+                chain = {at: name for at, name in chain.items() if at < level} | {level: line}
+            headings.append(tuple(chain.values()))
+            opened.append(block.start)
         if block.kind in ("text", "list", "heading"):
             inside = text[block.start : block.end].replace("\n", " ")
             pieces += [
-                (block.start + start, block.start + end, section)
+                (block.start + start, block.start + end, len(opened) - 1)
                 for start, end in _sentences(inside)
             ]
-    starts = [number.start for number in memo.checked]
-    whole = [words(*pieces[0][:2])] if pieces else []
-    for start, end, _ in pieces[1:]:
+    ends = [*opened[1:], len(text)]
+    heading_lines = [(block.start, block.end) for block in blocks if block.kind == "heading"]
+
+    whole = []
+    for index, (start, end, section) in enumerate(pieces):
         sentence = words(start, end)
         silent = not any(start <= at < end for at in starts)
-        if _FOR_ALL.search(sentence) or (silent and _ABOUT_MEMO.search(sentence)):
+        if index and any(a <= start < b for a, b in heading_lines):
+            continue  # a heading counts for its own section
+        if index == 0 or (silent and (section == 0 or _MAY_LIMIT_ALL.search(sentence))):
             whole.append(sentence)
+        elif _LIMITS_ALL.search(sentence):
+            whole.append(without_figures(start, end))
 
     found = {}
     for number in memo.checked:
-        at = next(i for i, b in enumerate(blocks) if b.start <= number.start < b.end)
-        block = blocks[at]
-        opened = next((b.start for i, b in enumerate(blocks) if sections[i] == sections[at]), 0)
-        # A list or table is introduced by the last paragraph before it.
-        first = next((b for b in reversed(blocks[:at]) if b.kind == "text"), None)
-        intro = ""
-        if block.kind in ("list", "cell", "label") and first and first.start >= opened:
-            intro = words(first.start, first.end)
-        if block.kind in ("cell", "label"):
+        section = max(i for i, at in enumerate(opened) if at <= number.start)
+        beside = ("", "")
+        if number.labels:
             start = text.rfind("\n", 0, number.start) + 1
             end = text.find("\n", number.start)
             end = len(text) if end < 0 else end
-            above = text[: max(0, start - 1)].rpartition("\n")[2]
-            row_above = next((cell.strip() for cell in above.split("|") if cell.strip()), "")
-            beside, before = (row_above, ""), ""
         else:
-            index = next(i for i, (a, b, _) in enumerate(pieces) if a <= number.start < b)
-            start, end, here = pieces[index]
+            index = next((i for i, (a, b, _) in enumerate(pieces) if a <= number.start < b), None)
+            start, end = pieces[index][:2] if index is not None else (number.start, number.end)
             near = [
-                words(*pieces[i][:2]) if 0 <= i < len(pieces) and pieces[i][2] == here else ""
-                for i in (index - 1, index + 1)
+                words(*pieces[i][:2])
+                if index is not None and 0 <= i < len(pieces) and pieces[i][2] == section
+                else ""
+                for i in ((index or 0) - 1, (index or 0) + 1)
             ]
-            beside, before = (near[0], near[1]), words(block.start, start)
+            beside = (near[0], near[1])
         found[number.id] = Context(
             text=number.text,
             position=sum(start <= other < number.start for other in starts),
             sentence=words(start, end),
             beside=beside,
             labels=number.labels,
-            headings=under[at],
-            paragraph=re.sub(r"\d[\d,.]*", "#", before),
-            intro=intro,
-            times=tuple(match[0].casefold() for match in _TIMES.finditer(text[opened:start]))[-2:],
+            headings=headings[section],
+            section=without_figures(opened[section], ends[section]),
             whole=tuple(whole),
         )
     return found

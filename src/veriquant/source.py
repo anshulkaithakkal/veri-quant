@@ -236,6 +236,7 @@ class Source:
     default_from: str = "from --units"
     sheet: str = ""
     letters: tuple[str, ...] = ()  # in a workbook: the letter of each column
+    below: tuple[str, ...] = ()  # lines of text under the last figures
 
     @property
     def stated_scale(self) -> int | None:
@@ -341,6 +342,7 @@ class Source:
                 if not cell.empty
             ]
             rows.append(" | ".join([f"{letter}{number} {_one_line(name)}", *cells]))
+        rows += [f"Below the table: {_one_line(line)}" for line in self.below]
         return "\n".join(rows)
 
     def _unit(self, cell: Cell, row: Row, heading: str) -> Unit:
@@ -440,6 +442,7 @@ def _table(lines: list[Line], path: Path, digest: str, name: str, units: str | N
     title, headings, body = _split(lines, path)
     rows = []
     notes: dict[str, str] = {}
+    below: list[str] = []
     section = ""
     last = max((line for line, cells in body if any(c.strip() for c in cells[1:])), default=0)
     for line, cells in body:
@@ -447,6 +450,8 @@ def _table(lines: list[Line], path: Path, digest: str, name: str, units: str | N
         if not any(cell.strip() for cell in cells):
             section = ""  # a blank line ends a section
         elif not any(cell.strip() for cell in values):
+            if line > last:
+                below.append(name_cell)
             if line > last and (note := _FOOTNOTE.match(name_cell)):
                 notes.setdefault(note[1].lower(), " ".join(name_cell.split()))
             else:
@@ -464,6 +469,7 @@ def _table(lines: list[Line], path: Path, digest: str, name: str, units: str | N
         headings,
         tuple(replace(row, note=footnote_of(row.name, notes)) for row in rows),
         SCALES[units] if units else None,
+        below=tuple(below),
     )
 
 
