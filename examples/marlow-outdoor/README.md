@@ -8,6 +8,8 @@ Three numbers in the report are wrong:
 - the EBITDA variance of (114) in the table
 - year-to-date revenue of £45.8m, which is the budget
 
+`report.docx` is the same report in Word. Check that one to get a copy with comments back.
+
 With the Claude Code plugin, open Claude Code in this folder and ask it to check `report.md` against
 `accounts.xlsx`. Or replay a saved answer, without any AI:
 

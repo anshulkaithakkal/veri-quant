@@ -116,8 +116,8 @@ same questions that the plugin's agent gets, word for word. With an API key the 
 Haiku 5.5, which has not been measured on this test.
 [How it was measured](results/check/accuracy.md)
 
-These figures are from version 0.2.0. Version 0.2.1 changed some rules. Run on the same saved answers,
-it proves six more correct numbers in the final test and no wrong one. That is a check for damage and
+These figures are from version 0.2.0. Versions 0.2.1 and 0.2.2 differ
+in some rules. Run on the same saved answers, 0.2.2 proves six more correct numbers in the final test and no wrong one. That is a check for damage and
 not a new accuracy result.
 
 ## Limits
@@ -136,9 +136,9 @@ not a new accuracy result.
   period a figure belongs to, or another figure fits the memo's words better, it does not guess.
 - **An assumed unit can be wrong.** Confirm it before you rely on those numbers.
 - **Management reports work, but leave a lot to check by hand.** VeriQuant knows columns such as
-  Actual, Budget, Variance, Last year and Year to date. On six invented reports it had not seen, none
-  of the 30 planted mistakes was proven and no correct number was called wrong, but only 48% of the
-  correct numbers were proven (80 of 167). The target was 80%.
+  Actual, Budget, Variance, Last year and Year to date. On nine invented reports it had not seen, none
+  of the 45 planted mistakes was proven and no correct number was called wrong, but only 48% of the
+  correct numbers were proven (117 of 244). The target was 80%.
   [Details](results/check/accuracy.md#management-reports-version-021)
 - **Excel formulas are not calculated.** VeriQuant reads the results that Excel saved. It refuses a
   workbook with formulas that were never calculated, so open and save it in Excel first. Hidden

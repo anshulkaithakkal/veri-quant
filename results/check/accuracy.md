@@ -113,6 +113,22 @@ Most of the correct numbers that were left had the right value in the right cell
 confirm that the words fit: "the forecast we shared with you in June", or "GOP" for gross operating
 profit. One invented author and one page each make this an easy sample, if anything.
 
+### Three more in Word, version 0.2.2
+
+The same agent invented three more companies (a quarry, a school and a charity), this time with Word
+reports. The version was frozen before they were checked, and the pass marks stayed the same.
+
+| | Result | Met |
+|---|---|---|
+| Planted mistakes with the number marked proven | 0 of 15 | yes |
+| Planted mistakes marked wrong or "looks wrong" | 14 of 15 | |
+| Correct numbers called wrong | 0 of 77 | yes |
+| Correct numbers proven | 37 of 77 (48%): 15 of 29, 12 of 24 and 10 of 24 | **no** |
+
+Of the 40 correct numbers left, 14 were under "number matches, wording not confirmed", and none of the
+planted mistakes was. The other 26 have two causes. For 16, code found no unit that it could rely on.
+For 10, it could not find the two figures behind a variance.
+
 ## Careless answers
 
 To test the code alone, 131 small cases were written, most with a wrong claim and an answer that calls
