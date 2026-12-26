@@ -83,7 +83,7 @@ sources but three are described wrongly, such as six months of cash flow given a
 ## Why not just ask an AI to check it?
 
 You can, and it works well. In our tests, a plain "check these briefs" request to a strong
-model found 7 of 8 real mistakes and 29 of 30 planted ones. VeriQuant does not claim to find
+model found 7 of 8 real mistakes and 57 of 60 planted ones. VeriQuant does not claim to find
 more than that. It adds three things:
 
 - **Every number is accounted for.** Code finds the numbers in the memo. One that the model
@@ -96,9 +96,20 @@ more than that. It adds three things:
 
 ## Accuracy of `check`
 
-<!-- GAP: add the measured numbers here before the release. -->
-**Not published yet.** The results further down are about answering questions, not about
-checking a memo.
+In the final test, on briefs that were not used for tuning:
+
+| | Result | Target |
+|---|---|---|
+| Wrong numbers marked proven, where both judges agree | **0 of 50** (10 real, 40 planted) | 0 real, at most 5% of planted |
+| Correct numbers called wrong | **0 of 379** | at most 8% |
+| Correct numbers proven | **60%** (228 of 379) | at least 70%, **missed** |
+| Numbers left to check by hand in AI-written briefs | **46%** (160 of 347) | at most 30%, **missed** |
+
+So it is careful, and it still leaves a lot of reading. These are small samples, and 0 of 50 does not
+mean never: the 50 numbers come from 33 separate mistakes, and one more number that only one of the
+two judges called wrong was marked proven. Mistakes usually come out as "looks wrong", not as wrong. Claude Code agents running Sonnet 5.6 stood in for the API, and AI wrote the answer
+key. The default model, Haiku 5.5, has not been measured on this test.
+[How it was measured](results/check/accuracy.md)
 
 ## Limits
 
@@ -110,6 +121,7 @@ checking a memo.
     year in the source
   - a sum called a total that leaves a part out
   - a segment's figure from a table whose title and headings do not name the segment
+  - "held at 27.5%" when the number is right but it fell to that level
   - two names around one "and", as in "$3 million of interest and $5 million of tax"
 - **A right description can come out as can't prove.** When code cannot tell which row, column or
   period a figure belongs to, or another figure fits the memo's words better, it does not guess.
@@ -131,6 +143,9 @@ model's answer from a file, so you can see what would be sent, or get the reply 
 veriquant check memo.md --source income.csv --save-request request.json
 veriquant check memo.md --source income.csv --reply reply.json
 ```
+
+Give the same `--source` files in the same order both times. In another order, the answers point to
+the wrong places, and most numbers come out as can't prove.
 
 A long memo needs several requests, which are saved as a list. Give one `--reply` for each
 answer, or one file with a list of them. Code checks these replies like any other.
