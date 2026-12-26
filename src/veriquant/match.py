@@ -8,11 +8,12 @@ Like `describe`, these checks can only take "proven" away.
 """
 
 import re
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from decimal import Decimal
 from functools import lru_cache
 
 from veriquant.calculate import Result, is_cost
+from veriquant.columns import Version, is_report, read_column, says_variance, says_year_to_date
 from veriquant.describe import Doubt, plain_years, words_of
 from veriquant.library import Library
 from veriquant.memo import DIRECTIONS, Direction, MemoNumber
@@ -25,6 +26,7 @@ from veriquant.periods import (
     of_result,
     period_in,
     when,
+    without_base_part,
     years_back,
 )
 from veriquant.source import Place, years_in
@@ -50,6 +52,7 @@ def objection(
         lambda: _at_start(number, result),
         lambda: _nearest_year(number, result, library),
         lambda: _scenario(number, result),
+        lambda: _version(number, result),
         lambda: _better_fit(number, result, library),
         lambda: _own_figure(number, result, library),
         lambda: _base(number, result),
@@ -228,6 +231,9 @@ def _rivals(place: Place, library: Library, total: bool) -> Iterator[tuple[Place
                 whole = f"{other.name} {other.section or other.title}"
                 yield other, whole if _is_total(other) and total else other.name, place.name
         elif other.row == place.row and terms(place.heading):
+            theirs, mine = read_column(other.heading), read_column(place.heading)
+            if is_report(place) and theirs.part == mine.part:
+                continue  # `_scenario` and `_version` tell these apart
             yield other, other.heading, place.heading
 
 
@@ -351,20 +357,59 @@ _ELSEWHERE = re.compile(
 _NEXT_PART = re.compile(r"[;:(\u2014]|\b(?:compared|versus|vs|from|against|than|while|but)\b", re.I)
 
 
-def _memo_period(number: MemoNumber) -> Period:
+_FROM_A_DATE = re.compile(r"\bfrom\s+\S*\d[^.;,]*?\s(?:at|as of)\s+[^;,]*", re.I)
+
+
+_FROM_A_TIME = re.compile(r"\bfrom\s+\S*\d\S*\s+in\s+[^,;.]*", re.I)
+
+
+def _starts_beside(number: MemoNumber, places: Sequence[Place]) -> bool:
+    """Whether "to 4.1%, up from 3.4% in Q2" gives the 3.4 that the same row has for Q2.
+
+    Then Q2 is the time of the 3.4 and not of the 4.1.
+    """
+    start = re.search(
+        r"\bfrom\s+\D{0,3}(\d[\d,]*(?:\.\d+)?)\S*\s+in\s+([^,;.]*)", number.after, re.I
+    )
+    if start is None or len(places) != 1 or places[0].table is None:
+        return False
+    said, then = Decimal(start[1].replace(",", "")), period_in(start[2])
+    step = Decimal(1).scaleb(-len(start[1].partition(".")[2]))
+    place = places[0]
+    row = place.table.rows[place.row - 1].cells if place.table else ()
+    for heading, cell in zip(place.headings, row, strict=False):
+        found = period_in(heading)
+        if cell.value is None or not found.is_known or heading == place.heading:
+            continue
+        if then.is_known and not differ(then, found) and abs(abs(cell.value) - said) <= step / 2:
+            return True
+    return False
+
+
+def _memo_period(number: MemoNumber, places: Sequence[Place] = ()) -> Period:
     """The part of a year that the memo speaks of, from the nearest words that name one."""
     if number.formula:
         return Period()
-    own = period_in(_quarters_spelled_out(number))
+    own = period_in(without_base_part(_quarters_spelled_out(number)))
     if not own.is_known and years_in(number.claim):
         # "$52.6 million in 2024, with $14.7 million in the fourth quarter": the year is its own.
         return period_in(_up_to(number))
     if own.is_known or _ELSEWHERE.search(number.claim):
         return own
-    end = _NEXT_PART.search(number.after)
-    texts = [number.after[: end.start() if end else None], number.sentence, number.heading]
+    after, sentence = number.after, number.sentence
+    if _starts_beside(number, places):
+        after, sentence = _FROM_A_TIME.sub(" ", after), _FROM_A_TIME.sub(" ", sentence)
+    if number.moved_from is not None and number.moved_from > number.start:
+        # "rose to $5 million from $4 million at the end of October": the date is of the 4.
+        after, sentence = _FROM_A_DATE.sub(" ", after), _FROM_A_DATE.sub(" ", sentence)
+    after, sentence = without_base_part(after), without_base_part(sentence)
+    at = sentence.find(number.text)
+    if at > 0:  # "up from 3.4% in Q2, and hours reached 8,115": Q2 is not about the hours
+        sentence = _FROM_A_TIME.sub(" ", sentence[:at]) + sentence[at:]
+    end = _NEXT_PART.search(after)
+    texts = [after[: end.start() if end else None], sentence, number.heading]
     if not years_in(number.sentence):
-        texts.append(_sentence_before(number))
+        texts.append(without_base_part(_sentence_before(number)))
     return next((found for text in texts if (found := period_in(text)).is_known), Period())
 
 
@@ -388,7 +433,7 @@ def _sentence_before(number: MemoNumber) -> str:
 
 
 def _parts_of_years(number: MemoNumber, result: Result, source_period: str) -> Doubt | None:
-    said = _memo_period(number)
+    said = _memo_period(number, result.places)
     told = period_in(source_period)
     found = of_result(result)
     if said.is_known and not covers_whole_year(result):
@@ -431,7 +476,11 @@ def _other_length(number: MemoNumber, result: Result, said: Period) -> Doubt | N
                 "wrong_period_length", f"the memo is about another length of time, {reason}"
             )
         parts = [period_in(heading).is_short for heading in place.headings]
-        if said.is_short and result.is_direct and not found.is_known and any(parts):
+        named = f"{place.heading} {place.name}" if place.heading else place.name
+        whole = bool(years_in(named)) or re.search(
+            r"\b(?:total|year|annual)\b", place.heading, re.I
+        )
+        if said.is_short and result.is_direct and not found.is_known and any(parts) and whole:
             reason = f'"{_short(place.heading or place.name)}" covers the whole year.'
             return Doubt("wrong_period_length", f"the memo is about a part of a year, {reason}")
     return None
@@ -602,7 +651,8 @@ def _nearest_year(number: MemoNumber, result: Result, library: Library) -> Doubt
     near = plain_years(number.sentence)
     if not near:
         for sentence in reversed(re.split(r"(?<=[.!?])\s+|\n\s*\n\s*|\n(?=#)", number.lead)):
-            if near := years_in(sentence):
+            if years_in(sentence):
+                near = plain_years(sentence)  # not the 2023 in "up from $412.6 million in 2023"
                 break
         near = near or years_in(number.heading)
     if len(near) > 1 or (not near and years_in(f"{number.sentence} {number.lead}")):
@@ -615,6 +665,8 @@ def _nearest_year(number: MemoNumber, result: Result, library: Library) -> Doubt
             same_row = other.row == place.row if terms(place.name) else other.column == place.column
             at = when(other) if same_row and not other.prose else None
             if at is None or of_place(other).months != of_place(place).months:
+                continue
+            if read_column(other.heading).year_to_date != read_column(place.heading).year_to_date:
                 continue
             if at[0] in near or (not near and at > max(used)):
                 shown = " and ".join(str(year) for year in sorted({year for year, _ in used}))
@@ -647,7 +699,16 @@ _SCENARIOS = {
     "a figure as first reported": (_FIRST_REPORTED, _FIRST_REPORTED),
 }
 _MEASURED_AGAINST = re.compile(
-    r"\b(?:below|above|against|than|short of|versus|vs|compared|missed|beat|exceed\w*|ahead of)\b",
+    r"\b(?:below|above|against|than|short of|versus|vs|compared|missed|beat|exceed\w*|ahead of"
+    r"|behind|under|over|on)\b",
+    re.I,
+)
+
+
+_ON_PLAN = re.compile(
+    r"\b(?:on|in line with|over|under|above|below|ahead of|behind|missed|beat|short of|against)"
+    r"\s+(?:the\s+)?(?:budget|plan)\b"
+    r"(?!\s+(?:of|was|is)\b)",
     re.I,
 )
 
@@ -665,12 +726,84 @@ def _scenario(number: MemoNumber, result: Result) -> Doubt | None:
             # In a sentence, only the words next to the figure are about it.
             parts = (place.name,) if place.prose else (place.section, place.name, place.heading)
             label = " | ".join(parts)
-            if marked.search(label) and not words.search(memo):
+            if name == "a plan or budget" and not place.prose and is_report(place):
+                planned = read_column(place.heading).version is Version.PLAN  # "Oct Plan"
+                label = f"{label} | budget" if planned else label
+            said = (
+                _ON_PLAN.sub(" ", memo) if result.is_direct and is_report(place) else memo
+            )  # "missed plan"
+            if marked.search(label) and not words.search(said):
                 return Doubt("wrong_measure", f"the source gives {name}, the memo does not say so.")
             actual = re.search(r"\bactuals?\b", place.heading, re.I)
-            if actual and words.search(number.claim) and not marked.search(label):
+            claim = _ON_PLAN.sub(" ", number.claim)  # "Rent was on budget at $96,000"
+            if actual and words.search(claim) and not marked.search(label):
                 return Doubt("wrong_measure", f"the memo gives {name}, the source an actual one.")
     return None
+
+
+_LAST_YEAR = r"(?:last|prior|previous) year(?:'s)?|(?:a|the) year (?:earlier|ago|before)|\b[lp]y\b"
+_IN_MONTH = re.compile(
+    r"\b(?:(?:in|for|during) the month|this month|month(?:'s|ly)|jan(?:uary)?|feb(?:ruary)?"
+    r"|mar(?:ch)?|apr(?:il)?|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?"
+    r"|dec(?:ember)?)\b|\bMay\b",
+    re.I,
+)
+
+
+def _version(number: MemoNumber, result: Result) -> Doubt | None:
+    """A variance, last year's figure or a year to date that the memo does not call one."""
+    near = f"{number.claim} {' '.join(number.labels)}"
+    around = f"{number.sentence} {number.heading}"
+    for place in result.places:
+        if place.prose:
+            continue
+        column = read_column(place.heading)
+        if any(read_column(heading).year_to_date for heading in place.headings):
+            said_so = _says_year_to_date(number)
+            if column.year_to_date and not said_so:
+                return Doubt("wrong_period_length", "the source figure is for the year to date.")
+            if said_so and not column.year_to_date:
+                return Doubt(
+                    "wrong_period_length", "the memo gives the year to date, the source does not."
+                )
+        if not is_report(place):
+            continue
+        if column.version is Version.VARIANCE and not says_variance(near):
+            return Doubt("wrong_measure", "the source gives a variance, the memo does not say so.")
+        if column.version is Version.VARIANCE:
+            against = re.search(r"\b(?:last|prior|previous) year|\b[lp]y\b", place.heading, re.I)
+            said = re.search(_LAST_YEAR, near, re.I)
+            if bool(against) != bool(said):
+                kind = "last year" if against else "the budget"
+                return Doubt("wrong_measure", f"the source gives a variance against {kind}.")
+        if column.version is Version.BEFORE:
+            said = re.search(rf"{_LAST_YEAR}|year[- ](?:on|over)[- ]year|\byoy\b", around, re.I)
+            if not said:
+                return Doubt("wrong_period", "the source gives last year's figure.")
+        elif result.is_direct and re.match(rf"\W*(?:{_LAST_YEAR})", number.after, re.I):
+            before = any(read_column(h).version is Version.BEFORE for h in place.headings)
+            if before and column.version is not Version.VARIANCE:
+                return Doubt("wrong_period", "the memo gives last year's figure.")
+    return None
+
+
+def _says_year_to_date(number: MemoNumber) -> bool:
+    """By the nearest words that name a period: just after the number, or else before it."""
+    if number.labels:
+        return says_year_to_date(f"{' '.join(number.labels)} {number.row} {number.heading}")
+    behind = without_base_part(number.claim.partition(number.text)[2])
+    if says_year_to_date(behind) or _IN_MONTH.search(behind):
+        return says_year_to_date(behind)
+    before = without_base_part(number.sentence[: max(0, number.sentence.find(number.text))])
+    pieces = re.split(rf"(?={_IN_MONTH.pattern})", before, flags=re.I)
+    if says_year_to_date(before) or len(pieces) > 1:
+        return says_year_to_date(pieces[-1] or "")
+    # "Year to date the picture is healthier. Revenue is ...": it holds for the paragraph.
+    paragraph = re.split(r"\n\s*\n", number.lead)[-1]
+    for sentence in reversed(re.split(r"(?<=[.!?])\s+", paragraph)):
+        if says_year_to_date(sentence) or _IN_MONTH.search(without_base_part(sentence)):
+            return says_year_to_date(sentence)
+    return says_year_to_date(number.heading)
 
 
 # --- a change, a level or a share ---------------------------------------------
@@ -690,7 +823,7 @@ _MOVE_AFTER = re.compile(
 )
 # A row that is itself a movement: "Repayment of debt" is by how much the debt fell.
 _FLOW = re.compile(
-    rf"\b(?:{_ANY_MOVE}|growth|change|variance|difference|repay\w*|payments?|proceeds|purchases?"
+    rf"\b(?:{_ANY_MOVE}|growth|change|movement|variance|var|delta|fav|difference|repay\w*|payments?|proceeds|purchases?"
     r"|repurchases?|provisions?|charges?|write\w*|savings?|additions?|issu\w*|borrowings?"
     r"|impairments?|effects?|impact|currency|acquisitions?|divest\w*|disposals?|settle\w*"
     r"|amorti[sz]ation|depreciation|accretion|releases?|reversals?|transfers?)\b",
@@ -699,7 +832,7 @@ _FLOW = re.compile(
 _SAYS_CHANGE = re.compile(
     rf"\b(?:{_ANY_MOVE}|difference|gap|spread|swing|variance|add(?:s|ed)|additional|extra|more|less"
     r"|total return|returned"
-    r"|fewer|than|between|expansion|contraction|delta|net)\b|[+\u0394]",
+    r"|fewer|than|between|ahead|behind|short|over|under|repaid|expansion|contraction|delta|net)\b|[+\u0394]",
     re.I,
 )
 _STATED = re.compile(r"\b(?:was|were|is|are|totall?ed|came to|amounted to|stood at)\b", re.I)
@@ -786,7 +919,8 @@ def _moves(number: MemoNumber, result: Result, library: Library) -> Doubt | None
 
 
 _NOT = re.compile(
-    r"(?:\b(?:not|never|failed to|fails? to|unable to|short of)|n't)\s+(?!only\b)(?:[a-z]+\s+){0,2}"
+    r"(?:\b(?:not|never|failed to|fails? to|unable to|short of)|n't)\s+(?!only\b)"
+    r"(?!(?:the\s+)?(?:budget|plan|target|forecast)\b)(?:[a-z]+\s+){0,2}"
     r"[($\u20ac\u00a3]*$",
     re.I,
 )
@@ -876,6 +1010,8 @@ def _odd_sign(number: MemoNumber, result: Result, library: Library) -> Doubt | N
     if not result.is_direct:
         return None
     place = result.places[0]
+    if is_report(place) and read_column(place.heading).version is Version.VARIANCE:
+        return None
     value = place.cell.value or Decimal(0)
     if value >= 0 or place.prose or not is_cost(place) or number.value is None or number.value < 0:
         return None

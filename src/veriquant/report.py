@@ -46,6 +46,7 @@ _NOT_CHECKED = {
     NotChecked.REFERENCE: ("a reference or name", "references or names"),
     NotChecked.LINK: ("a link, address or file name", "links, addresses or file names"),
     NotChecked.CONSTANT: ("a constant in a formula", "constants in formulas"),
+    NotChecked.UNIT: ("a unit", "units"),
 }
 # Numbers that claim nothing. A forecast or "one billion dollars" may be wrong all the same.
 _NO_CLAIM = (
@@ -55,6 +56,7 @@ _NO_CLAIM = (
     NotChecked.REFERENCE,
     NotChecked.LINK,
     NotChecked.CONSTANT,
+    NotChecked.UNIT,
 )
 _ONE_BY_ONE = (NotChecked.FORECAST, NotChecked.IN_WORDS)
 
@@ -111,7 +113,7 @@ def _clean(text: str) -> str:
 
 def text(check: Check, memo_name: str, cost: str, by_model: bool = True) -> str:
     """The report. `by_model` is False for a sample that no model has answered."""
-    files = _and([Path(source.path).name for source in check.library.sources])
+    files = _and(list(dict.fromkeys(Path(file.path).name for file in check.library.files)))
     lines = [_clean(f"{memo_name} checked against {files}"), summary(check)]
     lines += [_clean(_assumption(assumption)) for assumption in check.assumptions]
     below = _workings(check.results)
@@ -260,7 +262,8 @@ def _figure(place: Place, with_unit: bool) -> str:
         stated = f"in {SCALE_NAMES[place.unit.scale]}" if place.unit.scale else ""
         stated += ", assumed" if place.unit.text.endswith(", assumed") else ""
     unit = f" ({stated})" if with_unit and stated else ""
-    return f"{place.source}{line} > {place.full_name}{heading} = {raw}{unit}"
+    cell = f" [{place.cell_name}]" if place.cell_name else ""
+    return f"{place.source}{line} > {place.full_name}{heading} = {raw}{unit}{cell}"
 
 
 def _skipped(check: Check) -> Iterable[str]:
@@ -363,6 +366,7 @@ def _result(count: int, result: CheckResult) -> dict[str, Any]:
                 "column": place.heading,
                 "raw": place.cell.raw,
                 "file_line": place.line,
+                "cell": place.cell_name or None,
                 "quote": place.quote or None,
             }
             for place in result.places

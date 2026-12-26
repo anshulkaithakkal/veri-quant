@@ -10,7 +10,16 @@ from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 
 from veriquant.calculate import SAME_UNIT, Result, is_cost
+from veriquant.columns import (
+    Version,
+    is_cost_below_zero,
+    is_report,
+    read_column,
+    way_between,
+    way_of_variance,
+)
 from veriquant.memo import Direction, Hedge, MemoNumber
+from veriquant.source import Place
 from veriquant.units import SCALE_NAMES, SCALES, TIME_KINDS, Kind, money, same_currency, time_factor
 
 ABOUT = Decimal("0.02")  # "about 13%" may be this far from the source
@@ -29,7 +38,7 @@ AGREES = Outcome(True)
 
 _NEGATIVE_WORDS = re.compile(
     r"\b(?:loss(?:es)?|lost|deficits?|negative|outflows?|used|use of|shortfall|overdrawn|accretion"
-    r"|allowances?|reserves?|write-?(?:off|down)s?|charges?|reduc(?:ed|es|tions?)|paid|spent"
+    r"|allowances?|reserves?|absorbed|consumed|write-?(?:off|down)s?|charges?|reduc(?:ed|es|tions?)|paid|spent"
     r"|offsets?|eliminat(?:ed|ions?))\b",
     re.I,
 )
@@ -47,7 +56,9 @@ _PROFIT = re.compile(
     r"\b(?:income|profits?|earnings|ebitda?|cash|results?|margins?|surplus|returns?)\b", re.I
 )
 _LOST = re.compile(
-    r"\b(?:loss(?:es)?|lost|deficits?|negative|(?:net )?outflows?|used|shortfall|overdrawn)\b", re.I
+    r"\b(?:loss(?:es)?|lost|deficits?|negative|(?:net )?outflows?|used|shortfall|overdrawn"
+    r"|in the red)\b",
+    re.I,
 )
 _ASIDE = re.compile(r"\b(?:after|before|excluding|despite|including|net of|without)\b.*$", re.I)
 _GOOD_WHEN_UP = re.compile(r"\b(?:revenues?|sales|profits?|income|earnings|margin|cash)\b", re.I)
@@ -332,7 +343,14 @@ _SIGNED = Outcome(None)
 def _signs(number: MemoNumber, result: Result, value: Decimal) -> Outcome:
     """Whether the signs allow comparing sizes only."""
     assert number.value is not None
+    if result.is_direct and (outcome := _variance(number, result.places[0], value)):
+        return outcome
+    if outcome := _against_budget(number, result):
+        return outcome
     direction, stated_change = _source_direction(result, value)
+    if result.is_direct and number.direction in (Direction.UP, Direction.DOWN):
+        # "Cash is down $1.6 million", from a row called "Net cash movement".
+        stated_change |= re.search(r"\bmovement\b", result.places[0].name, re.I) is not None
     if result.is_movement or stated_change:
         return _directions(number, result, direction)
     if result.term.is_change:
@@ -350,6 +368,10 @@ def _signs(number: MemoNumber, result: Result, value: Decimal) -> Outcome:
         reason = "the memo speaks of a loss or an outflow, the source figure is positive."
         return Outcome(None, "sign", reason)
     if number.sign_unclear or (value < 0) == (number.value < 0):
+        return AGREES
+    if value < 0 and result.is_direct and is_cost_below_zero(result.places[0]):
+        return AGREES
+    if value < 0 and all(map(_is_debt_below_zero, result.places)) and _DEBT.search(number.sentence):
         return AGREES
     cost = all(is_cost(place) for place in result.places) or (
         value < 0 and any(is_cost(place) for place in result.places)
@@ -370,6 +392,67 @@ def _signs(number: MemoNumber, result: Result, value: Decimal) -> Outcome:
     sides = ("negative", "positive") if value < 0 else ("positive", "negative")
     reason = f"the size matches, but the source is {sides[0]} and the memo reads as {sides[1]}."
     return Outcome(None, "sign", reason)
+
+
+def _variance(number: MemoNumber, place: Place, value: Decimal) -> Outcome | None:
+    """The direction of a figure from a variance column, or None if it is not from one."""
+    if not is_report(place) or read_column(place.heading).version is not Version.VARIANCE:
+        return None
+    assert number.value is not None
+    if number.labels:  # a table shows the sign, as the source does
+        same = (value < 0) == (number.value < 0) or number.sign_unclear
+        return AGREES if same else Outcome(None, "sign", "the memo and the source differ in sign.")
+    right, reason = way_of_variance(number.claim, place)
+    if right is None:
+        return Outcome(None, "sign", f"the size matches, but {reason}")
+    if right:
+        return AGREES
+    return Outcome(False, "wrong_direction", f"the size is right, the direction is not: {reason}")
+
+
+def _against_budget(number: MemoNumber, result: Result) -> Outcome | None:
+    """The direction of "an actual figure less its budget", or None for another calculation."""
+    if not result.term.is_change or len(result.places) != 2 or number.labels:
+        return None
+    first, second = result.places
+    if first.prose or (first.source, first.row) != (second.source, second.row):
+        return None
+    versions = [read_column(place.heading).version for place in result.places]
+    if Version.PLAN not in versions or versions[0] is versions[1] or not is_report(first):
+        return None
+    actual, plan = result.places if versions[1] is Version.PLAN else reversed(result.places)
+    assert actual.cell.value is not None and plan.cell.value is not None
+    about_result = _PROFIT.search(first.name) is not None
+    cost = is_cost_below_zero(first)
+    values = actual.cell.value, plan.cell.value
+    right, reason = way_between(number.claim, *values, cost, about_result)
+    if right is None:
+        return Outcome(None, "sign", f"the size matches, but {reason}")
+    if right:
+        return AGREES
+    return Outcome(False, "wrong_direction", f"the size is right, the direction is not: {reason}")
+
+
+_DEBT = re.compile(
+    r"\b(?:debts?|borrowings?|loans?|overdrafts?|owed?|(?:credit )?facilit(?:y|ies))\b", re.I
+)
+
+
+def _is_debt_below_zero(place: Place) -> bool:
+    """Whether a table shows debt as a negative number: "Net debt" of (2,658), a loan of (4,500).
+
+    Without another debt in brackets, a negative net debt could be net cash.
+    """
+    if place.table is None or not _DEBT.search(place.name):
+        return False
+    column = place.column - 1
+    others = [
+        row.cells[column].value
+        for number, row in enumerate(place.table.rows, 1)
+        if number != place.row and _DEBT.search(row.name) and column < len(row.cells)
+    ]
+    known = [other for other in others if other]
+    return bool(known) and all(other < 0 for other in known)
 
 
 def _difference(number: MemoNumber, result: Result, value: Decimal) -> Outcome:
@@ -400,7 +483,10 @@ def _source_direction(result: Result, value: Decimal) -> tuple[Direction, bool]:
 
 
 def _is_change(label: str) -> bool:
-    return re.search(r"\b(?:change|growth|increase|decrease|variance)\b", label, re.I) is not None
+    return (
+        re.search(r"\b(?:change|growth|increase|decrease|variance|delta)\b", label, re.I)
+        is not None
+    )
 
 
 def _directions(number: MemoNumber, result: Result, source: Direction) -> Outcome:

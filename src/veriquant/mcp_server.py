@@ -18,7 +18,7 @@ from typing import Annotated, Any, Literal
 import anthropic
 
 from veriquant import check, report
-from veriquant.library import TEXT_TYPES, read_sources
+from veriquant.library import TEXT_TYPES, parse_spec, read_sources
 from veriquant.llm import LLM
 from veriquant.source import decode
 
@@ -66,7 +66,10 @@ class Checker:
         else:
             memo = memo_text or ""
             data = memo.encode("utf-8", "replace")
-        library = read_sources([(_full_path(source), None) for source in source_paths], units)
+        files = [parse_spec(source) for source in source_paths]
+        for file in files:
+            _full_path(str(file.path))
+        library = read_sources(files, units)
         digest = hashlib.sha256(data).hexdigest()
         check.refuse_memo_as_source(digest, library)
 
@@ -130,7 +133,11 @@ def build(llm: LLM) -> Any:
 
     def check_numbers(
         source_paths: Annotated[
-            list[str], Field(description="Full paths of the sources: .csv tables, .txt or .md text")
+            list[str],
+            Field(
+                description="Full paths of the sources: .xlsx or .csv tables, .txt or .md text. "
+                "For one sheet of a workbook, add # and its name"
+            ),
         ],
         memo_path: Annotated[
             str | None, Field(description="Full path of the memo, .md or .txt. Or use memo_text")

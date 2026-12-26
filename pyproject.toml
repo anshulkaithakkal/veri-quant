@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veriquant"
-version = "0.2.0"
+version = "0.2.1"
 description = "Checks every number in a finance memo against its source tables and text"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Anshul Kaithakkal" }]
 requires-python = ">=3.11"
-dependencies = ["anthropic>=2.25,<3"]
+dependencies = ["anthropic>=2.25,<3", "openpyxl>=3.1,<4"]
 
 [project.optional-dependencies]
 server = [

@@ -1,6 +1,6 @@
 ---
 name: check-numbers
-description: Check every number in a report, memo or summary against the CSV tables and text files it came from, with the VeriQuant command. Use when the user asks to check, verify or prove the numbers in a document.
+description: Check every number in a report, memo or summary against the Excel workbooks, CSV tables and text files it came from, with the VeriQuant command. Use when the user asks to check, verify or prove the numbers in a document.
 allowed-tools: Bash(veriquant check --prepare *) Bash(veriquant check --finish *) PowerShell(veriquant check --prepare *) PowerShell(veriquant check --finish *)
 ---
 
@@ -11,14 +11,15 @@ checks the answers. You run the steps and pass on the result. You do not answer 
 yourself, because you may have written the report.
 
 1. **Find the files.** You need the report (`.md` or `.txt`) and the files its numbers came from
-   (`.csv`, `.txt` or `.md`). If the sources are not clear, ask the user. Never write a source file
-   yourself from memory or from the report: that would prove your own mistakes. If a source is an
-   Excel or PDF file, ask the user for a CSV or text copy of it.
+   (`.xlsx`, `.xlsm`, `.csv`, `.txt` or `.md`). If the sources are not clear, ask the user. Never write a source file
+   yourself from memory or from the report: that would prove your own mistakes. If a source is a
+   PDF or Word file, ask the user for a text copy of it. If only one sheet of a workbook belongs to
+   the report, name it as `accounts.xlsx#Income`.
 
 2. **Write the questions** into a new folder in the current directory. Keep `--prepare` first:
 
    ```
-   veriquant check --prepare veriquant-check-1 report.md --source income.csv --source notes.txt
+   veriquant check --prepare veriquant-check-1 report.md --source accounts.xlsx --source notes.txt
    ```
 
    Run this and the command in step 4 on their own, not joined with other commands. If that folder
