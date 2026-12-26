@@ -12,7 +12,7 @@ from typing import Any
 
 import anthropic
 
-from veriquant import baseline, check, claims, data, evaluate, report
+from veriquant import baseline, check, claims, data, evaluate, handoff, report
 from veriquant.generate import generate
 from veriquant.library import TEXT_TYPES, Library, sources_from
 from veriquant.llm import CACHE_DIR, EFFORT, LLM, MODEL
@@ -89,8 +89,12 @@ MAX_COST = 0.50  # USD
 
 def _check(args: argparse.Namespace) -> int:
     memo_path, sources, replies = args.memo, args.source, args.reply
+    if args.finish:
+        if memo_path or sources or args.units or args.example:
+            args.usage_error("--finish knows the files already, so give no others")
+        return _finish(args)
     if args.example:
-        if memo_path or sources or replies or args.save_request:
+        if memo_path or sources or replies or args.save_request or args.prepare:
             args.usage_error("--example uses its own files, so give no others")
         memo_path, sources = SAMPLE / "memo.md", [str(SAMPLE / "income.csv")]
         replies = [SAMPLE / "reply.json"]
@@ -104,6 +108,8 @@ def _check(args: argparse.Namespace) -> int:
     digest = hashlib.sha256(memo_bytes).hexdigest()
     library = sources_from(sources, args.units)
     check.refuse_memo_as_source(digest, library)
+    if args.prepare:
+        return _prepare(args.prepare, memo_path, digest, memo, library, args.units)
 
     offline = replies or args.save_request
     llm = LLM(
@@ -124,19 +130,49 @@ def _check(args: argparse.Namespace) -> int:
         cost = f"Cost: ${llm.new_cost:.4f}."
         model = llm.model
     done = check.judge(memo, library, answers)
-    for notice in done.notices:
-        print(f"note: {notice}", file=sys.stderr)
-
     if args.json:
         result = report.as_json(done, str(memo_path), digest, model, llm.new_cost or 0.0)
-        output = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
-    else:
-        output = report.text(done, memo_path.name, cost, by_model=not args.example)
+        return _show(done, json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+    return _show(done, report.text(done, memo_path.name, cost, by_model=not args.example))
+
+
+def _show(done: check.Check, output: str) -> int:
+    for notice in done.notices:
+        print(f"note: {notice}", file=sys.stderr)
     # Windows would otherwise use an old code page when the output goes to a file.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     print(output, end="")
     return report.exit_code(done)
+
+
+def _prepare(
+    folder: Path, memo_path: Path, digest: str, memo: str, library: Library, units: str | None
+) -> int:
+    count = handoff.prepare(folder, memo_path, digest, memo, library, units)
+    replies = "reply-1.json" if count == 1 else f"reply-1.json to reply-{count}.json"
+    print(
+        f"Wrote {folder / handoff.QUESTIONS}. Nothing was sent.\n"
+        f"Next, have an AI follow that file. It should write {replies} into the same folder.\n"
+        f'Then run: veriquant check --finish "{folder}"'
+    )
+    return 0
+
+
+def _finish(args: argparse.Namespace) -> int:
+    job = handoff.load(args.finish)
+    missing = [path.name for path in job.replies if not path.is_file()]
+    if len(missing) == len(job.replies):
+        raise ValueError(f"{args.finish} has no {job.replies[0].name}: nothing has been answered")
+    if missing:
+        print(f"note: no {', '.join(missing)}, so its numbers can't be proven", file=sys.stderr)
+    given = [part for path in job.replies if path.is_file() for part in _replies(path)]
+    done = check.judge(job.memo, job.library, check.answers_from(given, job.memo))
+    if args.json:
+        model = "not recorded: another AI tool answered"
+        result = report.as_json(done, str(job.memo_path), job.memo_sha256, model, 0.0)
+        return _show(done, json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+    return _show(done, report.text(done, job.memo_path.name, "Answered without an API call."))
 
 
 def _ask_model(memo: str, path: Path, library: Library, llm: LLM) -> check.Answers:
@@ -380,7 +416,8 @@ def build_parser() -> argparse.ArgumentParser:
         "check",
         help="check every number in a memo against its sources",
         description="Check every number in a memo against its sources. The memo and the sources "
-        "are sent to the Claude API under your key. Replies are saved in ~/.veriquant/cache.",
+        "are sent to the Claude API under your key. Replies are saved in ~/.veriquant/cache. "
+        "With --prepare and --finish, another AI tool answers instead and no key is needed.",
         epilog="exit codes: 0 every number is proven, 1 the check did not finish, 2 bad arguments, "
         "3 nothing is wrong but something is not proven, 4 at least one number is wrong",
     )
@@ -413,6 +450,18 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         metavar="FILE",
         help="read the model's reply from a file instead of calling the API; may be repeated",
+    )
+    files.add_argument(
+        "--prepare",
+        type=Path,
+        metavar="FOLDER",
+        help="no key needed: write the questions to a new folder, for another AI to answer",
+    )
+    files.add_argument(
+        "--finish",
+        type=Path,
+        metavar="FOLDER",
+        help="check the answers in a folder made with --prepare",
     )
     _add_model_options(command)
     command.set_defaults(run=_check, usage_error=command.error)
