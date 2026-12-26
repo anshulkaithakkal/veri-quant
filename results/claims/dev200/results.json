@@ -1,0 +1,124 @@
+{
+  "run": {
+    "split": "dev",
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "input_tokens": 787386,
+    "output_tokens": 70613,
+    "cost_usd": 0.11404510000000001
+  },
+  "questions": 200,
+  "systems": {
+    "direct": {
+      "correct": 149,
+      "wrong": 41,
+      "abstained": 10,
+      "wrong_rate": {
+        "value": 0.205,
+        "low": 0.15486094831106376,
+        "high": 0.2662581951807456
+      },
+      "accuracy": {
+        "value": 0.745,
+        "low": 0.6803694869280502,
+        "high": 0.8003959701719725
+      },
+      "coverage": {
+        "value": 0.95,
+        "low": 0.9104209437021562,
+        "high": 0.972617650971355
+      },
+      "selective_accuracy": {
+        "value": 0.7842105263157895,
+        "low": 0.7203933054076881,
+        "high": 0.8367626404780247
+      }
+    },
+    "program": {
+      "correct": 149,
+      "wrong": 40,
+      "abstained": 11,
+      "wrong_rate": {
+        "value": 0.2,
+        "low": 0.15045120743928825,
+        "high": 0.2608563961117043
+      },
+      "accuracy": {
+        "value": 0.745,
+        "low": 0.6803694869280502,
+        "high": 0.8003959701719725
+      },
+      "coverage": {
+        "value": 0.945,
+        "low": 0.9042120755340645,
+        "high": 0.96901497919863
+      },
+      "selective_accuracy": {
+        "value": 0.7883597883597884,
+        "low": 0.7246775396112854,
+        "high": 0.8405531989845363
+      }
+    },
+    "verified": {
+      "correct": 149,
+      "wrong": 40,
+      "abstained": 11,
+      "wrong_rate": {
+        "value": 0.2,
+        "low": 0.15045120743928825,
+        "high": 0.2608563961117043
+      },
+      "accuracy": {
+        "value": 0.745,
+        "low": 0.6803694869280502,
+        "high": 0.8003959701719725
+      },
+      "coverage": {
+        "value": 0.945,
+        "low": 0.9042120755340645,
+        "high": 0.96901497919863
+      },
+      "selective_accuracy": {
+        "value": 0.7883597883597884,
+        "low": 0.7246775396112854,
+        "high": 0.8405531989845363
+      }
+    },
+    "cross_checked": {
+      "correct": 145,
+      "wrong": 32,
+      "abstained": 23,
+      "wrong_rate": {
+        "value": 0.16,
+        "low": 0.11567342208544587,
+        "high": 0.2171418619390124
+      },
+      "accuracy": {
+        "value": 0.725,
+        "low": 0.6593153404748533,
+        "high": 0.7822039568619022
+      },
+      "coverage": {
+        "value": 0.885,
+        "low": 0.8333517476611362,
+        "high": 0.9221368277817569
+      },
+      "selective_accuracy": {
+        "value": 0.8192090395480226,
+        "low": 0.7559287939713724,
+        "high": 0.868927433799229
+      }
+    }
+  },
+  "abstentions": {
+    "by_reason": {
+      "disagreement": 12,
+      "no_program": 11
+    },
+    "outcome_without_checks": {
+      "abstained": 11,
+      "wrong": 8,
+      "correct": 4
+    }
+  }
+}

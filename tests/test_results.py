@@ -13,7 +13,9 @@ RESULTS = json.loads((ROOT / "results" / "results.json").read_text(encoding="utf
 
 
 def test_readme_table_matches_the_results() -> None:
-    assert evaluate.markdown(RESULTS) in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert evaluate.markdown(RESULTS) in (ROOT / "docs/question-answering.md").read_text(
+        encoding="utf-8"
+    )
 
 
 @pytest.mark.dataset

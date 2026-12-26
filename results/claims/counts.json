@@ -1,0 +1,44 @@
+{
+  "split": "dev",
+  "seed": 0,
+  "questions": 300,
+  "true": {
+    "claims": 297,
+    "by_label": {
+      "true": 297
+    },
+    "skipped": {
+      "yes_no_answer": 3
+    }
+  },
+  "row": {
+    "claims": 192,
+    "by_label": {
+      "wrong_row": 192
+    },
+    "skipped": {
+      "no_usable_neighbour": 12,
+      "number_not_in_table": 72,
+      "number_repeated_in_table": 11,
+      "program_has_no_numbers": 8,
+      "too_close_to_the_answer": 2,
+      "yes_no_answer": 3
+    }
+  },
+  "column": {
+    "claims": 122,
+    "by_label": {
+      "wrong_column": 44,
+      "wrong_year": 78
+    },
+    "skipped": {
+      "no_usable_neighbour": 83,
+      "number_not_in_table": 72,
+      "number_repeated_in_table": 11,
+      "program_has_no_numbers": 8,
+      "too_close_to_the_answer": 1,
+      "yes_no_answer": 3
+    }
+  },
+  "swaps_dropped_as_too_close": 8
+}
