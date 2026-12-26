@@ -1,0 +1,256 @@
+"""Print a check for a person, or write it as JSON for a program."""
+
+import re
+from collections.abc import Iterable, Sequence
+from importlib.metadata import version
+from pathlib import Path
+from typing import Any
+
+from veriquant.check import Check, CheckResult
+from veriquant.claims import Finding
+from veriquant.compare import calculation_text
+from veriquant.memo import MemoNumber, NotChecked
+from veriquant.source import Place
+from veriquant.units import CURRENCY
+
+RULE = (
+    "Show the user the summary. Call a number verified only if its status is proven. List every "
+    "wrong and can't-prove number with its reason. Numbers in not_checked were not checked. This "
+    "covers only this exact text: check again after any edit."
+)
+CAUTION = (
+    "Proven means the memo matches the source file. It does not mean the source is right.\n"
+    "An AI model picked these cells and can pick the wrong one. Compare the cells for any number "
+    "that matters."
+)
+_HEADINGS = {
+    Finding.WRONG: "WRONG ({}): fix these",
+    Finding.CANT_PROVE: "CAN'T PROVE ({}): check these by hand",
+    Finding.PROVEN: "PROVEN ({})",
+}
+_NOT_CHECKED = {
+    NotChecked.FORECAST: ("a forecast", "forecasts"),
+    NotChecked.IN_WORDS: ("an amount in words", "amounts in words"),
+    NotChecked.DATE: ("a date or period", "dates"),
+    NotChecked.NUMBERING: ("a heading or list number", "heading or list numbers"),
+    NotChecked.REFERENCE: ("a reference or name", "references or names"),
+    NotChecked.LINK: ("a link", "links"),
+}
+_ONE_BY_ONE = (NotChecked.FORECAST, NotChecked.IN_WORDS)
+
+
+def exit_code(check: Check) -> int:
+    """0 if every number is proven, 4 if any is wrong, 3 if any is unproven or none was found."""
+    if check.with_status(Finding.WRONG):
+        return 4
+    return 0 if all_proven(check) else 3
+
+
+def all_proven(check: Check) -> bool:
+    return bool(check.results) and len(check.with_status(Finding.PROVEN)) == len(check.results)
+
+
+def summary(check: Check) -> str:
+    skipped = len(check.not_checked)
+    counts = [len(check.with_status(status)) for status in Finding]
+    names = dict(zip(Finding, counts, strict=True))
+    found = (
+        f"{names[Finding.WRONG]} wrong, {names[Finding.CANT_PROVE]} can't prove, "
+        f"{names[Finding.PROVEN]} proven."
+        if check.results
+        else "No numbers to check."
+    )
+    return f"{found} {skipped} number{'' if skipped == 1 else 's'} not checked."
+
+
+def _clean(text: str) -> str:
+    """Files and replies may hold characters that move the cursor or change the screen."""
+    return re.sub(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]+", " ", text)
+
+
+# --- for a person -------------------------------------------------------------
+
+
+def text(check: Check, memo_name: str, cost: str) -> str:
+    files = _and([Path(source.path).name for source in check.library.sources])
+    lines = [_clean(f"{memo_name} checked against {files}"), summary(check)]
+    count = 0
+    for status, heading in _HEADINGS.items():
+        group = check.with_status(status)
+        if group:
+            lines += ["", heading.format(len(group))]
+        for result in group:
+            count += 1
+            lines += ["", *_entry(count, result)]
+    if check.not_checked:
+        lines += ["", f"NOT CHECKED ({len(check.not_checked)})"]
+        lines += [f"   {_clean(line)}" for line in _skipped(check)]
+    lines += ["", *([CAUTION] if check.results else []), f"{summary(check)} {cost}"]
+    return "\n".join(lines) + "\n"
+
+
+def _entry(count: int, result: CheckResult) -> list[str]:
+    number = result.number
+    parts = _parts(result)
+    width = 14 if any(label not in ("Why:", "Next:") for label, _ in parts) else 6
+    lines = [f'{count}. Line {number.line}: "{_clean(number.claim)}"']
+    for label, value in parts:
+        lines.append(f"   {label:<{width}}{_clean(value)}")
+    return lines
+
+
+def _parts(result: CheckResult) -> list[tuple[str, str]]:
+    wrong_value = result.status is Finding.WRONG and result.value == "differs"
+    parts: list[tuple[str, str]] = []
+    if wrong_value:
+        parts.append(("Source gives:", result.source_value or ""))
+    elif result.reason:
+        parts.append(("Why:", result.reason))
+    if result.next_step:
+        parts.append(("Next:", result.next_step))
+    parts += _cells(result)
+    if result.result and (steps := calculation_text(result.number, result.result)):
+        parts.append(("Calculation:", steps))
+    if wrong_value and result.cause:
+        parts.append(("Likely cause:", result.cause))
+    elif wrong_value and result.code != "mismatch":
+        parts.append(("Why:", result.reason))
+    return parts
+
+
+def _cells(result: CheckResult) -> list[tuple[str, str]]:
+    places = result.places
+    shown = [_figure(place, with_unit=len(places) == 1) for place in places]
+    if not shown:
+        return []
+    in_text = any(place.quote for place in places)
+    if in_text:
+        label = "Figure:" if len(shown) == 1 else "Figures:"
+    else:
+        label = "Cell:" if len(shown) == 1 else "Cells:"
+    parts = [(label, shown[0]), *(("", line) for line in shown[1:])]
+    # The source's own words, so that a reader can see at a glance if they do not fit the memo.
+    in_brackets = places[0].unit.text if len(places) == 1 else ""
+    titles = dict.fromkeys(p.title for p in places if p.title != in_brackets and _names(p.title))
+    quotes = dict.fromkeys(p.quote for p in places if p.quote)
+    parts += [("Table title:", f'"{title}"') for title in titles]
+    parts += [("Source says:", f'"{quote}"') for quote in quotes]
+    return parts
+
+
+def _names(title: str) -> bool:
+    """Whether a table title says more than its unit: "Average balances (USD in millions)"."""
+    unit = r"in|of|dollars|amounts|ones|thousands|millions|billions|trillions|US"
+    return re.search(r"[^\W\d_]", re.sub(rf"{CURRENCY}|\b(?:{unit})\b", "", title)) is not None
+
+
+def _figure(place: Place, with_unit: bool) -> str:
+    raw = " ".join(place.cell.raw.split())
+    if place.prose:
+        return f"{place.source} line {place.line} = {raw}"
+    heading = f" > {place.full_heading}" if place.heading or not place.quote else ""
+    line = f" line {place.line}" if place.quote else ""
+    unit = f" ({place.unit.text})" if with_unit and place.unit.text else ""
+    return f"{place.source}{line} > {place.full_name}{heading} = {raw}{unit}"
+
+
+def _skipped(check: Check) -> Iterable[str]:
+    groups: dict[NotChecked, list[MemoNumber]] = {reason: [] for reason in _NOT_CHECKED}
+    for number in check.not_checked:
+        groups[_why_skipped(number)].append(number)
+    for reason, numbers in groups.items():
+        one, several = _NOT_CHECKED[reason]
+        if reason in _ONE_BY_ONE:
+            yield from (f'Line {number.line}: "{number.text}" is {one}.' for number in numbers)
+        elif len(numbers) == 1:
+            yield f"Line {numbers[0].line}: {numbers[0].text} is {one}."
+        elif numbers:
+            lines = ", ".join(str(line) for line in dict.fromkeys(n.line for n in numbers))
+            many = "s" if "," in lines else ""
+            yield f"Line{many} {lines}: {_and([n.text for n in numbers])} are {several}."
+
+
+def _why_skipped(number: MemoNumber) -> NotChecked:
+    return number.skip or NotChecked.FORECAST
+
+
+def _and(names: Sequence[str]) -> str:
+    return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
+
+
+# --- for a program ------------------------------------------------------------
+
+
+def as_json(
+    check: Check, memo_path: str, memo_sha256: str, model: str, cost: float
+) -> dict[str, Any]:
+    counts = {status.value: len(check.with_status(status)) for status in Finding}
+    return {
+        "schema_version": 1,
+        "veriquant_version": version("veriquant"),
+        "model": model,
+        "all_proven": all_proven(check),
+        "summary": summary(check),
+        "rule": RULE,
+        "counts": {
+            "found": len(check.memo.numbers),
+            "wrong": counts["wrong"],
+            "cant_prove": counts["cant_prove"],
+            "proven": counts["proven"],
+            "not_checked": len(check.not_checked),
+        },
+        "memo": {"path": memo_path, "sha256": memo_sha256},
+        "sources": [
+            {
+                "name": source.name,
+                "path": source.path,
+                "sha256": source.sha256,
+                "units": source.scale_name,
+            }
+            for source in check.library.sources
+        ],
+        "results": [_result(count, result) for count, result in enumerate(check.results, 1)],
+        "not_checked": [
+            {
+                "line": number.line,
+                "number": number.text,
+                "reason_code": _why_skipped(number).value,
+                "reason": _NOT_CHECKED[_why_skipped(number)][0],
+            }
+            for number in check.not_checked
+        ],
+        "cost_usd": round(cost, 6),
+    }
+
+
+def _result(count: int, result: CheckResult) -> dict[str, Any]:
+    number, answer = result.number, result.answer
+    return {
+        "id": count,
+        "status": result.status.value,
+        "line": number.line,
+        "number": number.text,
+        "claim": number.claim,
+        "source_value": result.source_value,
+        "cells": [
+            {
+                "source": place.source,
+                "table_title": place.title,
+                "section": place.section,
+                "row": place.name,
+                "column": place.heading,
+                "raw": place.cell.raw,
+                "file_line": place.line,
+                "quote": place.quote or None,
+            }
+            for place in result.places
+        ],
+        "calculation": calculation_text(number, result.result) if result.result else None,
+        "reason_code": result.code,
+        "reason": result.reason or None,
+        # The two halves of "proven": is it the right number, and is it described rightly?
+        "value_check": result.value,
+        "description_check": result.description,
+        "model_verdict": answer.verdict if answer else None,
+        "model_reason": answer.reasoning if answer else None,
+    }

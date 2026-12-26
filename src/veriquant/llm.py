@@ -116,18 +116,42 @@ class LLM:
             self._client = anthropic.Anthropic(api_key=api_key(), max_retries=5)
         return self._client
 
-    def ask(self, system: str, prompt: str, schema: dict[str, Any]) -> Reply:
-        """Send one prompt and return a reply matching the JSON schema."""
-        request = {
+    def request(
+        self,
+        system: str,
+        prompt: str,
+        schema: dict[str, Any],
+        shared: str = "",
+        cache: bool = False,
+        max_tokens: int = MAX_TOKENS,
+    ) -> dict[str, Any]:
+        """The body of one API call.
+
+        `shared` goes in front of the prompt. With `cache`, calls that share it within five
+        minutes read it from Anthropic's prompt cache.
+        """
+        content: str | list[dict[str, Any]] = prompt
+        if shared:
+            first: dict[str, Any] = {"type": "text", "text": shared}
+            if cache:
+                first["cache_control"] = {"type": "ephemeral"}
+            content = [first, {"type": "text", "text": prompt}]
+        return {
             "model": self.model,
-            "max_tokens": MAX_TOKENS,
+            "max_tokens": max_tokens,
             "system": system,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": [{"role": "user", "content": content}],
             "output_config": {
                 "effort": self.effort,
                 "format": {"type": "json_schema", "schema": schema},
             },
         }
+
+    def ask(self, system: str, prompt: str, schema: dict[str, Any]) -> Reply:
+        """Send one prompt and return a reply matching the JSON schema."""
+        return self.send(self.request(system, prompt, schema))
+
+    def send(self, request: dict[str, Any]) -> Reply:
         path = self._cache_path(request)
         if path and path.exists():
             return self._count(Reply(**json.loads(path.read_text(encoding="utf-8"))))

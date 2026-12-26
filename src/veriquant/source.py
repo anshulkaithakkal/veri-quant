@@ -153,6 +153,7 @@ class Place:
     title: str = ""  # what stands above the table
     quote: str = ""  # in a text file: the sentence or table line
     direction: str | None = None  # in a text file: "up" for the 5% in "rose 5%"
+    prose: bool = False  # in a sentence, so `name` is only the words around the figure
 
     @property
     def description(self) -> str:

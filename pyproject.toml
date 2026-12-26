@@ -29,6 +29,9 @@ veriquant = "veriquant.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+veriquant = ["sample/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["dataset: needs the FinQA file (run `veriquant data` first)"]

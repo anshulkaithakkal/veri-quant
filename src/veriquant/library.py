@@ -130,6 +130,7 @@ def _place(
         title,
         quote,
         number.direction,
+        prose=not number.labels and not in_columns,
     )
 
 
