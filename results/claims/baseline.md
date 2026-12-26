@@ -22,8 +22,8 @@ replies were already saved. The API key was rejected on 26 December 2026, so the
 questions, with 204 claims, have no reply yet. The 200 are the first 200 of the same seeded
 order, not a selection.
 
-**The labels are not checked yet.** They come from FinQA and from code. A hand check of 50
-claims is still to be done.
+**No person has checked the labels.** They come from FinQA and from code. Two AI judges read 50
+of them and mostly agree, see [hand-check.md](hand-check.md).
 
 ## Today's rule
 
@@ -93,7 +93,7 @@ Strict rule:
 | other_wrong_figure | 2 |
 | other | 10 |
 
-- **More than half of the false alarms under today's rule are FinQA's mistakes.**
+- **About half of the false alarms (17 of 32 under today's rule) come from bad FinQA answers.**
 - **None of them is the model reading a wrong row or year.** The model may still make that
   mistake where it declined to answer; those 23 claims were not read.
 - The one false claim marked proven looks like a FinQA mistake too. For a return "from 2001

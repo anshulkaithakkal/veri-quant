@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veriquant"
-version = "0.1.1"
-description = "Verified numerical question answering over financial reports"
+version = "0.2.0"
+description = "Checks every number in a finance memo against its source tables and text"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
