@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 
-from veriquant.source import Cell, Place
+from veriquant.source import Cell, Place, Source, years_in
 
 
 class Version(StrEnum):
@@ -36,7 +36,7 @@ _VERSIONS = {
 }
 _PERIOD_WORDS = re.compile(
     rf"\b{_MONTH}(?=\W|\d|$)|\b(?:fy\s?\d*|q[1-4]|h[12])\b|\b(?:month|period|year|quarter|full|to|the|and"
-    r"|ended|as|at|of)\b|\b\d{1,4}(?:st|nd|rd|th)?\b|[%£$€'\"()/.,:&+-]|\b(?:gbp|usd|eur)\b",
+    r"|ended|as|at|of|date)\b|\b\d{1,4}(?:st|nd|rd|th)?\b|[%£$€'\"()/.,:&+-]|\b(?:gbp|usd|eur)\b",
     re.I,
 )
 
@@ -59,6 +59,37 @@ def read_column(heading: str) -> Column:
     period = " ".join(re.sub(r"[%()£$€]", " ", rest).split()).casefold()
     part = " ".join(_PERIOD_WORDS.sub(" ", rest).split())
     return Column(found[0] if found else None, year_to_date, period, part)
+
+
+_WHOLE = frozenset({"", "total", "overall", "combined", "group", "consolidated"})
+
+
+def _same_part(one: str, other: str) -> bool:
+    """ "Difference to budget" belongs to "Total 2026", next to "Restricted"."""
+    one, other = one.casefold(), other.casefold()
+    return one == other or (one in _WHOLE and other in _WHOLE)
+
+
+def is_plan_table(place: Place) -> bool:
+    """Whether a whole table is the plan: "Oct plan by site", with columns for the sites."""
+    if place.prose or any(read_column(heading).version for heading in place.headings):
+        return False
+    versions = {
+        version
+        for version in (Version.PLAN, Version.ACTUAL, Version.VARIANCE)
+        if re.search(_VERSIONS[version], f"{place.source.replace('_', ' ')} {place.title}", re.I)
+    }
+    return versions == {Version.PLAN}
+
+
+def same_figure(one: Place, other: Place) -> bool:
+    """Whether two tables with the same rows and columns have these in the same place."""
+    return (
+        one.source != other.source
+        and not (one.prose or other.prose)
+        and bool(one.name)
+        and (one.name, one.section, one.heading) == (other.name, other.section, other.heading)
+    )
 
 
 def is_report(place: Place) -> bool:
@@ -103,9 +134,10 @@ def is_cost_below_zero(place: Place) -> bool:
     Its name or a line above the table has to say that it is a cost, and no other column may show
     it as positive.
     """
-    if place.table is None or _RESULT.search(place.name):
+    if place.table is None or (_RESULT.search(place.name) and not _COST_TOTAL.search(place.name)):
         return False
-    if not _SPENDING.search(place.name) and not _COSTS_IN_BRACKETS.search(place.title):
+    named = _SPENDING.search(place.name) or _COSTS_IN_BRACKETS.search(place.title)
+    if not named and not _adds_up_to_costs(place):
         return False
     versions = {Version.ACTUAL, Version.PLAN, Version.BEFORE, None}
     row = [
@@ -114,6 +146,47 @@ def is_cost_below_zero(place: Place) -> bool:
         if cell.value and read_column(heading).version in versions
     ]
     return bool(row) and all(value < 0 for value in row)
+
+
+_COST_TOTAL = re.compile(
+    r"^\W*(?:total|all)\s+(?:\w+\s+){0,2}(?:costs?|expenses?|expenditures?|spend(?:ing)?|outgoings)\W*$",
+    re.I,
+)
+
+
+def _adds_up_to_costs(place: Place) -> bool:
+    """Whether it is in a negative row of a sum called "Total expenditure", or in that sum.
+
+    A variance has its own signs, so the columns with the figures themselves decide.
+    """
+    assert place.table is not None
+    rows = place.table.rows
+    return any(
+        read_column(heading).version is not Version.VARIANCE
+        and all(len(row.cells) > index for row in rows)
+        and _is_part_of_costs(place.row - 1, [row.cells[index] for row in rows], place.table)
+        for index, heading in enumerate(place.headings)
+    )
+
+
+def _is_part_of_costs(row: int, column: list[Cell], table: Source) -> bool:
+    for total in range(row, len(column)):
+        value = column[total].value
+        if value is None or value > 0:
+            return False
+        if _COST_TOTAL.search(table.rows[total].account or table.rows[total].name):
+            break
+    else:
+        return False
+    added, step = Decimal(0), Decimal(1).scaleb(-column[total].decimals)
+    for first in range(total - 1, -1, -1):
+        part = column[first].value
+        if part is None or part > 0:
+            return False
+        added += part
+        if first <= row and abs(added - value) <= step * (total - first + 1) / 2:
+            return True
+    return False
 
 
 def _row(place: Place) -> list[tuple[str, Cell]]:
@@ -130,10 +203,14 @@ _SPENT_LESS = re.compile(r"\bunder-?\s?spen[dt](?:ing|s)?\b", re.I)
 _WAYS = re.compile(rf"\b(?:(?P<short>{_SHORT})|(?P<ahead>{_AHEAD}))\b", re.I)
 _GOOD = re.compile(r"\b(?:favou?rable|better)\b", re.I)
 _BAD = re.compile(r"\b(?:adverse|unfavou?rable|worse)\b", re.I)
-# "Fav / (Adv)" and "favorable / (unfavorable)" say that a positive variance is good.
+# "Fav / (Adv)" and "positive is favourable" say that a positive variance is good.
 _GOOD_IS_POSITIVE = re.compile(
-    r"\bfav\w*\s*/\s*\(?\s*(?:adv|unfav)|\bbetter\s*/\s*\(?\s*worse", re.I
+    r"\bfav\w*\s*/\s*\(?\s*(?:adv|unfav)|\bbetter\s*/\s*\(?\s*worse"
+    r"|\bpositive\s+(?:variances?\s+)?(?:is|are|means?|=)\s+(?:fav|better|good)"
+    r"|(?<!un)\bfavou?rable\s+(?:is\s+|variances?\s+(?:are\s+)?)?(?:=\s*)?positive\b",
+    re.I,
 )
+_LAST_YEAR = re.compile(r"\b(?:last|prior|previous)\s+(?:year|yr)\b|\b[lp]y\b", re.I)
 _VARIES = re.compile(
     rf"\b(?:variances?|var|difference|against|versus|vs|than|{_SHORT}|{_AHEAD})\b", re.I
 )
@@ -144,32 +221,50 @@ def says_variance(text: str) -> bool:
     return any(pattern.search(text) for pattern in words)
 
 
-def _beside(place: Place) -> tuple[Decimal, Decimal] | None:
-    """The figure and the budget that a variance was worked out from, out of the same row.
+_CHANGES = re.compile(r"\b(?:change|movement|increase|decrease|against|on|from|in)\b", re.I)
 
-    They are the only two that give this variance, as an amount or a percentage.
+
+def _beside(place: Place) -> tuple[Decimal, Decimal] | None:
+    """The figure and the budget, or last year's, that a variance was worked out from.
+
+    They are the only two in its row that give this variance, as an amount or a percentage.
     """
     if place.table is None or place.cell.value is None:
         return None
     mine = read_column(place.heading)
+    part = " ".join(_CHANGES.sub(" ", mine.part).split())
     size, step = abs(place.cell.value), Decimal(1).scaleb(-place.cell.decimals)
     figures: list[tuple[Column, Decimal]] = [
         (column, cell.value)
         for heading, cell in _row(place)
         if cell.value is not None
-        and (column := read_column(heading)).part == mine.part
+        and _same_part((column := read_column(heading)).part, part)
         and column.year_to_date == mine.year_to_date
     ]
-    against_plan = [value for column, value in figures if column.version is Version.PLAN]
-    actuals = [value for column, value in figures if column.version in (Version.ACTUAL, None)]
     found = set()
-    for actual in actuals:
-        for plan in against_plan:
+    for column, actual in figures:
+        if column.version not in (Version.ACTUAL, None):
+            continue
+        for other, plan in figures:
+            if _LAST_YEAR.search(place.heading):
+                if not _is_year_before(other, column):
+                    continue
+            elif other.version is not Version.PLAN:
+                continue
             gap = abs(actual - plan)
             percent = gap / abs(plan) * 100 if plan else None
             if abs(gap - size) <= step or (percent is not None and abs(percent - size) <= step):
                 found.add((actual, plan))
     return found.pop() if len(found) == 1 else None
+
+
+def _is_year_before(earlier: Column, later: Column) -> bool:
+    if earlier.version is Version.BEFORE:
+        return True
+    years = years_in(earlier.period), years_in(later.period)
+    if earlier.version not in (Version.ACTUAL, None) or not all(len(each) == 1 for each in years):
+        return False
+    return years[0].pop() + 1 == years[1].pop()
 
 
 def way_of_variance(claim: str, place: Place) -> tuple[bool | None, str]:

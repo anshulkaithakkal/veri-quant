@@ -23,9 +23,11 @@ from veriquant.units import (
     Unit,
     currency_code,
     currency_in,
+    is_rate,
     kind_in,
     scale_in,
     time_kind,
+    unit_of_line,
 )
 
 
@@ -487,6 +489,7 @@ class _Block:
     kind: str  # "text", "heading", "list", "cell" or "label" (a table's names and headings)
     labels: tuple[str, ...] = ()  # for a cell: row name, column heading, top-left cell
     row: str = ""  # for a cell: the words of the other cells in its row
+    intro: str = ""  # for a cell: the heading or "...:" line right above its table
 
 
 _LEAD = 800
@@ -614,7 +617,9 @@ def _blocks(text: str) -> Iterator[_Block]:
             while has_bar(rows):
                 rows += 1
             first = index + 2 if is_rule(index + 1) else index + 1
-            yield from _table(text, [lines[index], *lines[first:rows]])
+            above = next((text[slice(*at)] for at in lines[index - 1 :: -1] if at[0] < at[1]), "")
+            above = "" if index == 0 or not _INTRODUCES.search(above) else above
+            yield from _table(text, [lines[index], *lines[first:rows]], above)
             index = rows
             continue
         if _HEADING_LINE.match(line):
@@ -626,7 +631,11 @@ def _blocks(text: str) -> Iterator[_Block]:
         yield _Block(open_from, lines[-1][1], kind)
 
 
-def _table(text: str, rows: list[tuple[int, int]]) -> Iterator[_Block]:
+# "## Results (£000)" or "Results in $000:". Another sentence may be about anything.
+_INTRODUCES = re.compile(r"^\s*#|:\s*[*_]*\s*$")
+
+
+def _table(text: str, rows: list[tuple[int, int]], intro: str) -> Iterator[_Block]:
     def cells(start: int, end: int) -> list[tuple[int, int]]:
         spans = [
             (m.start() + start, m.end() + start) for m in re.finditer(r"[^|]*", text[start:end])
@@ -656,7 +665,7 @@ def _table(text: str, rows: list[tuple[int, int]]) -> Iterator[_Block]:
                 continue
             heading = read(headings[column]) if column < len(headings) else ""
             beside = "; ".join(cell for cell in (*about[1:column], *about[column + 1 :]) if cell)
-            yield _Block(*span, "cell", (words[0], heading, corner), beside)
+            yield _Block(*span, "cell", (words[0], heading, corner), beside, intro)
 
 
 def _is_about(cell: str) -> bool:
@@ -883,7 +892,8 @@ def _read_amount(
     value = Decimal(match["number"].replace(",", ""))
     decimals = len(match["number"].partition(".")[2])
     # In a formula, the row "Revenue growth, %" names the result and not the inputs.
-    unit, shift = _amount_unit(match, after, () if span.in_formula else block.labels)
+    labels = () if span.in_formula else block.labels
+    unit, shift = _amount_unit(match, after, labels, block.intro)
     signs = [match[name] for name in ("sign", "sign2") if match[name]]
     brackets = bool(match["open"] or match["open2"]) and bool(match["early"] or match["close"])
     # In a sentence, "(+4.0%)" has one sign, and the brackets are an aside.
@@ -909,7 +919,9 @@ def _read_amount(
 _HEADS = re.compile(r"\b(?:heads|headcount|employees|ftes?|customers|people)\b(?!\s+\w)", re.I)
 
 
-def _amount_unit(match: re.Match[str], after: str, labels: tuple[str, ...]) -> tuple[Unit, int]:
+def _amount_unit(
+    match: re.Match[str], after: str, labels: tuple[str, ...], intro: str
+) -> tuple[Unit, int]:
     """The unit of an amount, and by how many places to shift it (cents, basis points)."""
     measure = re.sub(r"[\s-]", "", (match["measure"] or "").lower())
     scale_word = re.sub(r"[\s-]", "", (match["scale"] or "").lower())
@@ -945,6 +957,12 @@ def _amount_unit(match: re.Match[str], after: str, labels: tuple[str, ...]) -> t
         labels = (row, heading, corner)
         stated = [found for label in labels if (found := scale_in(label))]
         named = [found for label in labels if (found := currency_in(label))]
+        if is_rate(row) or is_rate(heading):
+            stated.insert(0, 1)
+        elif not stated and not kinds and not _HEADS.search(row):
+            above, money_above = unit_of_line(intro)
+            stated += [above] if above else []
+            named += [money_above] if money_above else []
         scale = scale or (stated[0] if stated else None)
         currency = currency or (named[0] if named else None)
     return Unit(kind, currency, scale), shift

@@ -13,7 +13,15 @@ from decimal import Decimal
 from functools import lru_cache
 
 from veriquant.calculate import Result, is_cost
-from veriquant.columns import Version, is_report, read_column, says_variance, says_year_to_date
+from veriquant.columns import (
+    Version,
+    is_plan_table,
+    is_report,
+    read_column,
+    same_figure,
+    says_variance,
+    says_year_to_date,
+)
 from veriquant.describe import Doubt, plain_years, words_of
 from veriquant.library import Library
 from veriquant.memo import DIRECTIONS, Direction, MemoNumber
@@ -51,7 +59,7 @@ def objection(
         lambda: _dates(number, result),
         lambda: _at_start(number, result),
         lambda: _nearest_year(number, result, library),
-        lambda: _scenario(number, result),
+        lambda: _scenario(number, result, library),
         lambda: _version(number, result),
         lambda: _better_fit(number, result, library),
         lambda: _own_figure(number, result, library),
@@ -244,13 +252,14 @@ def _table(place: Place, library: Library) -> Iterable[Place]:
 def _another_table(number: MemoNumber, result: Result, library: Library) -> Doubt | None:
     """The same row in another table, if only that table's title or name fits the claim."""
     claim = terms(f"{number.claim} {number.heading}") | _before(number)
+    used = {place.source for place in result.places}
     for place in result.places:
         if place.prose or not terms(place.name) or terms(place.section) & claim:
             continue
         name = terms(place.name)
         own = terms(f"{place.title} {place.source} {place.section}") - name
         for other in library.places():
-            if other.source == place.source or other.prose or other.heading != place.heading:
+            if other.source in used or other.prose or other.heading != place.heading:
                 continue
             if terms(other.name) != terms(place.name) or _same_value(place, other):
                 continue
@@ -713,7 +722,7 @@ _ON_PLAN = re.compile(
 )
 
 
-def _scenario(number: MemoNumber, result: Result) -> Doubt | None:
+def _scenario(number: MemoNumber, result: Result, library: Library) -> Doubt | None:
     # "Revenue was $440 million, short of the plan": the plan is another figure.
     before = number.sentence[: max(0, number.sentence.find(number.text))]
     memo = f"{number.claim} {number.heading}"
@@ -725,13 +734,19 @@ def _scenario(number: MemoNumber, result: Result) -> Doubt | None:
         for place in result.places:
             # In a sentence, only the words next to the figure are about it.
             parts = (place.name,) if place.prose else (place.section, place.name, place.heading)
+            if read_column(place.heading).version is Version.VARIANCE and not place.prose:
+                parts = parts[
+                    :2
+                ]  # "Difference to budget" is no budget; `_version` asks for its words
             label = " | ".join(parts)
             if name == "a plan or budget" and not place.prose and is_report(place):
                 planned = read_column(place.heading).version is Version.PLAN  # "Oct Plan"
                 label = f"{label} | budget" if planned else label
-            said = (
-                _ON_PLAN.sub(" ", memo) if result.is_direct and is_report(place) else memo
-            )  # "missed plan"
+            own_table = name == "a plan or budget" and _is_from_plan_table(place, library)
+            own_table = own_table and not _says_distance_from_plan(number, result)
+            label = f"{label} | budget" if own_table else label
+            compared = result.is_direct and (is_report(place) or own_table)
+            said = _ON_PLAN.sub(" ", memo) if compared else memo  # "missed plan"
             if marked.search(label) and not words.search(said):
                 return Doubt("wrong_measure", f"the source gives {name}, the memo does not say so.")
             actual = re.search(r"\bactuals?\b", place.heading, re.I)
@@ -739,6 +754,23 @@ def _scenario(number: MemoNumber, result: Result) -> Doubt | None:
             if actual and words.search(claim) and not marked.search(label):
                 return Doubt("wrong_measure", f"the memo gives {name}, the source an actual one.")
     return None
+
+
+def _is_from_plan_table(place: Place, library: Library) -> bool:
+    """Whether its table is the plan for another table that has the same rows and columns."""
+    return is_plan_table(place) and any(
+        same_figure(place, other) and not is_plan_table(other) for other in library.places()
+    )
+
+
+def _says_distance_from_plan(number: MemoNumber, result: Result) -> bool:
+    """Whether "Payroll was 7 over" is a figure less its plan, and nothing names another base."""
+    if not result.term.is_change or len({place.source for place in result.places}) != 2:
+        return False
+    first, *others = result.places
+    if not all(same_figure(first, other) for other in others if other.source != first.source):
+        return False
+    return not re.search(rf"{_LAST_YEAR}|\b(?:last|previous|prior)\b", number.claim, re.I)
 
 
 _LAST_YEAR = r"(?:last|prior|previous) year(?:'s)?|(?:a|the) year (?:earlier|ago|before)|\b[lp]y\b"
@@ -835,6 +867,11 @@ _SAYS_CHANGE = re.compile(
     r"|fewer|than|between|ahead|behind|short|over|under|repaid|expansion|contraction|delta|net)\b|[+\u0394]",
     re.I,
 )
+_FROM_PLAN = re.compile(
+    r"\s*(?:below|above|off)\s+(?:the\s+|our\s+)?"
+    r"(?:budget|plan|forecast|target|(?:last|prior) year)\b",
+    re.I,
+)
 _STATED = re.compile(r"\b(?:was|were|is|are|totall?ed|came to|amounted to|stood at)\b", re.I)
 
 
@@ -862,6 +899,7 @@ def _kind(number: MemoNumber, result: Result) -> Doubt | None:
         if not _STATED.search(near):
             near = f"{number.sentence} {number.heading}"
         silent = number.direction is None and not number.is_level
+        silent = silent and not _FROM_PLAN.match(number.after)
         if silent and not _SAYS_CHANGE.search(near) and not _compares_columns(number, result):
             return Doubt("definition", "the calculation gives a change, the memo a level.")
     return None

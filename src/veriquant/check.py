@@ -32,7 +32,7 @@ from veriquant.match import objection, spans, terms
 from veriquant.memo import Memo, MemoNumber, read_memo, without_comments
 from veriquant.periods import differ, period_in, when, years_back
 from veriquant.source import Place, years_in
-from veriquant.units import SCALE_NAMES, SCALES, TIME_KINDS, Kind
+from veriquant.units import SCALE_NAMES, SCALES, TIME_KINDS, Kind, names_only_currency
 from veriquant.word import Document
 
 FIGURES_PER_CALL = 15  # more would not leave room for the answers
@@ -518,6 +518,7 @@ def _with_assumed_units(
 
     One figure that is wrong by a factor of 1000 would point to another unit. Then no unit is
     assumed for that table. Every use of an assumed unit is shown to the reader to confirm.
+    A memo table that only repeats the digits, "647,900", is right if that unit is "ones".
     """
     votes: dict[str, dict[int, list[CheckResult]]] = {}
     for result in results:
@@ -538,7 +539,12 @@ def _with_assumed_units(
         if place.unit.text and place.unit.kind is Kind.AMOUNT and place.unit.text != "index"
     }
     stated.discard(None)
-    assumed: dict[str, int] = {}
+    in_full = {
+        place.unit_key
+        for place in library.places()
+        if place.unit.scale is None and not place.counts_shares and names_only_currency(place.title)
+    }
+    assumed: dict[str, int] = dict.fromkeys(in_full - votes.keys(), 1)
     again: dict[int, CheckResult] = {}
     for key, scales in votes.items():
         table = key.rpartition(" ")[0]
@@ -549,6 +555,12 @@ def _with_assumed_units(
         problem = ""
         if len(scales) > 1:
             problem = f"{table} states no unit, and the memo's figures from it differ: {said}."
+        elif key in in_full and scales.keys() != {1}:
+            problem = (
+                f"the title of {table} names a currency and no thousands. The memo implies {said}."
+            )
+        elif key in in_full:
+            assumed[key] = 1
         elif stated and not key.endswith(" count") and not scales.keys() <= stated:
             others = " and ".join(SCALE_NAMES[scale] for scale in sorted(stated))
             problem = f"{table} states no unit. The memo implies {said}, other tables use {others}."
@@ -559,14 +571,26 @@ def _with_assumed_units(
             assumed[key] = next(iter(scales))
     known = replace(library, assumed=assumed)
     units: dict[str, list[str]] = {}
+    for result in results:
+        if result.code != "unit_unknown" or result.number.id in again or not result.answer:
+            continue
+        keys = _without_unit(result.answer, library)
+        if not keys or not all(key in assumed for key in keys):
+            continue
+        if any(result in voters for key in keys for voters in votes.get(key, {}).values()):
+            continue  # judged below
+        found = _judge(result.number, result.answer, known)
+        if found.status is Finding.PROVEN:
+            unit = _unit_name(assumed[keys[0]], _currency_of(keys[0], votes, known))
+            again[result.number.id] = replace(found, assumes_unit=unit)
+            for key in keys:
+                units.setdefault(key, []).append(unit)
     for key, scale in assumed.items():
-        for voter in votes[key][scale]:
+        for voter in votes.get(key, {}).get(scale, []):
             found = _judge(voter.number, answers.by_id[voter.number.id], known)
             if found.status is Finding.PROVEN:
-                unit = SCALE_NAMES[scale]
-                if key.endswith(" amount") and voter.number.unit.currency:
-                    currency = voter.number.unit.currency.replace("$", "USD")
-                    unit = f"{currency} {unit}"
+                money = voter.number.unit.currency if key.endswith(" amount") else None
+                unit = _unit_name(scale, money)
                 found = replace(found, assumes_unit=unit)
                 units.setdefault(key, []).append(unit)
             again[voter.number.id] = found
@@ -577,6 +601,24 @@ def _with_assumed_units(
         unit = max(used, key=used.count)
         assumptions.append(Assumption(name, paths[name], unit, assumed[key], len(used)))
     return [again.get(result.number.id, result) for result in results], tuple(assumptions)
+
+
+def _unit_name(scale: int, currency: str | None) -> str:
+    """ "USD millions" """
+    money = f"{currency.replace('$', 'USD')} " if currency else ""
+    return money + SCALE_NAMES[scale]
+
+
+def _currency_of(
+    key: str, votes: Mapping[str, Mapping[int, list[CheckResult]]], library: Library
+) -> str | None:
+    """The currency that the memo or the source gives for the figures of a table."""
+    if not key.endswith(" amount"):
+        return None
+    voters = [voter for voters in votes.get(key, {}).values() for voter in voters]
+    said = (voter.number.unit.currency for voter in voters)
+    given = (place.unit.currency for place in library.places() if place.unit_key == key)
+    return next((currency for currency in (*said, *given) if currency), None)
 
 
 def _without_unit(answer: Answer, library: Library) -> tuple[str, ...]:

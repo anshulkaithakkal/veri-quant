@@ -164,6 +164,48 @@ def scale_in(text: str) -> int | None:
     return SCALES[found.pop()] if len(found) == 1 else None
 
 
+# "Price ($/t)", "Cost (GBP per visit)": money for one of something, whatever the table is in.
+_RATE = re.compile(rf"(?:^|\()\s*(?:{CURRENCY})\s?(?:/|per\s)\s?[a-z][\w .-]*(?:\)|$)", re.I)
+
+
+def is_rate(label: str) -> bool:
+    return _RATE.search(label) is not None
+
+
+_BARE_CURRENCY = re.compile(rf"\(\s*(?:{CURRENCY})\s*\)")
+
+
+def names_only_currency(title: str) -> bool:
+    """Whether a title gives its unit as "(GBP)", which says pounds and not thousands of them."""
+    return _BARE_CURRENCY.search(title) is not None and scale_in(title) is None
+
+
+_IN_FULL = {"euro": "EUR", "pound": "GBP", "dollar": "$"}
+_UNIT_OF_LINE = re.compile(
+    rf"\(([^()]*)\)|\bin\s((?:{CURRENCY})?[^,.;:()]*)|((?:{CURRENCY})\s?'?000'?s?)\b", re.I
+)
+
+
+def unit_of_line(line: str) -> tuple[int | None, str | None]:
+    """The scale and currency that a line above a table gives for it: "EBITDA in $000:".
+
+    None for each that it does not give, or if it gives several.
+    """
+    scales, currencies = set(), set()
+    for match in _UNIT_OF_LINE.finditer(line):
+        piece = next(part for part in match.groups() if part is not None).strip()
+        in_full = re.fullmatch(r"(?:full |whole )?(euro|pound|dollar)s?", piece, re.I)
+        if in_full and match[2]:
+            scales.add(1)
+            currencies.add(_IN_FULL[in_full[1].lower()])
+        elif scale := scale_in(f"({piece})"):
+            scales.add(scale)
+            currencies |= {currency} if (currency := currency_in(piece)) else set()
+    if len(scales) != 1 or len(currencies) > 1:
+        return None, None
+    return scales.pop(), currencies.pop() if currencies else None
+
+
 # --- kinds --------------------------------------------------------------------
 
 _PER_SHARE = re.compile(r"\bper\s(?:\w+\s){0,3}(?:share|unit|ads|adr)\b|\beps\b|\bdps\b", re.I)
