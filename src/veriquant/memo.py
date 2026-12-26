@@ -650,7 +650,14 @@ def _read_block(text: str, block: _Block) -> list[MemoNumber]:
     finished: list[MemoNumber] = []
     for start, end in _sentences(words):
         inside = [n for n in numbers[len(finished) :] if n.start - block.start < end]
-        finished += [_add_context(n, inside, words, start, end, block) for n in inside]
+        sentence = " ".join(words[start:end].split())
+        for index, number in enumerate(inside):
+            # The nearest numbers on each side that are checked, to see where the words divide.
+            before = next((n for n in reversed(inside[:index]) if n.skip is None), None)
+            after = next((n for n in inside[index + 1 :] if n.skip is None), None)
+            finished.append(
+                _add_context(number, (before, after), sentence, words, (start, end), block)
+            )
     return finished
 
 
@@ -915,8 +922,8 @@ def _direction(before: str, after: str, span: _Span, amounts: list[_Span]) -> Di
             if match and after[start - 1 : start].isspace():
                 later = Direction[match.lastgroup or ""]
                 break
-        next_amount = min((a.start for a in amounts if a.start >= span.end), default=None)
-        if later and next_amount is not None and span.end + ahead.end() > next_amount:
+        reach = range(span.end, span.end + ahead.end())
+        if later and any(amount.start in reach for amount in amounts):
             later = None
     if earlier and later and earlier is not later:
         return Direction.UNCLEAR
@@ -1052,12 +1059,16 @@ def _sentences(words: str) -> list[tuple[int, int]]:
 
 
 def _add_context(
-    number: MemoNumber, inside: list[MemoNumber], words: str, start: int, end: int, block: _Block
+    number: MemoNumber,
+    beside: tuple[MemoNumber | None, MemoNumber | None],
+    sentence: str,
+    words: str,
+    span: tuple[int, int],
+    block: _Block,
 ) -> MemoNumber:
-    """Add the sentence from `start` to `end`, which holds the numbers `inside`."""
-    offset = block.start
-    sentence = " ".join(words[start:end].split())
-    claim = _snippet(number, inside, words, start, end, offset)
+    """Add the sentence at `span`, and the part of it that is about this number."""
+    offset, (_, end) = block.start, span
+    claim = _snippet(number, beside, words, span, offset)
     near = ""
     if number.formula:
         near = _between_operators(words, number.start - offset, number.end - offset)
@@ -1099,19 +1110,21 @@ _JOINT = re.compile(r"[;\u2014]|,?\s+(?:while|whereas|but|although|though)\b|,\s
 
 
 def _snippet(
-    number: MemoNumber, inside: list[MemoNumber], words: str, start: int, end: int, offset: int
+    number: MemoNumber,
+    beside: tuple[MemoNumber | None, MemoNumber | None],
+    words: str,
+    span: tuple[int, int],
+    offset: int,
 ) -> str:
     """The part of the sentence about one number: "Revenue rose 4.5%"."""
-    checked = [n for n in inside if n.skip is None and n is not number]
-    before = [n for n in checked if n.start < number.start]
-    after = [n for n in checked if n.start > number.start]
+    (before, after), (start, end) = beside, span
     at, stop = number.start - offset, number.end - offset
 
-    begin = _tail(words, before[-1].end - offset, at) if before else start
+    begin = _tail(words, before.end - offset, at) if before else start
     begin = max([begin, *(m.start() for m in _JOINT.finditer(words, begin, at))])
     if joining := _JOINING.match(words, begin, at):
         begin = joining.end()
-    finish = _tail(words, stop, after[0].start - offset) if after else end
+    finish = _tail(words, stop, after.start - offset) if after else end
     if finish == end and (cut := _TAIL_END.search(words, stop, end)):
         finish = cut.start()
     text = " ".join(words[begin:finish].split())

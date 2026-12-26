@@ -268,10 +268,15 @@ class Source:
             row.name
         ):
             return "its row has no name"
+        return "its column has no heading" if not heading and self._has_columns else ""
+
+    @cached_property
+    def _has_columns(self) -> bool:
+        """Whether more than one column holds numbers, so that a heading is needed."""
         filled = {
             c for r in self.rows for c, cell in enumerate(r.cells, 1) if cell.value is not None
         }
-        return "its column has no heading" if not heading and len(filled) > 1 else ""
+        return len(filled) > 1
 
     @cached_property
     def _row_names(self) -> tuple[str, ...]:

@@ -69,10 +69,10 @@ one, VeriQuant assumes that unit and says so near the top. Confirm it with `--un
 
 | Exit code | Meaning |
 |---|---|
-| 0 | Every checked number is proven, and there was at least one |
+| 0 | Every number is proven, and there was at least one. Only dates, references, links and the like may be left unchecked |
 | 1 | The check did not finish, for example because of a missing file or key |
 | 2 | Wrong command-line options |
-| 3 | Nothing is wrong, but something is not proven, a unit is assumed, or there was no number |
+| 3 | Nothing is wrong, but something is not proven, a unit is assumed, a forecast or an amount in words was not checked, or there was no number |
 | 4 | At least one number is wrong |
 
 `--json` prints the same results for a program.
@@ -90,8 +90,9 @@ more than that. It adds three things:
   skips is reported as can't prove.
 - **Each proven number shows its evidence.** You see the source cell or sentence and the
   calculation, so you can check it yourself.
-- **Code confirms it, not the model.** The model only points to cells. Code reads them, does the
-  arithmetic and compares. The model's word alone never makes a number proven.
+- **Code checks the number and the math.** The model only points to cells. Code reads them, does
+  the arithmetic and compares, so the model's word alone never makes a number proven. Code also
+  catches many wrong descriptions, such as the wrong row or quarter, but not all of them.
 
 ## Accuracy of `check`
 
@@ -103,8 +104,15 @@ checking a memo.
 
 - **Claude picks the cells and can pick the wrong one.** Proven means that the memo matches those
   cells. It does not mean that the source is right. Compare the cells for any number that matters.
-- **A wrong description can still pass.** Code catches plain cases, such as a year or "adjusted"
-  that does not fit. For the rest it relies on the model.
+- **A wrong description can still pass.** Code compares the memo's words with the row, column,
+  period and table of the cell, and with the cells around it. Some mistakes need a reader:
+  - "this year" in a memo that gives no date anywhere, which VeriQuant takes to mean the latest
+    year in the source
+  - a sum called a total that leaves a part out
+  - a segment's figure from a table whose title and headings do not name the segment
+  - two names around one "and", as in "$3 million of interest and $5 million of tax"
+- **A right description can come out as can't prove.** When code cannot tell which row, column or
+  period a figure belongs to, or another figure fits the memo's words better, it does not guess.
 - **An assumed unit can be wrong.** Confirm it before you rely on those numbers.
 - **Sources are CSV and text files only.** PDF, Excel and Word files are not read. A page copied
   out of a PDF works as a `.txt` file.
@@ -239,7 +247,8 @@ A check:
 | Read the sources and give every figure in them an address | `source.py`, `library.py` |
 | Ask the model where each number comes from, in one call per 15 figures | `check.py`, `llm.py` |
 | Read those cells, redo the calculation and compare, without `eval` | `calculate.py`, `compare.py` |
-| Look for a year, name or scope that does not fit | `describe.py` |
+| Look for a year, name or scope that does not fit | `describe.py`, `periods.py` |
+| Look for another figure that fits the memo's words better | `match.py` |
 | Write the report | `report.py`, `mcp_server.py` |
 
 An answer to a question:

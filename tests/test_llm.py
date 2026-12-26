@@ -4,6 +4,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import anthropic
 import pytest
@@ -60,6 +61,31 @@ def test_missing_credentials_are_reported(monkeypatch: pytest.MonkeyPatch) -> No
 
 def _no_credentials(*_: object) -> None:
     raise TypeError("Could not resolve authentication method.")
+
+
+_REFUSED = SimpleNamespace(status_code=401, headers={}, request=None)
+
+
+@pytest.mark.parametrize(
+    ("failure", "message"),
+    [
+        (anthropic.AuthenticationError("no", response=_REFUSED, body=None), "refused .401.*create"),
+        (anthropic.APIConnectionError(request=None), "check the internet connection"),
+        (json.JSONDecodeError("Expecting value", "<html>", 0), "not a Claude reply"),
+        ("<html>a login page</html>", "not a Claude reply"),
+    ],
+)
+def test_a_failed_call_says_what_to_do(failure: Exception | str, message: str) -> None:
+    """The command line prints a ValueError as one line; anything else would be a traceback."""
+
+    def create(**_: object) -> str:
+        if isinstance(failure, Exception):
+            raise failure
+        return failure
+
+    client = SimpleNamespace(messages=SimpleNamespace(create=create))
+    with pytest.raises((ValueError, CredentialsError), match=message):
+        LLM(cache_dir=None, client=client).ask("s", "p", SCHEMA)
 
 
 # --- cost ---------------------------------------------------------------------

@@ -117,6 +117,7 @@ def _better_fit(number: MemoNumber, result: Result, library: Library) -> Doubt |
     used = {(place.source, place.row, place.column) for place in result.places}
     names = {terms(place.name) for place in result.places}
     for place in result.places:
+        names_a_row = _names_any(place, claim)
         for other, theirs_is, mine in _rivals(place, library):
             theirs, own = terms(theirs_is), terms(mine)
             if (other.source, other.row, other.column) in used or theirs in names:
@@ -128,7 +129,7 @@ def _better_fit(number: MemoNumber, result: Result, library: Library) -> Doubt |
             ):
                 continue  # "Revenue growth" is what the calculation gives
             fits = _fits_better(theirs, own, claim)
-            if not fits and not own & claim and not _names_any(place, claim):
+            if not fits and not own & claim and not names_a_row:
                 fits = _fits_better(theirs, own, _before(number))
             if not fits and not place.prose and result.is_direct:
                 # Not one word for the figure used, but some for its neighbour.

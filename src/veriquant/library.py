@@ -9,7 +9,7 @@ import hashlib
 import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from functools import cached_property
+from functools import cached_property, lru_cache
 from pathlib import Path
 
 from veriquant.memo import MemoNumber, read_memo
@@ -95,7 +95,7 @@ def _place(
     # In prose the words around a figure are its name; `quote` keeps the whole sentence.
     row_name, heading, corner = number.labels or (number.claim, "", "")
     quote, title, unread = number.sentence, corner, ""
-    in_columns = not number.labels and _COLUMNS.search(line) is not None
+    in_columns = not number.labels and _has_columns(line)
     if number.labels:
         quote = " ".join(line.split())
     elif in_columns:
@@ -133,6 +133,12 @@ def _place(
         prose=not number.labels and not in_columns,
         unread=unread,
     )
+
+
+@lru_cache(maxsize=256)
+def _has_columns(line: str) -> bool:
+    """Kept, because every figure of a line asks this about the whole line."""
+    return _COLUMNS.search(line) is not None
 
 
 _PERIOD = re.compile(

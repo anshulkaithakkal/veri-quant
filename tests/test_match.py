@@ -6,6 +6,7 @@ with a reply that points to the place where the wrong number comes from.
 
 import json
 import re
+import time
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -293,3 +294,15 @@ def test_columns_made_with_spaces(tmp_path: Path) -> None:
     memo = "Net income was $37.1 million in 2024."
     (result,) = careless(memo, library, ["A6.1"]).results
     assert outcome(result) == ("cant_prove", "definition")
+
+
+def test_a_long_table_does_not_take_minutes(tmp_path: Path) -> None:
+    """Each number is compared with every figure, but not with every pair of figures."""
+    rows = "".join(f"Item {n},{n}.1,{n + 1}.2\n" for n in range(3000))
+    library = make_library(tmp_path, page=f"USD in millions,2023,2024\n{rows}")
+    memo = "\n\n".join(f"Item {n} was ${n + 1}.2 million in 2024." for n in range(1, 11))
+    numbers = [n for n in read_memo(memo).checked if n.value is not None]
+    calls = [f"A{int(n.text[1:].split('.')[0])}.2" if "$" in n.text else "" for n in numbers]
+    start = time.perf_counter()
+    careless(memo, library, calls)
+    assert time.perf_counter() - start < 15
