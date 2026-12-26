@@ -13,8 +13,10 @@ from veriquant.calculate import SAME_UNIT, Result, is_cost
 from veriquant.columns import (
     Version,
     is_cost_below_zero,
+    is_plan_table,
     is_report,
     read_column,
+    same_figure,
     way_between,
     way_of_variance,
 )
@@ -415,15 +417,22 @@ def _against_budget(number: MemoNumber, result: Result) -> Outcome | None:
     if not result.term.is_change or len(result.places) != 2 or number.labels:
         return None
     first, second = result.places
+    if same_figure(first, second) and is_plan_table(first) != is_plan_table(second):
+        pair = (second, first) if is_plan_table(first) else (first, second)
+        return _way_between(number, *pair)
     if first.prose or (first.source, first.row) != (second.source, second.row):
         return None
     versions = [read_column(place.heading).version for place in result.places]
     if Version.PLAN not in versions or versions[0] is versions[1] or not is_report(first):
         return None
     actual, plan = result.places if versions[1] is Version.PLAN else reversed(result.places)
+    return _way_between(number, actual, plan)
+
+
+def _way_between(number: MemoNumber, actual: Place, plan: Place) -> Outcome:
     assert actual.cell.value is not None and plan.cell.value is not None
-    about_result = _PROFIT.search(first.name) is not None
-    cost = is_cost_below_zero(first)
+    about_result = _PROFIT.search(actual.name) is not None
+    cost = is_cost_below_zero(actual)
     values = actual.cell.value, plan.cell.value
     right, reason = way_between(number.claim, *values, cost, about_result)
     if right is None:

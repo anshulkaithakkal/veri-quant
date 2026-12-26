@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veriquant"
-version = "0.2.2"
+version = "0.2.3"
 description = "Checks every number in a finance memo against its source tables and text"
 readme = "README.md"
 license = "MIT"

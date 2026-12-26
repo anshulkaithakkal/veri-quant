@@ -28,6 +28,7 @@ from veriquant.units import (
     Unit,
     currency_code,
     currency_in,
+    is_rate,
     kind_in,
     scale_in,
     time_kind,
@@ -351,7 +352,9 @@ class Source:
         kind = cell.kind or (kinds[0] if kinds else Kind.AMOUNT)
         if not (kinds or cell.currency or currency_in(self.title) or self.stated_scale):
             kinds = [k for k in (kind_in(self.title),) if k in TIME_KINDS]
-        stated = cell.scale or _first(scale_in, labels)
+        stated = (
+            cell.scale or _first(scale_in, labels) or (1 if any(map(is_rate, labels)) else None)
+        )
         currency = cell.currency or _first(currency_in, (*labels, self.title))
 
         if kind in PERCENT_KINDS | TIME_KINDS or kind in (Kind.RATIO, Kind.POINTS):

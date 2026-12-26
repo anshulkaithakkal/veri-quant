@@ -44,7 +44,7 @@ _QUALIFIERS = {
 _MUST_BE_SAID = ("adjusted", "average", "organic", "pro forma", "gross", "before tax")
 _YEAR_END = r"year-?end|period-?end|end of (?:the )?(?:year|period)|at (?:year|period) end|closing"
 _TIMES = r"thereafter|later|beyond|after|before|within|less than|more than|due|current|prior"
-_WHOLE = r"total|consolidated|company|group"
+_WHOLE = r"total|consolidated|company|group|all (?!other)[a-z]+s"
 
 _SAME = {
     "revenue": "revenue sales turnover",

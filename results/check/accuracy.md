@@ -129,6 +129,25 @@ Of the 40 correct numbers left, 14 were under "number matches, wording not confi
 planted mistakes was. The other 26 have two causes. For 16, code found no unit that it could rely on.
 For 10, it could not find the two figures behind a variance.
 
+### Three more in Word, version 0.2.3
+
+The rules were changed for the two causes above. Before that, another agent wrote three new reports without
+seeing the code or the earlier results. They were opened only after the rules were frozen, and scored once.
+Version 0.2.2 was then run on the same answers.
+
+| | 0.2.2 | 0.2.3 | Target |
+|---|---|---|---|
+| Planted mistakes with the number marked proven | 0 of 15 | 0 of 15 | 0 |
+| Planted mistakes marked wrong or "looks wrong" | 15 of 15 | 15 of 15 | |
+| Correct numbers called wrong | 0 of 80 | 0 of 80 | 0 |
+| Correct numbers proven | 57 of 80 (71%) | 60 of 80 (75%) | 80%, **missed** |
+
+So most of the rise from 48% comes from easier reports, and not from the new rules. On the three reports that the rules
+were written for, they raise it from 37 to 54 of 77.
+
+The tests for the new rules also found two gaps in 0.2.2 that a careless answer could slip through: a figure from a
+separate plan sheet passed as the actual one, and "$18.10k" matched a price of $18.10 per tonne. Both are closed.
+
 ## Careless answers
 
 To test the code alone, 131 small cases were written, most with a wrong claim and an answer that calls

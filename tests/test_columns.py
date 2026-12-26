@@ -84,6 +84,35 @@ Trade payables,"(4,500)","(4,500)"
 Net debt,"(2,658)","(2,385)"
 """
 
+COLLEGE = """Harrow Lane College
+Income and expenditure to 30 November 2026
+Variance: positive is favourable
+
+Heading,Budget 2026/27,Actual to date,Budget to date,Variance
+Tuition fees,9840000,3251400,3280000,-28600
+Boarding fees,3120000,1076300,1040000,36300
+Total income,12960000,4327700,4320000,7700
+Teaching staff,-6480000,-1662800,-1620000,-42800
+Support staff,-2760000,-676500,-690000,13500
+Total expenditure,-9240000,-2339300,-2310000,-29300
+Operating surplus,3720000,1988400,2010000,-21600
+"""
+FARMS = """GBP,Actual,Budget,Variance
+Orchard,-301800,-288000,-13800
+Dairy,-120000,-150000,30000
+Total result,-421800,-438000,16200
+"""
+CHARITY = """Statement of activities
+Euro,Unrestricted,Restricted,Total 2026,Budget 2026,Difference to budget,Total 2025
+Individual donations,412300,38600,450900,470000,-19100,398200
+Grants,185000,624500,809500,780000,29500,702400
+Total income,597300,663100,1260400,1250000,10400,1100600
+"""
+AGAINST_LAST_YEAR = """GBP 000,2026,2025,Change vs last year,Budget 2026,Variance to budget
+Ticket sales,812,768,44,840,-28
+Bar sales,301,322,-21,290,11
+"""
+
 
 def proven(tmp_path: Path, source: str, memo: str, *calculations: str) -> list[bool]:
     library = make_library(tmp_path, accounts=source)
@@ -173,6 +202,31 @@ RIGHT_AND_WRONG = [
     (KPIS, "Waste in Q2 was 4.1%.", "A1.3", False),
     (KPIS, "Waste rose from last time to 4.1% in Q2.", "A1.3", False),
     (DEBT, "Net debt was £2.4m at the end of November.", "A2.2", False),
+    # "Actual to date" beside a budget for the whole year, and costs below zero that add up
+    (COLLEGE, "Boarding fees are £36k ahead of budget.", "A2.4", True),
+    (COLLEGE, "Boarding fees are £36k behind budget.", "A2.4", False),
+    (COLLEGE, "Teaching staff is £42.8k over budget.", "A4.4", True),
+    (COLLEGE, "Teaching staff is £42.8k under budget.", "A4.4", False),
+    (COLLEGE, "Support staff is £13.5k under budget.", "A5.4", True),
+    (COLLEGE, "Support staff is £13.5k over budget.", "A5.4", False),
+    (COLLEGE, "Total expenditure is £29k over budget.", "A6.4", True),
+    (COLLEGE, "Total expenditure is £29k under budget.", "A6.4", False),
+    (COLLEGE, "The operating surplus has an adverse variance of £22k.", "A7.4", True),
+    (COLLEGE, "The operating surplus has a favourable variance of £22k.", "A7.4", False),
+    # negative rows that add up to a result, and not to a cost, are losses
+    (FARMS, "Orchard was £13.8k over budget.", "A1.3", False),
+    # "Total 2026" is the whole, next to the parts
+    (CHARITY, "Grants are €29,500 ahead of budget.", "A2.5", True),
+    (CHARITY, "Grants are €29,500 short of budget.", "A2.5", False),
+    (CHARITY, "Individual donations are €19,100 below budget.", "A1.5", True),
+    (CHARITY, "Individual donations are €19,100 above budget.", "A1.5", False),
+    # a variance against last year
+    (AGAINST_LAST_YEAR, "Ticket sales are £44k up on last year.", "A1.3", True),
+    (AGAINST_LAST_YEAR, "Ticket sales are £44k down on last year.", "A1.3", False),
+    (AGAINST_LAST_YEAR, "Ticket sales are £44k ahead of budget.", "A1.3", False),
+    (AGAINST_LAST_YEAR, "Bar sales are £21k below last year.", "A2.3", True),
+    (AGAINST_LAST_YEAR, "Bar sales are £21k above last year.", "A2.3", False),
+    (AGAINST_LAST_YEAR, "Bar sales are £11k above last year.", "A2.5", False),
 ]
 
 
@@ -297,3 +351,110 @@ def test_a_quarter_that_is_only_compared_with(memo: str, right: bool, tmp_path: 
     first = "A1.2" if right else "A1.4"
     growth = ["subtract(A1.2, A1.4), divide(#0, A1.4)"] if right else []
     assert proven(tmp_path, BOARD, memo, first, *growth, "A5.2")[-1] is right
+
+
+SITES = """Actual by site (October 2026) $000 unless stated
+Measure,North Ridge,Millbrook,All sites
+Revenue ($000),3236,2570,5806
+Selling price ($/t),17.40,18.10,17.71
+Repairs,212,301,513
+Site EBITDA,821,458,1279
+"""
+SITES_PLAN = """Plan by site (October 2026) $000 unless stated
+Measure,North Ridge,Millbrook,All sites
+Revenue ($000),3105,2880,5985
+Selling price ($/t),17.25,18.00,17.61
+Repairs,180,190,370
+Site EBITDA,763,775,1538
+"""
+
+
+@pytest.mark.parametrize(
+    ("memo", "calculation", "right"),
+    [
+        ("Revenue was $179k under plan.", "subtract(A1.3, B1.3)", True),
+        ("Revenue was $179k over plan.", "subtract(A1.3, B1.3)", False),
+        ("Millbrook EBITDA was $317k below plan.", "subtract(A4.2, B4.2)", True),
+        ("Millbrook EBITDA was $317k above plan.", "subtract(A4.2, B4.2)", False),
+        ("Repairs at Millbrook ran $111k over plan.", "subtract(A3.2, B3.2)", True),
+        ("Repairs at Millbrook ran $111k under plan.", "subtract(A3.2, B3.2)", False),
+        ("Repairs at North Ridge ran $111k over plan.", "subtract(A3.2, B3.2)", False),
+        ("Repairs at Millbrook were $111k over.", "subtract(A3.2, B3.2)", True),
+        ("Repairs at Millbrook were $111k under.", "subtract(A3.2, B3.2)", False),
+        ("Repairs at Millbrook were $111k over last year.", "subtract(A3.2, B3.2)", False),
+        # the figure is what it was, not how far below plan
+        ("Millbrook EBITDA of $317k was below plan.", "subtract(A4.2, B4.2)", False),
+        ("Revenue was $5.81m.", "A1.3", True),
+        ("Revenue was $3.24m.", "A1.1", False),
+        # a figure from the plan has to be called one
+        ("The price at Millbrook held up at $18.10.", "A2.2", True),
+        ("The price at Millbrook held up at $18.00.", "B2.2", False),
+        ("EBITDA at Millbrook was $775k.", "B4.2", False),
+        # a price for one tonne is not in thousands
+        ("The price at Millbrook held up at $18.10k.", "A2.2", False),
+        ("The price at Millbrook held up at $18.10m.", "A2.2", False),
+    ],
+)
+def test_the_plan_on_its_own_sheet(
+    memo: str, calculation: str, right: bool, tmp_path: Path
+) -> None:
+    library = make_library(tmp_path, actual=SITES, plan=SITES_PLAN)
+    (result,) = careless(memo, library, [calculation]).results
+    assert (result.status.value == "proven") is right
+
+
+@pytest.mark.parametrize(
+    ("above", "row", "right"),
+    [
+        ("Site EBITDA in $000:", "| North Ridge EBITDA | 821 |", True),
+        ("## Site EBITDA ($000)", "| North Ridge EBITDA | 821 |", True),
+        ("Site EBITDA in $m:", "| North Ridge EBITDA | 821 |", False),
+        ("Site EBITDA in dollars:", "| North Ridge EBITDA | 821 |", False),
+        ("Site EBITDA in dollars:", "| North Ridge EBITDA | 821,000 |", True),
+        ("Site EBITDA by location:", "| North Ridge EBITDA | 821 |", False),
+        ("We compare in $000 where we can. Here it is.", "| North Ridge EBITDA | 821 |", False),
+        ("Site EBITDA in $000, and prices in $m:", "| North Ridge EBITDA | 821 |", False),
+    ],
+)
+def test_the_line_above_a_table_gives_its_unit(
+    above: str, row: str, right: bool, tmp_path: Path
+) -> None:
+    memo = f"{above}\n\n| Site | Actual |\n|---|---|\n{row}\n"
+    assert proven(tmp_path, SITES, memo, "A4.1") == [right]
+
+
+FUNDS = """Funds,Unrestricted,Restricted
+Income,"\u20ac837,300","\u20ac663,100"
+Spending,"\u20ac647,900","\u20ac643,900"
+"""
+TABLE = "\n\n| Unrestricted | Amount |\n|---|---|\n| Spending | {} |\n"
+
+
+@pytest.mark.parametrize(
+    ("sentence", "figure", "right"),
+    [
+        ("Unrestricted income was €837k.", "647,900", True),
+        # nothing says what the table is in
+        ("Unrestricted income was good.", "647,900", False),
+        # the sentence shows that it is in thousands, so the full figure is not 647,900
+        ("Unrestricted income was €837m.", "647,900", False),
+        ("Unrestricted income was €837k.", "643,900", False),
+    ],
+)
+def test_a_unit_that_one_figure_shows_holds_for_the_table(
+    sentence: str, figure: str, right: bool, tmp_path: Path
+) -> None:
+    calculations = ["A1.1", "A2.1"] if "837" in sentence else ["A2.1"]
+    memo = sentence + TABLE.format(figure)
+    assert proven(tmp_path, FUNDS, memo, *calculations)[-1] is right
+
+
+def test_a_unit_taken_from_another_figure_is_shown_as_assumed(tmp_path: Path) -> None:
+    library = make_library(tmp_path, accounts=FUNDS)
+    memo = "Unrestricted income was €837k." + TABLE.format("647,900")
+    done = careless(memo, library, ["A1.1", "A2.1"])
+    assert [(a.source, a.unit, a.figures) for a in done.assumptions] == [
+        ("accounts", "EUR ones", 2)
+    ]
+    assert all(result.assumes_unit == "EUR ones" for result in done.results)
+    assert report.exit_code(done) == 3
