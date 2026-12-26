@@ -815,9 +815,14 @@ def _decide(
 
     if outcome.agrees is False:
         if elsewhere := _right_figure(number, library):
+            points = (
+                f"points to {_naming(result.places[0])}"
+                if result.is_direct
+                else f"calculates {source_value(number, result)} instead"
+            )
             reason = (
                 f"the memo's number is in the sources as {_naming(elsewhere)}, but the model "
-                f"points to {_naming(result.places[0])}."
+                f"{points}."
             )
             return replace(found, code="disagree", reason=reason)
         gives = f"the source gives {source_value(number, result)}"

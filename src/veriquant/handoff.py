@@ -20,6 +20,7 @@ from veriquant.source import decode
 
 QUESTIONS = "questions.md"
 RECORD = "check.json"
+REPORT = "report.txt"
 VERSION = 1
 
 _HOW = """\
@@ -47,6 +48,7 @@ class Job:
     memo_sha256: str
     library: Library
     replies: tuple[Path, ...]  # where the replies should be; some may be missing
+    report: Path  # where to save the result
 
 
 def _reply_name(number: int) -> str:
@@ -151,7 +153,7 @@ def load(folder: Path) -> Job:
         # The same number could have another id now, and the replies go by the old ones.
         raise ValueError(f"{folder} was made by another version of VeriQuant: prepare again")
     replies = tuple(folder / _reply_name(number) for number in range(1, len(requests) + 1))
-    return Job(memo_path, memo, memo_sha256, library, replies)
+    return Job(memo_path, memo, memo_sha256, library, replies, folder / REPORT)
 
 
 def _requests(memo: str, library: Library) -> list[dict[str, Any]]:

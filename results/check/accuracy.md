@@ -70,6 +70,26 @@ mistake is not evidence that either way is better.
 Planted mistakes are probably easier to find than real ones: in the same kind of plain request,
 Haiku found 29 of the 30 planted in the tuning briefs but only 4 of the 8 real ones.
 
+## Through the Claude Code plugin
+
+After the final test, the six tuning briefs with planted mistakes were checked with the plugin itself:
+a Claude Code session on Sonnet 5.6 that ran every step, about two and a half minutes per brief. The
+questions were the same. The pass marks were written down first.
+
+| | Result | Pass mark | Met |
+|---|---|---|---|
+| Planted mistakes flagged | 30 of 30 | at least 27 | yes |
+| Planted mistakes with a number marked proven | 1 of 30 | 0 | **no** |
+| Correct numbers called wrong | 0 of 68 | 0 | yes |
+| Correct numbers proven | 47 of 68 (69%) | at least 65% | yes |
+
+The one that missed its mark: "fell from $2,055 million to $1,250 million in 2015 alone, down 39.2%".
+The first number and the percentage are wrong, and both were marked "looks wrong". $1,250 million is
+right for the end of 2015. It was marked proven, with a note that another number in the sentence is flagged.
+
+The rules were tuned on these briefs, so this shows that the plugin works and not how accurate it is
+on new ones.
+
 ## Careless answers
 
 To test the code alone, 131 small cases were written, most with a wrong claim and an answer that calls

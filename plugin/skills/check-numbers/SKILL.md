@@ -21,7 +21,8 @@ yourself, because you may have written the report.
    veriquant check --prepare veriquant-check-1 report.md --source income.csv --source notes.txt
    ```
 
-   If that folder exists, use the next number. Nothing is sent by this command.
+   Run this and the command in step 4 on their own, not joined with other commands. If that folder
+   exists, use the next number. Nothing is sent by this command.
    If the command is not found or does not know `--prepare`, ask the user before you run
    `pip install --upgrade git+https://github.com/anshulkaithakkal/veri-quant`.
 
@@ -35,6 +36,9 @@ yourself, because you may have written the report.
    veriquant check --finish veriquant-check-1
    ```
 
+   It prints the report and saves it as `report.txt` in that folder. If the output is cut off, read
+   that file. Do not redirect the output yourself.
+
    Exit code 0 means every number is proven, 3 that some are not, and 4 that at least one is wrong.
    All three are finished checks. Exit code 1 means the check did not finish, so nothing is
    verified. If it says that a reply is missing or not valid JSON, start a new agent once for that
@@ -43,8 +47,11 @@ yourself, because you may have written the report.
 5. **Report the result.** Show the user the summary. Call a number verified only if its status is
    proven. List every wrong and can't-prove number with its reason, those that look wrong first.
    Numbers under "not checked" were not checked. If a unit was assumed, name it and ask the user to
-   confirm it. Do not soften or overrule a result. If you think one is mistaken, show the source
-   cell and let the user decide.
+   confirm it. Do not soften or overrule a result.
+
+   You may add what you found when you compared a flagged number with the source yourself, such as
+   the figure it should be. Put it under a heading of its own that says it is your reading and not
+   VeriQuant's result. Never call a number verified because you looked at it.
 
 6. **Do not change the report** unless the user asks. After any edit, the check no longer covers it:
    run it again with a new folder. Tell the user that the folder holds a copy of the report and its

@@ -161,6 +161,7 @@ def test_a_missing_answer_is_reported(folder: Path, capsys: pytest.CaptureFixtur
 # --- the example with three sources ---------------------------------------------
 
 ALDER = Path(__file__).parents[1] / "examples" / "alder-freight"
+ALDER_BY_HAND = Path(__file__).parent / "fixtures" / "alder-by-hand.json"
 
 
 def alder(monkeypatch: pytest.MonkeyPatch, reply: Path, *options: str) -> int:
@@ -174,9 +175,7 @@ def alder(monkeypatch: pytest.MonkeyPatch, reply: Path, *options: str) -> int:
 def test_right_numbers_with_wrong_descriptions(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert alder(monkeypatch, ALDER / "reply.json") == 4
-    assert capsys.readouterr().out == (ALDER / "report.txt").read_text(encoding="utf-8")
-    assert alder(monkeypatch, ALDER / "reply.json", "--json") == 4
+    assert alder(monkeypatch, ALDER_BY_HAND, "--json") == 4
     results = json.loads(capsys.readouterr().out)["results"]
     # All three numbers are in the sources, to the last digit.
     assert [(r["number"], r["reason_code"], r["value_check"]) for r in results[:3]] == [
@@ -186,10 +185,22 @@ def test_right_numbers_with_wrong_descriptions(
     ]
 
 
+def test_the_real_reply_gives_the_report_in_the_example(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert alder(monkeypatch, ALDER / "reply.json") == 4
+    out = capsys.readouterr().out
+    assert out == (ALDER / "report.txt").read_text(encoding="utf-8")
+    # The model added Rail to Road, and the memo's number is Road alone.
+    assert (
+        "Contract revenue > 2024 = 101.7, but the model calculates $165.8 million instead." in out
+    )
+
+
 def test_a_model_that_misses_them_does_not_get_them_proven(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    reply = json.loads((ALDER / "reply.json").read_text(encoding="utf-8"))
+    reply = json.loads(ALDER_BY_HAND.read_text(encoding="utf-8"))
     for figure in reply["figures"]:
         figure |= {"description": "same", "verdict": "supported"}
     path = tmp_path / "reply.json"

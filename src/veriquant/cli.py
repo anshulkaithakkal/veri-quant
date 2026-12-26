@@ -168,11 +168,15 @@ def _finish(args: argparse.Namespace) -> int:
         print(f"note: no {', '.join(missing)}, so its numbers can't be proven", file=sys.stderr)
     given = [part for path in job.replies if path.is_file() for part in _replies(path)]
     done = check.judge(job.memo, job.library, check.answers_from(given, job.memo))
+    output = report.text(done, job.memo_path.name, "Answered without an API call.")
+    # A long report is easier to read from a file, for a person and for an AI tool.
+    job.report.write_text(output, encoding="utf-8", newline="\n")
+    print(f"saved the report as {job.report}", file=sys.stderr)
     if args.json:
         model = "not recorded: another AI tool answered"
         result = report.as_json(done, str(job.memo_path), job.memo_sha256, model, 0.0)
         return _show(done, json.dumps(result, indent=2, ensure_ascii=False) + "\n")
-    return _show(done, report.text(done, job.memo_path.name, "Answered without an API call."))
+    return _show(done, output)
 
 
 def _ask_model(memo: str, path: Path, library: Library, llm: LLM) -> check.Answers:

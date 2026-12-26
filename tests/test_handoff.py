@@ -49,9 +49,11 @@ def test_the_report_is_the_same_as_with_a_reply_file(
     expected = capsys.readouterr().out.replace(
         "Cost: $0.00 (reply from a file).", "Answered without an API call."
     )
+    assert not (folder / "job" / "report.txt").exists()
     monkeypatch.chdir(folder.parent)  # the folder knows where the files are
     assert cli.main(["check", "--finish", str(folder / "job")]) == code
     assert capsys.readouterr().out == expected
+    assert (folder / "job" / "report.txt").read_text(encoding="utf-8") == expected
     assert cli.main(["check", "--finish", str(folder / "job"), "--json"]) == code
     data = json.loads(capsys.readouterr().out)
     assert data["model"] == "not recorded: another AI tool answered"

@@ -1,22 +1,27 @@
 memo.md checked against income.csv, segments.csv and page.txt
-3 wrong, 0 can't prove, 6 proven. 1 number not checked.
+2 wrong, 1 can't prove (1 looks wrong: $101.7 million on line 6), 6 proven. 1 number not checked.
 
-WRONG (3): fix these
+WRONG (2): fix these
 
-1. Line 6: "Contract revenue was $101.7 million"
-   Why:          the number is in the source, but the source gives it for "Road". The model's reason: This is contract revenue in Road only; Rail has another 64.1.
-   Cell:         segments > Road > Contract revenue > 2024 = 101.7 (in millions)
-   Table title:  "Segments, three months ended June 30 (USD in millions)"
-
-2. Line 7: "Operating cash flow was $41.5 million in the second quarter"
-   Why:          the number is in the source, but the source gives it for "six months ended June 30, 2024". The model's reason: The source gives this for the first six months, not for the quarter.
+1. Line 7: "Operating cash flow was $41.5 million in the second quarter"
+   Why:          the number is in the source, but the source gives it for "six months ended June 30, 2024". The model's reason: The source gives this cash flow for the six months to June 30, not for the second quarter alone.
    Figure:       page line 5 = $41.5 million
    Source says:  "Net cash provided by operating activities was $41.5 million for the six months ended June 30, 2024, compared with $36.2 million for the six months ended June 30, 2023."
 
-3. Line 8: "Net debt at the end of June was $310.0 million"
-   Why:          the number is in the source, but the source calls it "Average net debt". The model's reason: The source gives an average over the quarter, not the balance at its end.
+2. Line 8: "Net debt at the end of June was $310.0 million"
+   Why:          the number is in the source, but the source calls it "Average net debt". The model's reason: The source gives this as average net debt over the quarter, not the balance at the end of June.
    Figure:       page line 8 = $310.0 million
    Source says:  "Average net debt during the second quarter of 2024 was $310.0 million."
+
+LOOKS WRONG (1): the AI found a problem that code could not confirm
+
+3. Line 6: "Contract revenue was $101.7 million"
+   AI says:      The 101.7 is contract revenue for the Road segment only, while the memo names no segment and follows a sentence about Rail, whose contract revenue was 64.1.
+   Why:          the memo's number is in the sources as segments > Road > Contract revenue > 2024 = 101.7, but the model calculates $165.8 million instead.
+   Cells:        segments > Road > Contract revenue > 2024 = 101.7
+                 segments > Rail > Contract revenue > 2024 = 64.1
+   Table title:  "Segments, three months ended June 30 (USD in millions)"
+   Calculation:  101.7 + 64.1 = 165.8
 
 PROVEN (6)
 
@@ -57,4 +62,4 @@ NOT CHECKED (1)
 
 Proven means the memo matches the source file. It does not mean the source is right.
 An AI model picked these cells and can pick the wrong one. Compare the cells for any number that matters.
-3 wrong, 0 can't prove, 6 proven. 1 number not checked. Cost: $0.00 (reply from a file).
+2 wrong, 1 can't prove (1 looks wrong: $101.7 million on line 6), 6 proven. 1 number not checked. Cost: $0.00 (reply from a file).
