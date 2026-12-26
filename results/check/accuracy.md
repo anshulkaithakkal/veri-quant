@@ -129,13 +129,13 @@ Of the 40 correct numbers left, 14 were under "number matches, wording not confi
 planted mistakes was. The other 26 have two causes. For 16, code found no unit that it could rely on.
 For 10, it could not find the two figures behind a variance.
 
-### Three more in Word, after the rules for units and variances (towards 0.3)
+### Three more in Word, version 0.2.3
 
 The rules were changed for the two causes above. Before that, another agent wrote three new reports without
 seeing the code or the earlier results. They were opened only after the rules were frozen, and scored once.
 Version 0.2.2 was then run on the same answers.
 
-| | 0.2.2 | New rules | Target |
+| | 0.2.2 | 0.2.3 | Target |
 |---|---|---|---|
 | Planted mistakes with the number marked proven | 0 of 15 | 0 of 15 | 0 |
 | Planted mistakes marked wrong or "looks wrong" | 15 of 15 | 15 of 15 | |
