@@ -9,15 +9,20 @@ from veriquant.claims import (
     Mistake,
     Truth,
     build,
+    pick_for_hand_check,
     read_claims,
     read_labels,
     rounds_to,
+    sheet,
     write_jsonl,
     write_number,
 )
-from veriquant.data import Example, Gold, load_examples, load_gold
+from veriquant.cli import main
+from veriquant.data import DEV, Example, Gold, load_examples, load_gold
 
 FIXTURE = Path(__file__).parent / "fixtures" / "mini_finqa.json"
+RESULTS = Path(__file__).parent.parent / "results" / "claims"
+needs_dev = pytest.mark.skipif(not DEV.path.exists(), reason="run `veriquant data` first")
 
 INCOME = (
     ("( in millions )", "2019", "2018", "2017"),
@@ -229,3 +234,39 @@ def test_claims_and_labels_survive_a_file(tmp_path: Path) -> None:
     write_jsonl(tmp_path / "labels.jsonl", labels)
     assert read_claims(tmp_path / "new" / "claims.jsonl") == claims
     assert read_labels(tmp_path / "labels.jsonl") == labels
+
+
+# --- the saved test set -------------------------------------------------------
+
+
+@pytest.mark.dataset
+@needs_dev
+def test_the_saved_claims_can_be_rebuilt(tmp_path: Path) -> None:
+    assert main(["claims", "build", "--out", str(tmp_path)]) == 0
+    for name in ("claims.jsonl", "labels.jsonl", "counts.json"):
+        assert (tmp_path / name).read_bytes() == (RESULTS / name).read_bytes(), name
+
+
+# --- the hand-check sheet -----------------------------------------------------
+
+
+def test_the_pick_is_balanced_and_never_repeats_a_question() -> None:
+    claims = [Claim(f"{kind}{n}", f"q{n}", "?", "1") for n in range(30) for kind in "tf"]
+    labels = [Label(c.id, Truth.TRUE if c.id[0] == "t" else Truth.FALSE) for c in claims]
+    picked = pick_for_hand_check(claims, labels, each=10)
+    assert sorted(claim.id[0] for claim in picked) == ["f"] * 10 + ["t"] * 10
+    assert len({claim.source for claim in picked}) == 20
+    assert pick_for_hand_check(claims[::-1], labels, each=10) == picked
+    with pytest.raises(ValueError, match="not enough claims"):
+        pick_for_hand_check(claims, labels, each=16)
+
+
+def test_the_sheet_shows_the_source_and_no_label() -> None:
+    examples = load_examples(FIXTURE)
+    claims, _, _ = build(examples, load_gold(FIXTURE))
+    text, items = sheet(claims, examples)
+    assert len(items) == len(claims)
+    assert set(items[0]) == {"number", "id", "question", "claimed_answer", "table", "text"}
+    assert "| revenue | $ 120 | $ 100 |" in text
+    assert "revenue grew during the year ." in text
+    assert "wrong_" not in text

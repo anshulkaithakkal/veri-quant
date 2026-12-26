@@ -9,7 +9,7 @@ from pathlib import Path
 
 import anthropic
 
-from veriquant import baseline, data, evaluate
+from veriquant import baseline, claims, data, evaluate
 from veriquant.generate import generate
 from veriquant.llm import EFFORT, LLM, MODEL
 from veriquant.verify import cross_check, verify
@@ -113,6 +113,39 @@ def _score(args: argparse.Namespace) -> int:
     return 0
 
 
+def _claims_build(args: argparse.Namespace) -> int:
+    split = data.SPLITS[args.split]
+    path = _dataset(split)
+    examples = data.sample_examples(data.load_examples(path), args.limit, args.seed)
+    built, labels, counts = claims.build(examples, data.load_gold(path))
+    claims.write_jsonl(args.out / "claims.jsonl", built)
+    claims.write_jsonl(args.out / "labels.jsonl", labels)
+    text = json.dumps({"split": split.name, "seed": args.seed, **counts}, indent=2) + "\n"
+    (args.out / "counts.json").write_text(text, encoding="utf-8", newline="\n")
+    print(text, end="")
+    return 0
+
+
+def _claims_examples(folder: Path) -> list[data.Example]:
+    """The reports behind a saved set of claims."""
+    split = json.loads((folder / "counts.json").read_text(encoding="utf-8"))["split"]
+    return data.load_examples(_dataset(data.SPLITS[split]))
+
+
+def _claims_sheet(args: argparse.Namespace) -> int:
+    picked = claims.pick_for_hand_check(
+        claims.read_claims(args.out / "claims.jsonl"),
+        claims.read_labels(args.out / "labels.jsonl"),
+    )
+    text, items = claims.sheet(picked, _claims_examples(args.out))
+    args.to.mkdir(parents=True, exist_ok=True)
+    (args.to / "sheet.md").write_text(text, encoding="utf-8", newline="\n")
+    data_text = json.dumps(items, indent=1) + "\n"
+    (args.to / "sheet.json").write_text(data_text, encoding="utf-8", newline="\n")
+    print(f"{len(items)} claims to check in {args.to / 'sheet.md'}")
+    return 0
+
+
 def _load(args: argparse.Namespace) -> int:
     from veriquant.store import Store
 
@@ -201,6 +234,21 @@ def build_parser() -> argparse.ArgumentParser:
     command = commands.add_parser("score", help="score saved predictions again (no API calls)")
     command.add_argument("--out", type=Path, default=Path("results"))
     command.set_defaults(run=_score)
+
+    group = commands.add_parser("claims", help="build and score the claims test set")
+    claims_commands = group.add_subparsers(dest="claims_command", required=True)
+
+    command = claims_commands.add_parser("build", help="make true and false claims from FinQA")
+    command.add_argument("--split", choices=data.SPLITS, default="dev")
+    command.add_argument("--limit", type=int, default=300, help="questions to use")
+    command.add_argument("--seed", type=int, default=0)
+    command.add_argument("--out", type=Path, default=Path("results/claims"))
+    command.set_defaults(run=_claims_build)
+
+    command = claims_commands.add_parser("sheet", help="lay out 50 claims to check by hand")
+    command.add_argument("--out", type=Path, default=Path("results/claims"), help="the claims")
+    command.add_argument("--to", type=Path, required=True, help="folder for the sheet")
+    command.set_defaults(run=_claims_sheet)
 
     command = commands.add_parser("load", help="load the FinQA report pages into Postgres")
     command.set_defaults(run=_load)

@@ -1,0 +1,611 @@
+{"id": "0165ae83e16a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "022192302be0", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "03474757be60", "truth": "false", "mistake": "wrong_column", "correct": "0.35099", "note": "used '$ 1340' (payments due by period ( 1 ) 2007) for '$ 4134' (payments due by period ( 1 ) total)"}
+{"id": "038d32dbe89b", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "03cf3228b1cf", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "040d2c6fb09a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "041edc8c729c", "truth": "false", "mistake": "wrong_row", "correct": "2022", "note": "used '119' (lease obligations) for '$ 308' (total debt)"}
+{"id": "04db3995b48c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "04dfa6cb06b7", "truth": "false", "mistake": "wrong_row", "correct": "0.04749", "note": "used '1.51% ( 1.51 % )' (pension plans) for '3.79% ( 3.79 % )' (postretirement plans)"}
+{"id": "04e8740914b4", "truth": "false", "mistake": "wrong_year", "correct": "2057", "note": "used '1030' (2005) for '1251' (2006)"}
+{"id": "04ff889db13c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "0517b8dcb8e2", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "059798adb57d", "truth": "false", "mistake": "wrong_year", "correct": "0.34769", "note": "used '$ 8211' (year ended december 31 , 2004) for '$ 10521' (year ended december 31 , 2005)"}
+{"id": "05a3531f05ce", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "062ce0dbfdac", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "06366992faff", "truth": "false", "mistake": "wrong_year", "correct": "1.43416", "note": "used '$ 74.6' (2012) for '$ 75.6' (2013)"}
+{"id": "0736028b8837", "truth": "false", "mistake": "wrong_row", "correct": "-0.374", "note": "used '152.3' (31-dec-2016) for '193.5' (31-dec-2017)"}
+{"id": "07c265c2c680", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "082732da1fb1", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "08bac21ddafc", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "09a48ba242c7", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "0a227f15275c", "truth": "false", "mistake": "wrong_year", "correct": "0.0289", "note": "used '$ 2173.4' (2015) for '$ 2397.8' (2016)"}
+{"id": "0a7ab5e04a50", "truth": "false", "mistake": "wrong_row", "correct": "-10.73", "note": "used '100.80' (s&p 500 ( 2 )) for '89.27' (automotive supplier peer group ( 3 ))"}
+{"id": "0ae14a17f641", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "0aebae75132b", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "0b0942c1810d", "truth": "false", "mistake": "wrong_row", "correct": "0.01019", "note": "used '509' (capacity and commercial facilities) for '$ 1472' (track)"}
+{"id": "0b345eb6f1ed", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "0b6a3cd01936", "truth": "false", "mistake": "wrong_row", "correct": "0.47645", "note": "used '3077364' (december 2018) for '7673266' (total)"}
+{"id": "0b9fcc78cfc7", "truth": "false", "mistake": "wrong_row", "correct": "0.09876", "note": "used '110' (2016) for '127' (2015)"}
+{"id": "0ba7e0d88ffe", "truth": "false", "mistake": "wrong_year", "correct": "0.69555", "note": "used '4080' (year ended december 2016) for '5436' (year ended december 2015)"}
+{"id": "0c1b70b50224", "truth": "false", "mistake": "wrong_row", "correct": "0.34769", "note": "used '-1731 ( 1731 )' (corporate) for '$ 10521' (total)"}
+{"id": "0c6bdd215638", "truth": "false", "mistake": "wrong_year", "correct": "-31.86", "note": "used '98.63' (12/31/2011) for '110.78' (12/29/2012)"}
+{"id": "0c7934dfce9d", "truth": "false", "mistake": "wrong_row", "correct": "9119", "note": "used '-899 ( 899 )' (less : unamortized discounts and deferred financing costs) for '$ 6142' (total long-term debt net)"}
+{"id": "0c80aaada880", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "0c93e0b22c02", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "0d1c4b80999f", "truth": "false", "mistake": "wrong_row", "correct": "0.01266", "note": "used '3144' (2009) for '3160' (2010)"}
+{"id": "0d71d630ae24", "truth": "false", "mistake": "wrong_year", "correct": "0.08237", "note": "used '$ 6161' (2012) for '$ 6823' (2013)"}
+{"id": "0d946cea0335", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "0dadaff1d848", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "0dcb66d12b8f", "truth": "false", "mistake": "wrong_year", "correct": "9", "note": "used '94' (2011) for '109' (2012)"}
+{"id": "0ff76de9f07a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "10239eeefe03", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "109613f9b4d0", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "10fa767b4c19", "truth": "false", "mistake": "wrong_row", "correct": "1.04", "note": "used '$ 178' (s&p 500 index) for '$ 204' (lkq corporation)"}
+{"id": "11a0ef1ecd22", "truth": "false", "mistake": "wrong_column", "correct": "0.17091", "note": "used '$ 21' (commitment expiration by period 3-5 years) for '$ 524' (commitment expiration by period 1-3 years ( a ))"}
+{"id": "11ca5766dc44", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "124bd2b8360d", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "1251c1c34857", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "139d5cfa2441", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "14540308b7e3", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "145aa1670e91", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "154ba50c5e73", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "154f9cf5c3c0", "truth": "false", "mistake": "wrong_row", "correct": "0.2933", "note": "used '31' (investments in unconsolidated affiliated companies) for '210' (guarantees)"}
+{"id": "15f30dcd6922", "truth": "false", "mistake": "wrong_row", "correct": "-124", "note": "used '-149 ( 149 )' (nuclear realized price changes) for '$ 1666' (2015 net revenue)"}
+{"id": "16ba1afa1b43", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "17bd92620e79", "truth": "false", "mistake": "wrong_row", "correct": "-0.65932", "note": "used '$ 17859' (fair value of forward exchange contracts after a 10% ( 10 % ) unfavorable movement in foreign currency exchange rates asset) for '$ 2472' (fair value of forward exchange contracts asset)"}
+{"id": "17cc413d39b9", "truth": "false", "mistake": "wrong_row", "correct": "1.83107", "note": "used '$ 1110566' (2015) for '$ 270852' (2016)"}
+{"id": "18e1ec40aa05", "truth": "false", "mistake": "wrong_row", "correct": "0.89051", "note": "used '232135' (louisiana) for '390668' (arkansas)"}
+{"id": "18f7a4a73e3c", "truth": "false", "mistake": "wrong_row", "correct": "-0.125", "note": "used '4.45% ( 4.45 % )' (postretirement plans) for '1.68% ( 1.68 % )' (non-u.s . pension plans)"}
+{"id": "194316c9d88c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "19f9d349b76c", "truth": "false", "mistake": "wrong_year", "correct": "0.61881", "note": "used '$ 349' (year ended december 31 , 2011) for '$ 404' (year ended december 31 , 2012)"}
+{"id": "1a1a7b8fce1c", "truth": "false", "mistake": "wrong_year", "correct": "0.11979", "note": "used '249' (dec . 31 2011) for '325' (dec . 31 2010)"}
+{"id": "1a5e4c199a28", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "1baa12591d7c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "1bd5800db014", "truth": "false", "mistake": "wrong_row", "correct": "-1.6", "note": "used '-56.7 ( 56.7 )' (changes in other non-current assets and liabilities using cash) for '$ 674.0' (net cash provided by operating activities)"}
+{"id": "1c47176af38f", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "1d6934ed0ae3", "truth": "false", "mistake": "wrong_row", "correct": "0.77991", "note": "used '-3.5 ( 3.5 )' (less : cash acquired) for '$ 182.2' (total purchase price net of cash acquired)"}
+{"id": "1d887d3ef375", "truth": "false", "mistake": "wrong_year", "correct": "0.03906", "note": "used '43496' (2007) for '48616' (2008)"}
+{"id": "1e11a59e63e5", "truth": "false", "mistake": "wrong_year", "correct": "0.61615", "note": "used '1179.1' (2008) for '1001.3' (2007)"}
+{"id": "1e94afe492e6", "truth": "false", "mistake": "wrong_year", "correct": "0.08012", "note": "used '325' (dec . 31 2010) for '249' (dec . 31 2011)"}
+{"id": "1f6217f0084f", "truth": "false", "mistake": "wrong_row", "correct": "-117", "note": "used '-597 ( 597 )' (corporate items) for '$ 1923' (industry segment operating profits)"}
+{"id": "1f9283bc6714", "truth": "false", "mistake": "wrong_row", "correct": "0.03621", "note": "used '4122.8' (total ( approximates replacement cost )) for '506.5' (raw materials and supplies)"}
+{"id": "20641ccd1125", "truth": "false", "mistake": "wrong_row", "correct": "0.71886", "note": "used '58.29' (s&p retail index) for '65.70' (s&p 500 index)"}
+{"id": "207e7f59a37c", "truth": "false", "mistake": "wrong_row", "correct": "302.8", "note": "used '3.8' (weighted average dilutive effect of equity awards) for '303.1' (weighted average common shares outstanding for diluted computations)"}
+{"id": "208e95b6f208", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "2177fc468a3f", "truth": "false", "mistake": "wrong_row", "correct": "0.08012", "note": "used '197' (interest payable) for '249' (accrued casualty costs)"}
+{"id": "2224f58a2e40", "truth": "false", "mistake": "wrong_year", "correct": "1.42403", "note": "used '$ 37.84' (2006) for '$ 60.94' (2007)"}
+{"id": "22f4202f00d3", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "23410b0cb1bc", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "23710b8f1e2b", "truth": "false", "mistake": "wrong_column", "correct": "2.50023", "note": "used '$ 2315' (2008 loans) for '$ 16254' (2008 trading assets)"}
+{"id": "237c7392c799", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "23c6957dda83", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "23ee9fa5e70b", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "240974329332", "truth": "false", "mistake": "wrong_row", "correct": "0.05504", "note": "used '59.1' (deferred fuel cost revisions) for '$ 922.9' (2002 net revenue)"}
+{"id": "2411826672ed", "truth": "false", "mistake": "wrong_column", "correct": "0.49368", "note": "used '$ 6208' (december 31 2014 unfunded) for '$ 18038' (total backlog)"}
+{"id": "243909f4abbb", "truth": "false", "mistake": "wrong_column", "correct": "0.1115", "note": "used '116.61' (december 31 2005) for '111.15' (january 1 2005)"}
+{"id": "2608c17cba1f", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "26389e85c7e6", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "26697e5eb442", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "2684c66ab544", "truth": "false", "mistake": "wrong_column", "correct": "0.6694", "note": "used '$ 134.96' (12/31/09) for '$ 178.93' (12/31/10)"}
+{"id": "2693876804a3", "truth": "false", "mistake": "wrong_column", "correct": "0.24958", "note": "used '32100' (us airways) for '60100' (american)"}
+{"id": "26ee34339868", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "27661b3b70f5", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "279b38b343cb", "truth": "false", "mistake": "wrong_row", "correct": "1331862", "note": "used '-113925 ( 113925 )' (payments) for '404436' (balance as of december 31 2007)"}
+{"id": "27bbcc7897f2", "truth": "false", "mistake": "wrong_year", "correct": "0.26319", "note": "used '$ 132242' (2007) for '$ 184720' (2008)"}
+{"id": "27f383be7656", "truth": "false", "mistake": "wrong_row", "correct": "1.42403", "note": "used '$ 0.66' (expected annual dividends per share) for '$ 25.14' (weighted average exercise price per share)"}
+{"id": "28807e017076", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "28e05a30bdaf", "truth": "false", "mistake": "wrong_row", "correct": "0.26319", "note": "used '$ 136104' (total tier 1capital ( a )) for '48616' (total tier 2 capital)"}
+{"id": "28f24fd7e09a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "2a9ff70fbe72", "truth": "false", "mistake": "wrong_row", "correct": "0.98037", "note": "used '4352' (other africa) for '4444' (total africa)"}
+{"id": "2afc3ed19539", "truth": "false", "mistake": "wrong_row", "correct": "0.21923", "note": "used '82329' (amortized cost) for '$ 81881' (fair value)"}
+{"id": "2b3fa0aeba07", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "2b40d9ef2bc9", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "2b757b03674a", "truth": "false", "mistake": "wrong_year", "correct": "0.13445", "note": "used '$ 307' (year ended december 31 , 2011) for '$ 285' (year ended december 31 , 2010)"}
+{"id": "2c98d49f683e", "truth": "false", "mistake": "wrong_row", "correct": "-0.42424", "note": "used '$ 238' (minimum rental ( a )) for '19' (contingent rental)"}
+{"id": "2cd4cb9df422", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "2cd56e1b951f", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "2d07e1cba7a9", "truth": "false", "mistake": "wrong_row", "correct": "0.22556", "note": "used '$ 1267' (segment revenue) for '203' (segment operating income)"}
+{"id": "2d28434ca58a", "truth": "false", "mistake": "wrong_row", "correct": "58864176.24", "note": "used '$ 44.99' (november 26 to december 31 2007) for '$ 51.42' (total)"}
+{"id": "2d34873277df", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "2da47b646d47", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "2dec6fd765ce", "truth": "false", "mistake": "wrong_year", "correct": "1.04", "note": "used '$ 197' (12/31/2015) for '$ 204' (12/31/2016)"}
+{"id": "2e172c0664e2", "truth": "false", "mistake": "wrong_year", "correct": "98344.75", "note": "used '1473541' (2007) for '1966895' (2008)"}
+{"id": "2eadbd7e1a1d", "truth": "false", "mistake": "wrong_row", "correct": "0.15465", "note": "used '772' (2009) for '708' (thereafter)"}
+{"id": "2f0d1c75524e", "truth": "false", "mistake": "wrong_year", "correct": "0.22556", "note": "used '208' (2008) for '203' (2009)"}
+{"id": "2f2cae9ba264", "truth": "false", "mistake": "wrong_year", "correct": "18770", "note": "used '109.54' (1/2/2016) for '110.28' (1/3/2015)"}
+{"id": "2f37f2a0defc", "truth": "false", "mistake": "wrong_row", "correct": "0.43638", "note": "used '1718' (japan life operations) for '6012' (property & casualty operations)"}
+{"id": "30c7cea367d8", "truth": "false", "mistake": "wrong_row", "correct": "0.47104", "note": "used '$ 33095' (industrial) for '30092' (office)"}
+{"id": "30e1c0201b1c", "truth": "false", "mistake": "wrong_row", "correct": "-0.06853", "note": "used '$ 629' (accounts payable) for '367' (accrued wages and vacation)"}
+{"id": "310c01a92171", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "312389876fef", "truth": "false", "mistake": "wrong_year", "correct": "28987", "note": "used '$ 16960' (2013) for '$ 28987' (2014)"}
+{"id": "312e5449add6", "truth": "false", "mistake": "wrong_row", "correct": "0.81703", "note": "used '2' (guarantees) for '$ 3066' (total commitments)"}
+{"id": "32b616bc4dcc", "truth": "false", "mistake": "wrong_row", "correct": "0.3385", "note": "used '1211' (2013) for '$ 904' (2012)"}
+{"id": "3314a10e5779", "truth": "false", "mistake": "wrong_year", "correct": "-11.5", "note": "used '326.5' (2013) for '328.4' (2012)"}
+{"id": "3325120a21ca", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "3337f1d9edc8", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "340861349a15", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "346649d2e8c3", "truth": "false", "mistake": "wrong_column", "correct": "0.28448", "note": "used '$ 172' (totalamount ( in millions )) for '$ 1.16' (amountper share)"}
+{"id": "348615d23a8f", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "34ac9109188a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "354fe892f23b", "truth": "false", "mistake": "wrong_row", "correct": "-0.07443", "note": "used '-4 ( 4 )' (other) for '$ 1542' (2016 net revenue)"}
+{"id": "358581475087", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "35c1f0278f94", "truth": "false", "mistake": "wrong_row", "correct": "0.08237", "note": "used '-3405 ( 3405 )' (cash used in investing activities) for '$ 6823' (cash provided by operating activities)"}
+{"id": "362c738e25cf", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "3690ef9265a4", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "3747cac350e4", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "3775e5464001", "truth": "false", "mistake": "wrong_year", "correct": "0.6748", "note": "used '$ 152.42' (2013) for '$ 167.48' (2014)"}
+{"id": "37f533ba6194", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "37fc83b9a3df", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "385dcea33852", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "38de66f1d300", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "390e7cb456f8", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "39104942b7f4", "truth": "false", "mistake": "wrong_row", "correct": "1.08297", "note": "used '14600' (fleet service personnel) for '22900' (passenger service personnel)"}
+{"id": "392b9fe47814", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "392fb8a4e743", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "39b6d76a58b3", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "3a3881d61bc2", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "3aa01a597e76", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "3b404f5c07cd", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "3b71c4df613f", "truth": "false", "mistake": "wrong_row", "correct": "-864", "note": "used '41' (residential mortgages at lower of cost or fair value) for '1356' (total residential mortgages)"}
+{"id": "3c665f757801", "truth": "false", "mistake": "wrong_year", "correct": "0.87671", "note": "used '35.2' (2015) for '7.3' (2016)"}
+{"id": "3d0d56e71ff1", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "3d2e21ddf901", "truth": "false", "mistake": "wrong_row", "correct": "0.6694", "note": "used '$ 123.56' (dj containers & packaging index) for '$ 178.93' (ball corporation)"}
+{"id": "3d4929a38b82", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "3dc0708d3d4c", "truth": "false", "mistake": "wrong_row", "correct": "-11.6", "note": "used '4.4' (weighted average dilutive effect of equity awards) for '314.7' (weighted average common shares outstanding for diluted computations)"}
+{"id": "3e0bdf9fa001", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "3e73ccdbb6e3", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "3e7702b8827f", "truth": "false", "mistake": "wrong_year", "correct": "0.26319", "note": "used '$ 132242' (2007) for '$ 184720' (2008)"}
+{"id": "406bcc67fcc3", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "4087686ae822", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "410f9f73bfa7", "truth": "false", "mistake": "wrong_year", "correct": "0.45455", "note": "used '$ 0.80' (2006) for '$ 0.96' (2007)"}
+{"id": "414d029b586c", "truth": "false", "mistake": "wrong_year", "correct": "0.20199", "note": "used '$ 4088' (2005) for '$ 5520' (2006)"}
+{"id": "4205500d4500", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "422c65edfdb7", "truth": "false", "mistake": "wrong_row", "correct": "0.01713", "note": "used '125' (common stock under the vertex 401 ( k ) plan) for '22203' (total)"}
+{"id": "425384f09c10", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "428e55a39fec", "truth": "false", "mistake": "wrong_row", "correct": "12.636", "note": "used '114.5' (financial institutions) for '$ 526.5' (total)"}
+{"id": "42de2cbf82e0", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "4364f3c8ab5c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "43994df85e0e", "truth": "false", "mistake": "wrong_row", "correct": "0.52772", "note": "used '6.0' (capital leases) for '$ 275.1' (long-term debt)"}
+{"id": "446654c7c5c1", "truth": "false", "mistake": "wrong_row", "correct": "28987", "note": "used '$ 20624' (property plant and equipment net) for '$ 28987' (long-term debt)"}
+{"id": "44a32c9501be", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "4562083d1d02", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "46a347808a3c", "truth": "false", "mistake": "wrong_row", "correct": "1.4847", "note": "used '-1035 ( 1035 )' (less : unamortized discounts and deferred financing costs) for '$ 15261' (total long-term debt net)"}
+{"id": "46e4de08d1f1", "truth": "false", "mistake": "wrong_row", "correct": "3.05", "note": "used '0.95' (fourth quarter) for '1.56' (third quarter)"}
+{"id": "474d808054cd", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "47c1d31eb687", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "487db4ef7423", "truth": "false", "mistake": "wrong_row", "correct": "0.61615", "note": "used '94.6' (work in progress) for '1001.3' (finished goods)"}
+{"id": "4890328a327b", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "489782e0e8a5", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "48b66c4f9186", "truth": "false", "mistake": "wrong_column", "correct": "0.00455", "note": "used '$ 351' (three months ended change) for '$ 52708' (three months ended dec . 282013)"}
+{"id": "494233c34772", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "496717c0706c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "498a66349ba9", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "4a59a0978ec0", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "4ae5e93a098e", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "4c7aef5a815d", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "4cc17824ac0b", "truth": "false", "mistake": "wrong_row", "correct": "-0.1239", "note": "used '156.82' (s&p 500 index) for '126.23' (loews common stock)"}
+{"id": "4d079f6a0915", "truth": "false", "mistake": "wrong_row", "correct": "0.56649", "note": "used '36.0' (retail electric price) for '$ 540.2' (2010 net revenue)"}
+{"id": "4d7ba7030f76", "truth": "false", "mistake": "wrong_row", "correct": "0.23618", "note": "used '3306' (miscellaneous receivables and other5) for '$ 23152' (total)"}
+{"id": "4dfe5a50645e", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "4e10de2f0a63", "truth": "false", "mistake": "wrong_year", "correct": "0.01019", "note": "used '$ 1328' (2004) for '$ 1472' (2005)"}
+{"id": "4e21bdd30052", "truth": "false", "mistake": "wrong_column", "correct": "0.54429", "note": "used '$ 8381' (payments due by fiscal year less than 1 year) for '$ 14090' (payments due by fiscal year total)"}
+{"id": "4ea85eef7d23", "truth": "false", "mistake": "wrong_row", "correct": "12893", "note": "used '3659' (2012) for '5942' (2011)"}
+{"id": "4f4a1fcd3ad0", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "4fa21b8be264", "truth": "false", "mistake": "wrong_row", "correct": "50.8", "note": "used '59.1' (deferred fuel cost revisions) for '$ 922.9' (2002 net revenue)"}
+{"id": "4ff4fe758736", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "50bd3b222b93", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "50cc04f124c0", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "51095da65dd2", "truth": "false", "mistake": "wrong_row", "correct": "4575515", "note": "used '1744552' (2021 to 2025) for '$ 2157503' (total)"}
+{"id": "512d218a2642", "truth": "false", "mistake": "wrong_column", "correct": "-0.37533", "note": "used '$ 2315' (2008 loans) for '$ 16254' (2008 trading assets)"}
+{"id": "515f1317e094", "truth": "false", "mistake": "wrong_row", "correct": "8076", "note": "used '77706' (trading liabilities 2013 debt and equity instruments ( a )) for '72629' (trading assets 2013 derivative receivables)"}
+{"id": "52bb1c89d5c5", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "52d0378a84f3", "truth": "false", "mistake": "wrong_row", "correct": "0.79233", "note": "used '5800' (goodwill) for '$ 31300' (final purchase price)"}
+{"id": "52dd6d5a7374", "truth": "false", "mistake": "wrong_row", "correct": "0.26", "note": "used '$ 217' (peer group) for '$ 178' (s&p 500 index)"}
+{"id": "52dfea75d8cc", "truth": "false", "mistake": "wrong_year", "correct": "0.09457", "note": "used '$ 20926' (2012) for '$ 21963' (2013)"}
+{"id": "531a4f2c48ec", "truth": "false", "mistake": "wrong_row", "correct": "0.72665", "note": "used '2899.5' (guaranty fund contributions ( 2 )) for '7973.6' (assessment powers ( 3 ))"}
+{"id": "533bd08905c7", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "535ffe401f5b", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "53812b260c54", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "53d888a8acca", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "542ea7798ee5", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "5506b46baa87", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "5518b03c4cc3", "truth": "false", "mistake": "wrong_row", "correct": "0.1613", "note": "used '$ 131' (operating profit) for '$ 2455' (sales)"}
+{"id": "557f6a16132c", "truth": "false", "mistake": "wrong_year", "correct": "0.0474", "note": "used '$ 187103' (year ended december 31 2006) for '$ 366854' (year ended december 30 2007)"}
+{"id": "55990cd9aea0", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "55a375b4443e", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "56441d55f356", "truth": "false", "mistake": "wrong_row", "correct": "0.00455", "note": "used '$ 31521' (gross margin) for '$ 52708' (net revenue)"}
+{"id": "575f7e867259", "truth": "false", "mistake": "wrong_row", "correct": "62154", "note": "used '62154' (total identifiable net assets) for '203828' (goodwill)"}
+{"id": "57c356198dda", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "57e1f4ce5ac8", "truth": "false", "mistake": "wrong_row", "correct": "0.13445", "note": "used '-29 ( 29 )' (settlements) for '12' (positions assumed in acquisitions)"}
+{"id": "583854e4dd67", "truth": "false", "mistake": "wrong_row", "correct": "345", "note": "used '745' (3.375% ( 3.375 % ) notes due 2022) for '$ 5284' (total long-term borrowings)"}
+{"id": "587dfbf1c579", "truth": "false", "mistake": "wrong_year", "correct": "12182.85714", "note": "used '$ 4057' (2013) for '$ 4264' (2014)"}
+{"id": "58e3fb3b416d", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "59981f052e18", "truth": "false", "mistake": "wrong_year", "correct": "0.06134", "note": "used '$ 6305' (2009) for '$ 6423' (2010)"}
+{"id": "5a2a61620e57", "truth": "false", "mistake": "wrong_row", "correct": "0.13145", "note": "used '8200' (administrative and other) for '60100' (total)"}
+{"id": "5a2f3aab3cc6", "truth": "false", "mistake": "wrong_year", "correct": "-0.27866", "note": "used '$ 524' (2015) for '$ 1504' (2014)"}
+{"id": "5a37fa3e65ea", "truth": "false", "mistake": "wrong_year", "correct": "-73", "note": "used '296' (2014) for '81' (2015)"}
+{"id": "5a675f740917", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "5addebef364c", "truth": "false", "mistake": "wrong_row", "correct": "-0.03065", "note": "used '3680' (gross increases in unrecognized tax benefits 2013 prior year tax positions) for '$ 178413' (beginning balance)"}
+{"id": "5b562ffafe0c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "5b635fa14e01", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "5bb9ea419d30", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "5c1204edb8f0", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "5c69bc730f04", "truth": "false", "mistake": "wrong_column", "correct": "0.62912", "note": "used '$ -9402 ( 9402 )' (( losses ) earnings 2015) for '$ -6826 ( 6826 )' (( losses ) earnings 2014)"}
+{"id": "5c6da38eea93", "truth": "false", "mistake": "wrong_row", "correct": "0.6748", "note": "used '189.69' (kbw bank index) for '$ 167.48' (jpmorgan chase)"}
+{"id": "5caf84298933", "truth": "false", "mistake": "wrong_year", "correct": "0.23618", "note": "used '5099' (as of december 2012) for '5468' (as of december 2011)"}
+{"id": "5cb91baa20d3", "truth": "false", "mistake": "wrong_column", "correct": "0.25736", "note": "used '2506' (total revenue 2016) for '2710' (total revenue 2017)"}
+{"id": "5d8eeb29d14b", "truth": "false", "mistake": "wrong_year", "correct": "0.35029", "note": "used '$ 6635' (2007) for '$ 5520' (2006)"}
+{"id": "5dc063075db7", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "5eaf6c75a6aa", "truth": "false", "mistake": "wrong_row", "correct": "0.75627", "note": "used '-21300 ( 21300 )' (deferred income taxes) for '202000' (goodwill)"}
+{"id": "5f6236b91da8", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "5f69a54372e6", "truth": "false", "mistake": "wrong_row", "correct": "1.00078", "note": "used '-26 ( 26 )' (less unamortized debt issuance costs) for '1279' (total long-term debt)"}
+{"id": "60522d94cff3", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "6123cb587ba1", "truth": "false", "mistake": "wrong_row", "correct": "1.04852", "note": "used '52.6' (inventory step-up) for '$ 527.7' (inventories net)"}
+{"id": "61565d619f48", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "6176e00635af", "truth": "false", "mistake": "wrong_year", "correct": "-0.1239", "note": "used '101.72' (2015) for '110.59' (2014)"}
+{"id": "61899782cbbb", "truth": "false", "mistake": "wrong_row", "correct": "0.10935", "note": "used '1966895' (total adjusted average assets) for '$ 1244659' (risk-weighted assets)"}
+{"id": "61de68b1a2ca", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "62420f110f9f", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "627146f6d509", "truth": "false", "mistake": "wrong_row", "correct": "0.34011", "note": "used '62.9' (operating leases) for '177.3' (purchase obligations)"}
+{"id": "628116968c9b", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "62d680d1f6f2", "truth": "false", "mistake": "wrong_row", "correct": "0.76632", "note": "used '62154' (total identifiable net assets) for '203828' (goodwill)"}
+{"id": "637ac14b013c", "truth": "false", "mistake": "wrong_row", "correct": "0.01725", "note": "used '$ 144618' (the prudential insurance company of america) for '34444' (unaffiliated life insurance company)"}
+{"id": "63ae16e38b51", "truth": "false", "mistake": "wrong_year", "correct": "306", "note": "used '$ 1923' (2005) for '$ 2040' (2004)"}
+{"id": "63dc19a22905", "truth": "false", "mistake": "wrong_year", "correct": "0.1613", "note": "used '$ 2245' (2005) for '$ 2455' (2006)"}
+{"id": "642827ec8843", "truth": "false", "mistake": "wrong_year", "correct": "0.24017", "note": "used '$ 4.25' (2018) for '$ 4.58' (2019)"}
+{"id": "64565f9df647", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "647f1bc207f7", "truth": "false", "mistake": "wrong_column", "correct": "0.47645", "note": "used '$ 81.77' (averageprice paidper share) for '7673266' (total numberof sharespurchased)"}
+{"id": "6509443c80ef", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "65684cf95b70", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "657888de2670", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "658ce97999f5", "truth": "false", "mistake": "wrong_column", "correct": "0.98037", "note": "used '890' (net undeveloped acres expiring year ended december 31 , 2018) for '4444' (net undeveloped acres expiring year ended december 31 , 2017)"}
+{"id": "65e705632e7b", "truth": "false", "mistake": "wrong_column", "correct": "3.61", "note": "used '12850' (total number of shares purchased) for '$ 3.98' (average price paid per share2)"}
+{"id": "661320490da5", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "665f8b448de0", "truth": "false", "mistake": "wrong_row", "correct": "0.49368", "note": "used '9133' (newport news) for '$ 8905' (ingalls)"}
+{"id": "66b159ba5b0f", "truth": "false", "mistake": "wrong_row", "correct": "306", "note": "used '-466 ( 466 )' (corporate items) for '$ 1734' (industry segment operating profits)"}
+{"id": "66c2ee2bd49e", "truth": "false", "mistake": "wrong_row", "correct": "18770", "note": "used '144.85' (s&p 500 information technology) for '129.05' (s&p 500)"}
+{"id": "66dc1e14a171", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "676870d4e4c2", "truth": "false", "mistake": "wrong_row", "correct": "0.13419", "note": "used '-3783 ( 3783 )' (foreign exchange gains and losses) for '$ 196152' (ending balance)"}
+{"id": "6811ea656459", "truth": "false", "mistake": "wrong_year", "correct": "0.08237", "note": "used '$ 7344' (2015) for '$ 7385' (2014)"}
+{"id": "6925a1febc12", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "69ab088e98a5", "truth": "false", "mistake": "wrong_row", "correct": "0.08237", "note": "used '-4249 ( 4249 )' (cash used in investing activities) for '$ 7385' (cash provided by operating activities)"}
+{"id": "69ef8d16cf83", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "6a0da0adcc70", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "6b55f6fbdb62", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "6b873a027b7a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "6b8ec25cea16", "truth": "false", "mistake": "wrong_row", "correct": "0.84882", "note": "used '8.3' (leased facilities2) for '54.9' (total facilities)"}
+{"id": "6d5ee036a4c5", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "6da2ce3bf7bd", "truth": "false", "mistake": "wrong_column", "correct": "0.66176", "note": "used '61' (pension plans 2017) for '90' (pension plans 2018)"}
+{"id": "6df53304b069", "truth": "false", "mistake": "wrong_row", "correct": "1.48857", "note": "used '191.67' (dow jones us financials index) for '205.14' (s&p 500 index)"}
+{"id": "6e9f2bcfb223", "truth": "false", "mistake": "wrong_year", "correct": "28434", "note": "used '236670' (2016) for '200247' (2017)"}
+{"id": "6ea38092ebf6", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "7032270411b4", "truth": "false", "mistake": "wrong_row", "correct": "158", "note": "used '100' (colon quotas ( 1 )) for '$ 618' (ipalco common stock)"}
+{"id": "70f99af9daa2", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "7139e200b90e", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "71f5888ae53f", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "726fa1a3b9db", "truth": "false", "mistake": "wrong_year", "correct": "-0.13342", "note": "used '$ 6849' (for the years ended december 31 , 2015) for '$ 6948' (for the years ended december 31 , 2016)"}
+{"id": "72eea49ef16b", "truth": "false", "mistake": "wrong_year", "correct": "0.43638", "note": "used '$ 15915' (2007) for '$ 13777' (2008)"}
+{"id": "7340f5fefee9", "truth": "false", "mistake": "wrong_row", "correct": "30.44323", "note": "used '3604' (derivatives not designated as hedging instruments under gaap) for '$ 1189' (derivatives designated as hedging instruments under gaap)"}
+{"id": "737ec629dc68", "truth": "false", "mistake": "wrong_row", "correct": "0.33482", "note": "used '30869' (thereafter) for '$ 249038' (total)"}
+{"id": "73bf9bfd4758", "truth": "false", "mistake": "wrong_row", "correct": "149.12281", "note": "used '$ 1.16' (2016) for '$ 1.14' (2015)"}
+{"id": "75cd12b69631", "truth": "false", "mistake": "wrong_row", "correct": "-0.52485", "note": "used '-50 ( 50 )' (fx/other) for '$ 469' (balance at december 31 2010 ( 2 ))"}
+{"id": "760a1b7ae098", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "76816a15f348", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "768d5a19d4c4", "truth": "false", "mistake": "wrong_row", "correct": "0.10745", "note": "used '-3405 ( 3405 )' (cash used in investing activities) for '$ 6823' (cash provided by operating activities)"}
+{"id": "768e323b98cb", "truth": "false", "mistake": "wrong_row", "correct": "0.14162", "note": "used '63060' (2009) for '35269' (2010)"}
+{"id": "76ec8aaedcd7", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "77335268a166", "truth": "false", "mistake": "wrong_row", "correct": "-0.29898", "note": "used '-75 ( 75 )' (less : proportional non-recoverable environmental capital expenditures ( 2 ) ( 4 )) for '$ 1271' (proportional free cash flow)"}
+{"id": "7748813197dd", "truth": "false", "mistake": "wrong_row", "correct": "0.01121", "note": "used '125' (common stock under the vertex 401 ( k ) plan) for '249' (common stock under the vertex purchase plan)"}
+{"id": "777e782149ff", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "779d3ff78c36", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "786375a1993d", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "78a195b2d81b", "truth": "false", "mistake": "wrong_row", "correct": "0.73012", "note": "used '1302.4' (other long-term obligations ( d )) for '$ 17932.7' (total long-term obligations)"}
+{"id": "78acff9e0912", "truth": "false", "mistake": "wrong_row", "correct": "-0.0263", "note": "used '102.11' (s&p 500 index) for '97.37' (loews common stock)"}
+{"id": "792201dc9bae", "truth": "false", "mistake": "wrong_column", "correct": "995365", "note": "used '10781000' (north americancruiseguests ( 2 )) for '5540000' (europeancruiseguests ( 3 ))"}
+{"id": "7958bb19233a", "truth": "false", "mistake": "wrong_row", "correct": "-0.13342", "note": "used '1552' (weighted-average shares for basic eps) for '$ 6021' (net earnings for basic and diluted eps)"}
+{"id": "7984acfb86c8", "truth": "false", "mistake": "wrong_row", "correct": "0.20199", "note": "used '10778' (principal transactions) for '$ 5520' (investment banking fees)"}
+{"id": "79fc6970b37e", "truth": "false", "mistake": "wrong_row", "correct": "9", "note": "used '132' (the nareit all equity index) for '109' (s&p 500 index)"}
+{"id": "7a18969161c0", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "7a5fbe0db5d8", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "7aa188cbb242", "truth": "false", "mistake": "wrong_year", "correct": "0.55057", "note": "used '$ 3702' (as of december 2017) for '$ 3787' (as of december 2016)"}
+{"id": "7abf42462208", "truth": "false", "mistake": "wrong_row", "correct": "0.13253", "note": "used '3' (canada) for '11' (europe)"}
+{"id": "7acd0a2066b3", "truth": "false", "mistake": "wrong_row", "correct": "0.03906", "note": "used '$ 184720' (total capital) for '$ 1244659' (risk-weighted assets)"}
+{"id": "7aec97062831", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "7c13b239d668", "truth": "false", "mistake": "wrong_column", "correct": "0.73012", "note": "used '$ 4214.2' (payments due by fiscal year 2020) for '$ 17932.7' (payments due by fiscal year total)"}
+{"id": "7c716ac3d2b1", "truth": "false", "mistake": "wrong_row", "correct": "526.5", "note": "used '$ 8161' (net sales) for '1063' (operating profit)"}
+{"id": "7ca9edeac6aa", "truth": "false", "mistake": "wrong_year", "correct": "-10.5", "note": "used '-12.7 ( 12.7 )' (2008) for '-37.8 ( 37.8 )' (2009)"}
+{"id": "7cdb2862cdc5", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "7d07eb16fa9f", "truth": "false", "mistake": "wrong_row", "correct": "-0.09709", "note": "used '284' (dividends and interest) for '103' (equipment rents payable)"}
+{"id": "7f2c7d9244d6", "truth": "false", "mistake": "wrong_row", "correct": "0.54429", "note": "used '6421' (purchase obligations) for '$ 7669' (operating lease obligations)"}
+{"id": "7f691f4144e0", "truth": "false", "mistake": "wrong_column", "correct": "1930", "note": "used '$ 672' (immediate change in rates +100bp) for '$ 336' (immediate change in rates +200bp)"}
+{"id": "7fd9df2787cf", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "80889edd4bcf", "truth": "false", "mistake": "wrong_year", "correct": "8076", "note": "used '85744' (2012) for '72629' (2013)"}
+{"id": "80ee4bb735ad", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "80f3ab0c33b5", "truth": "false", "mistake": "wrong_year", "correct": "-1.6", "note": "used '$ 669.5' (years ended december 31 , 2014) for '$ 674.0' (years ended december 31 , 2015)"}
+{"id": "810b3c59e19d", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "818fd9b35aab", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "825595fd2b4f", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "827f2f479eba", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "82c7b7a49d1f", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "83ecb630e571", "truth": "false", "mistake": "wrong_row", "correct": "0.06134", "note": "used '2111' (hr solutions) for '$ 6423' (risk solutions)"}
+{"id": "8420bf3c8c92", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "84761a1cb30e", "truth": "false", "mistake": "wrong_column", "correct": "0.13145", "note": "used '4100' (us airways) for '7900' (american)"}
+{"id": "84935c09c80d", "truth": "false", "mistake": "wrong_column", "correct": "-33.84", "note": "used '$ 166.42' (12/31/05) for '$ 182.76' (12/31/06)"}
+{"id": "84af5f00809c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "84d0f5daa8f6", "truth": "false", "mistake": "wrong_row", "correct": "0.55057", "note": "used '1702' (debt) for '$ 3787' (total)"}
+{"id": "861ba0b5bee0", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "8655456d9e3f", "truth": "false", "mistake": "wrong_row", "correct": "498.9", "note": "used '5.6' (weighted average dilutive effect of equity awards) for '326.5' (weighted average common shares outstanding for diluted computations)"}
+{"id": "86e799cb706e", "truth": "false", "mistake": "wrong_year", "correct": "0.275", "note": "used '$ 55.8' (2016) for '$ 72.0' (2017)"}
+{"id": "8724e1eccb58", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "8738c5a58dec", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "8744f80ee023", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "87e5afde38e7", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "8954d657bd8a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "8970057021d1", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "89e4b6e62876", "truth": "false", "mistake": "wrong_year", "correct": "1.10015", "note": "used '93.00' (2011) for '112.13' (2010)"}
+{"id": "8ba50bb25627", "truth": "false", "mistake": "wrong_row", "correct": "63", "note": "used '174' (tlc real time and travel & living) for '183' (animal planet)"}
+{"id": "8bb4c997b3a0", "truth": "false", "mistake": "wrong_row", "correct": "0.61881", "note": "used '12' (positions assumed in acquisitions) for '$ 404' (balance at december 31)"}
+{"id": "8ca1a979ef2b", "truth": "false", "mistake": "wrong_row", "correct": "0.26319", "note": "used '$ 1244659' (risk-weighted assets) for '$ 184720' (total capital)"}
+{"id": "8d5c1209301b", "truth": "false", "mistake": "wrong_row", "correct": "-33.84", "note": "used '$ 135.02' (s&p 500 index) for '$ 148.92' (united parcel service inc .)"}
+{"id": "8d8b7c06e461", "truth": "false", "mistake": "wrong_column", "correct": "0.4892", "note": "used '$ 146.35' (12/31/05) for '$ 148.92' (12/31/06)"}
+{"id": "8de25bf64beb", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "8df6636e8855", "truth": "false", "mistake": "wrong_row", "correct": "12182.85714", "note": "used '485' (operating income) for '$ 4264' (revenue)"}
+{"id": "8f0ba9eca6da", "truth": "false", "mistake": "wrong_row", "correct": "0.275", "note": "used '15.0' (settlements termination benefits and curtailments ( included above )) for '$ 72.0' (pension expense 2013 continuing operations)"}
+{"id": "906abbbbe3e1", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "907453cdac8a", "truth": "false", "mistake": "wrong_row", "correct": "0.62912", "note": "used '63' (derivatives accounted for as hedges) for '$ -4190 ( 4190 )' (total accumulated other comprehensive losses)"}
+{"id": "90a0f9a68964", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "92600d87f928", "truth": "false", "mistake": "wrong_year", "correct": "0.47104", "note": "used '63933' (2011) for '30092' (2012)"}
+{"id": "927a13b8f100", "truth": "false", "mistake": "wrong_year", "correct": "-11.6", "note": "used '290.6' (2017) for '303.1' (2016)"}
+{"id": "92a7994bcd0e", "truth": "false", "mistake": "wrong_row", "correct": "0.11979", "note": "used '200' (interest payable) for '325' (accrued casualty costs)"}
+{"id": "931a51e06b2c", "truth": "false", "mistake": "wrong_row", "correct": "-0.32953", "note": "used '-13.9 ( 13.9 )' (settlements) for '$ 47.0' (balance at end of year)"}
+{"id": "931aa86777a8", "truth": "false", "mistake": "wrong_row", "correct": "0.45455", "note": "used '$ 60.94' (weighted average exercise price per share) for '$ 0.96' (expected annual dividends per share)"}
+{"id": "931e1a9ba71c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "9419ea8b993f", "truth": "false", "mistake": "wrong_column", "correct": "0.3385", "note": "used '$ 266' (principal and interest product) for '$ 904' (interest only product)"}
+{"id": "941ae8b9fbca", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "9463d03b7e09", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "947e1054ced2", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "94922b3ad05d", "truth": "false", "mistake": "wrong_row", "correct": "2.03913", "note": "used '9223' (mutual funds) for '$ 26410' (total deferred compensation plan investments)"}
+{"id": "95368c5ba4e4", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "9546220e7046", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "95a804aadf64", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "95cb770b0bae", "truth": "false", "mistake": "wrong_row", "correct": "0.24958", "note": "used '7900' (pilots) for '15000' (flight attendants)"}
+{"id": "95cb91b24614", "truth": "false", "mistake": "wrong_row", "correct": "-0.27866", "note": "used '-1333 ( 1333 )' (dividends paid) for '$ 2085' (free cash flow)"}
+{"id": "961082df3d12", "truth": "false", "mistake": "wrong_row", "correct": "0.28448", "note": "used '$ 1.14' (2015) for '$ 1.16' (2016)"}
+{"id": "96eba547be84", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "9798f3c99de0", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "9833d2166f3d", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "983daf575e6e", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "987e956edd0b", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "98c92558fb4d", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "99166c42f11c", "truth": "false", "mistake": "wrong_row", "correct": "0.07362", "note": "used '40.6' (retail bank) for '142.4' (capital markets)"}
+{"id": "99b822b7e441", "truth": "false", "mistake": "wrong_row", "correct": "-0.1848", "note": "used '100.24' (s & p 500) for '81.52' (cadence design systems inc .)"}
+{"id": "99e5d907c6bd", "truth": "false", "mistake": "wrong_column", "correct": "0.06756", "note": "used '49.61' (low) for '53.14' (high)"}
+{"id": "9a18e58abd4f", "truth": "false", "mistake": "wrong_year", "correct": "0.57593", "note": "used '$ 43.2' (2016) for '$ 40.2' (2017)"}
+{"id": "9a272ce38bb1", "truth": "false", "mistake": "wrong_row", "correct": "0.90539", "note": "used '142.4' (capital markets) for '$ 1751.2' (u.s . brokerage)"}
+{"id": "9ae8dc33e671", "truth": "false", "mistake": "wrong_row", "correct": "2.1113", "note": "used '165.84' (nasdaq composite) for '$ 311.13' (cadence design systems inc .)"}
+{"id": "9afb6d0b5626", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "9b09895fd875", "truth": "false", "mistake": "wrong_row", "correct": "0.1078", "note": "used '78.92' (cadence design systems inc .) for '110.78' (nasdaq composite)"}
+{"id": "9b2391a89ecc", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "9b8d8b06636a", "truth": "false", "mistake": "wrong_row", "correct": "9.28167", "note": "used '52731' (other changes in fair value) for '$ 258800' (net fair value of derivatives outstanding at december 31 2008 ( a ))"}
+{"id": "9c5a19bf942d", "truth": "false", "mistake": "wrong_row", "correct": "5.92", "note": "used '$ 114.95' (western canadian select ( dollars per barrel ) ( a )) for '$ 11.34' (aeco natural gas sales index ( canadian dollars per gigajoule ) ( b ))"}
+{"id": "9cf525712b32", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "9f01865e3cad", "truth": "false", "mistake": "wrong_row", "correct": "0.35029", "note": "used '10778' (principal transactions) for '$ 5520' (investment banking fees)"}
+{"id": "9f0907012e01", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "9f421c7f9ca7", "truth": "false", "mistake": "wrong_row", "correct": "-0.8541", "note": "used '190.0' (ipr&d) for '-32.9 ( 32.9 )' (current liabilities assumed)"}
+{"id": "9f82cef3b9e4", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "9fc0cc51d6ec", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "9fdc95c7f8aa", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a0ad370d3a30", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a0ca6d2122fa", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a121a830d90f", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a2318e672d61", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a257cebe0c2c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a2b97d716452", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a37c5fa9f26b", "truth": "false", "mistake": "wrong_year", "correct": "-0.1848", "note": "used '61.65' (january 1 2005) for '81.52' (january 3 2004)"}
+{"id": "a37f3239257a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a42e3bf1f101", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a4509b322cb3", "truth": "false", "mistake": "wrong_year", "correct": "0.26", "note": "used '$ 163' (12/31/2015) for '$ 178' (12/31/2016)"}
+{"id": "a52d3e6ccad8", "truth": "false", "mistake": "wrong_row", "correct": "1145", "note": "used '$ 121251' (cash cash equivalents and marketable securities) for '$ 15452' (property plant and equipment net)"}
+{"id": "a57dd70a07b2", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a60eb0cca7ad", "truth": "false", "mistake": "wrong_row", "correct": "-11.5", "note": "used '4.7' (weighted average dilutive effect of equity awards) for '328.4' (weighted average common shares outstanding for diluted computations)"}
+{"id": "a63bb339108a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a64c73697ae1", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a6abbf0daf7e", "truth": "false", "mistake": "wrong_row", "correct": "3.61", "note": "used '$ 5.99' (october 1-31) for '$ 3.24' (november 1-30)"}
+{"id": "a6dfc3d81914", "truth": "false", "mistake": "wrong_column", "correct": "0.2922", "note": "used '19.35' (low) for '37.28' (high)"}
+{"id": "a6ffb9075f9d", "truth": "false", "mistake": "wrong_row", "correct": "-0.035", "note": "used '$ 144.50' (december 31 2017) for '$ 96.50' (december 31 2018)"}
+{"id": "a715786140f5", "truth": "false", "mistake": "wrong_year", "correct": "0.10935", "note": "used '$ 88746' (2007) for '$ 136104' (2008)"}
+{"id": "a7523c9b1fb7", "truth": "false", "mistake": "wrong_year", "correct": "-0.42424", "note": "used '22' (2008) for '19' (2009)"}
+{"id": "a876ff3f395d", "truth": "false", "mistake": "wrong_row", "correct": "0.49905", "note": "used '-3049 ( 3049 )' (cash used in financing activities) for '-3405 ( 3405 )' (cash used in investing activities)"}
+{"id": "a8d9bdda138f", "truth": "false", "mistake": "wrong_column", "correct": "-0.52485", "note": "used '$ 27' (accretable yield) for '$ 920' (carrying amount of loan receivable)"}
+{"id": "a8f9932161dd", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a920ff185c40", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "a938cad8eaaf", "truth": "false", "mistake": "wrong_row", "correct": "98344.75", "note": "used '$ 1244659' (risk-weighted assets) for '1966895' (total adjusted average assets)"}
+{"id": "a9525134bd37", "truth": "false", "mistake": "wrong_row", "correct": "1.71179", "note": "used '$ 139952' (2006) for '$ 540372' (2005)"}
+{"id": "a9b8f581ef42", "truth": "false", "mistake": "wrong_row", "correct": "0.10664", "note": "used '92.6' (accrued interest) for '$ 1396.3' (long-term debt ( a ))"}
+{"id": "a9cf286596bf", "truth": "false", "mistake": "wrong_row", "correct": "18068.83365", "note": "used '-0.3 ( 0.3 )' (other) for '18.9' (volume/weather)"}
+{"id": "aa3bd7c8ecc8", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "aa47d57be1ef", "truth": "false", "mistake": "wrong_row", "correct": "0.59356", "note": "used '258.9' (goodwill) for '190.0' (ipr&d)"}
+{"id": "ab017d47ad74", "truth": "false", "mistake": "wrong_row", "correct": "1.43416", "note": "used '2.6' (less cash compensation expense included above) for '$ 76.7' (total)"}
+{"id": "ab3f487b27f5", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "aba0632958de", "truth": "false", "mistake": "wrong_year", "correct": "0.07721", "note": "used '1807' (2012) for '1510' (2011)"}
+{"id": "aba9d676c104", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "abe52aead2d0", "truth": "false", "mistake": "wrong_row", "correct": "2.50023", "note": "used '$ 77' (balance on non-accrual loans or loans more than 90 days past due) for '$ 6501' (aggregate unpaid principal balance in excess of fair value)"}
+{"id": "ac14a9585baf", "truth": "false", "mistake": "wrong_column", "correct": "-0.374", "note": "used '208.1' (s&p 500) for '193.5' (citi)"}
+{"id": "ac6673f88852", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "ac87a8d17bad", "truth": "false", "mistake": "wrong_year", "correct": "2022", "note": "used '$ 570' (2007) for '$ 308' (2008)"}
+{"id": "aed7bc5c8ef8", "truth": "false", "mistake": "wrong_column", "correct": "1.48857", "note": "used '180.44' (12/13) for '205.14' (12/14)"}
+{"id": "aeea26a5a033", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "af165362f71b", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "af55e227f30a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "afa2be4d2adb", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "b0061fea658a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "b03e518814f8", "truth": "false", "mistake": "wrong_row", "correct": "0.7414", "note": "used '$ 134.11' (s&p 500) for '$ 174.14' (tractor supply company)"}
+{"id": "b247792663ba", "truth": "false", "mistake": "wrong_year", "correct": "0.1078", "note": "used '98.63' (12/31/2011) for '110.78' (12/29/2012)"}
+{"id": "b267b50acd48", "truth": "false", "mistake": "wrong_row", "correct": "0.54298", "note": "used '4.6' (expected life ( years )) for '$ 18.13' (fair value per share)"}
+{"id": "b35af538df07", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "b3809f0597fb", "truth": "false", "mistake": "wrong_row", "correct": "0.38664", "note": "used '$ 1110566' (2015) for '$ 385373' (2014)"}
+{"id": "b47dbb58497d", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "b502845b3725", "truth": "false", "mistake": "wrong_row", "correct": "0.2922", "note": "used '43.43' (quarter ended september 30) for '37.28' (quarter ended december 31)"}
+{"id": "b5ab4b6827c0", "truth": "false", "mistake": "wrong_column", "correct": "1.08297", "note": "used '2100' (wholly-owned regional carriers) for '24800' (total)"}
+{"id": "b5c7f631bc6a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "b62f4176329d", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "b630b9c8ad45", "truth": "false", "mistake": "wrong_row", "correct": "30", "note": "used '34.50' (second) for '32.91' (third)"}
+{"id": "b84a73a9363f", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "b8713d6557b6", "truth": "false", "mistake": "wrong_row", "correct": "233629", "note": "used '52731' (other changes in fair value) for '$ 258800' (net fair value of derivatives outstanding at december 31 2008 ( a ))"}
+{"id": "b872d549917a", "truth": "false", "mistake": "wrong_row", "correct": "0.09394", "note": "used '7.0' (other) for '$ 252.7' (2008 net revenue)"}
+{"id": "b8dd27fa16f3", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "b9591bf0db5d", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "b96b141eab39", "truth": "false", "mistake": "wrong_year", "correct": "1145", "note": "used '$ 20624' (2014) for '$ 16597' (2013)"}
+{"id": "b9c018293608", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "ba424c235fc2", "truth": "false", "mistake": "wrong_row", "correct": "0.7373", "note": "used '-49797 ( 49797 )' (other liabilities) for '62154' (total identifiable net assets)"}
+{"id": "bcc342848038", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "bd06c42de202", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "bd4dac433159", "truth": "false", "mistake": "wrong_column", "correct": "0.84882", "note": "used '16.7' (othercountries) for '46.6' (total)"}
+{"id": "bd5031f51344", "truth": "false", "mistake": "wrong_row", "correct": "0.538", "note": "used '$ 157.20' (december 31 2017) for '$ 150.30' (december 31 2018)"}
+{"id": "bd67e5888cba", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "bdf5c22f5777", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "be36e9a4187f", "truth": "false", "mistake": "wrong_row", "correct": "0.47317", "note": "used '35890' (other operating leases ( 2 )) for '$ 68389' (global headquarters operating leases ( 1 ))"}
+{"id": "be6eaa205173", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "beaeed14c6fb", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "bec80143bca0", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "bef3dbe3a017", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "bf08f7a2b005", "truth": "false", "mistake": "wrong_row", "correct": "0.19249", "note": "used '200247' (afs investment securities ( period-end )) for '47733' (htm investment securities ( period-end ))"}
+{"id": "bf784af19321", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "bf7b22e92e94", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "bf9e719b4908", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "bfa846cca23d", "truth": "false", "mistake": "wrong_row", "correct": "0.41754", "note": "used '10' (additions for tax positions of prior years) for '$ 285' (balance at january 1)"}
+{"id": "bffbe2b438ee", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "c0f791873817", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "c11cda23dadf", "truth": "false", "mistake": "wrong_row", "correct": "0.04828", "note": "used '5.2' (net purchases and sales) for '3.8' (change in fair value of assets)"}
+{"id": "c1f80fac2fee", "truth": "false", "mistake": "wrong_year", "correct": "0.54298", "note": "used '$ 31.00' (2016) for '$ 18.13' (2015)"}
+{"id": "c20b90bf156e", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "c27b414529fb", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "c2a6a06e134c", "truth": "false", "mistake": "wrong_row", "correct": "0.06756", "note": "used '52.11' (quarter ended september 30) for '53.14' (quarter ended december 31)"}
+{"id": "c3d1bd766d5d", "truth": "false", "mistake": "wrong_year", "correct": "2.1113", "note": "used '$ 300.22' (12/30/2017) for '$ 311.13' (12/29/2018)"}
+{"id": "c3eeb55c765e", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "c48af889e6ac", "truth": "false", "mistake": "wrong_row", "correct": "0.935", "note": "used '152.3' (31-dec-2016) for '193.5' (31-dec-2017)"}
+{"id": "c6388ed225ab", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "c6450cf19178", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "c663579de4cf", "truth": "false", "mistake": "wrong_row", "correct": "0.1115", "note": "used '61.65' (cadence design systems inc .) for '111.15' (s & p 500)"}
+{"id": "c71fba87d1a9", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "c71fd909bee4", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "c72d22f47588", "truth": "false", "mistake": "wrong_row", "correct": "3.50739", "note": "used '$ 1934.2' (total goodwill) for '40.6' (retail bank)"}
+{"id": "c7cd49c7c957", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "c86dacfa4285", "truth": "false", "mistake": "wrong_column", "correct": "0.59482", "note": "used '$ 3441' (payments due by fiscal year 1-3 years) for '$ 8381' (payments due by fiscal year less than 1 year)"}
+{"id": "c8bf353c4428", "truth": "false", "mistake": "wrong_row", "correct": "0.23125", "note": "used '$ -2144 ( 2144 )' (net unrealized loss pre-tax) for '74843' (amortized cost)"}
+{"id": "c9af06059735", "truth": "false", "mistake": "wrong_column", "correct": "0.89051", "note": "used '48033' (commercial/industrial) for '438701' (total customers)"}
+{"id": "c9cfafc2aeb5", "truth": "false", "mistake": "wrong_year", "correct": "-454.2", "note": "used '$ 2969.9' (2019) for '$ 2547.2' (2018)"}
+{"id": "ca25e7c02897", "truth": "false", "mistake": "wrong_row", "correct": "0.07721", "note": "used '$ 3324' (agricultural) for '1510' (automotive)"}
+{"id": "ca6ccea7e14c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "cad2b06ff8d7", "truth": "false", "mistake": "wrong_row", "correct": "416", "note": "used '$ 3195' (sales) for '17' (operating profit)"}
+{"id": "cad30eac4429", "truth": "false", "mistake": "wrong_year", "correct": "0.41754", "note": "used '$ 349' (year ended december 31 , 2011) for '$ 404' (year ended december 31 , 2012)"}
+{"id": "cb43999943b1", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "cb555d2aafe6", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "cbe61ce8130f", "truth": "false", "mistake": "wrong_row", "correct": "0.17909", "note": "used '210' (cost of sales 2014non-regulated) for '$ 1100' (revenue 2014non-regulated)"}
+{"id": "cd12278f6f73", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "cdc3cd88fa03", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "ce821a7dfcbb", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "cfc998211f4e", "truth": "false", "mistake": "wrong_row", "correct": "0.69676", "note": "used '502' (other current assets) for '19427' (total assets acquired)"}
+{"id": "d00a0ff7821b", "truth": "false", "mistake": "wrong_column", "correct": "0.935", "note": "used '208.1' (s&p 500) for '193.5' (citi)"}
+{"id": "d013f3261b99", "truth": "false", "mistake": "wrong_column", "correct": "0.34011", "note": "used '$ 199.6' (( dollars in millions ) less than 1 year) for '$ 521.3' (( dollars in millions ) total)"}
+{"id": "d02e5414b6c7", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d20dc6594f44", "truth": "false", "mistake": "wrong_column", "correct": "-0.035", "note": "used '$ 127.70' (pmi peer group ( 1 )) for '$ 96.50' (pmi)"}
+{"id": "d2e154e483fa", "truth": "false", "mistake": "wrong_year", "correct": "-117", "note": "used '$ 1734' (2003) for '$ 2040' (2004)"}
+{"id": "d2e5e846e0ca", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d2f7accfa79c", "truth": "false", "mistake": "wrong_row", "correct": "0.59482", "note": "used '6421' (purchase obligations) for '$ 14090' (total obligations)"}
+{"id": "d2f9ae6900bd", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d318779a1487", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d32c2d228545", "truth": "false", "mistake": "wrong_row", "correct": "0.0289", "note": "used '1534.4' (plumbing) for '$ 2397.8' (cabinets)"}
+{"id": "d33d536eef24", "truth": "false", "mistake": "wrong_row", "correct": "0.29144", "note": "used '0.1' (other assets) for '53.1' (ipr&d)"}
+{"id": "d37c3c6bc232", "truth": "false", "mistake": "wrong_column", "correct": "0.538", "note": "used '$ 127.70' (pmi peer group ( 1 )) for '$ 150.30' (s&p 500 index)"}
+{"id": "d38d50ac89ea", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d3998725775f", "truth": "false", "mistake": "wrong_year", "correct": "416", "note": "used '112' (2007) for '17' (2008)"}
+{"id": "d44f90ababd4", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d45ac8e790a2", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d47eb17bc88c", "truth": "false", "mistake": "wrong_row", "correct": "0.4892", "note": "used '$ 135.02' (s&p 500 index) for '$ 148.92' (united parcel service inc .)"}
+{"id": "d4bf85d5bad0", "truth": "false", "mistake": "wrong_row", "correct": "9.21352", "note": "used '190.0' (ipr&d) for '258.9' (goodwill)"}
+{"id": "d54b4c67e29f", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d5bf43f45bfe", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d6734024c12c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d6a81ce703de", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d72704c933a3", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d739d0f18f51", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d7d43ab6548a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d864fba73e37", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "d8688bec2573", "truth": "false", "mistake": "wrong_row", "correct": "0.87671", "note": "used '$ 68.1' (pension expense) for '7.3' (special terminations settlements and curtailments ( included above ))"}
+{"id": "d9a1b4bbf2c6", "truth": "false", "mistake": "wrong_year", "correct": "0.49905", "note": "used '-4249 ( 4249 )' (2014) for '-3405 ( 3405 )' (2013)"}
+{"id": "da503fb579bb", "truth": "false", "mistake": "wrong_row", "correct": "0.57593", "note": "used '10.0' (parent company) for '$ 69.8' (total)"}
+{"id": "da50529fe8bf", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "db20cabe12cc", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "db424d7832cb", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "db9f99c645d3", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "dc42b5705451", "truth": "false", "mistake": "wrong_year", "correct": "0.7414", "note": "used '$ 181.29' (12/27/2014) for '$ 174.14' (12/28/2013)"}
+{"id": "dc64d707280f", "truth": "false", "mistake": "wrong_column", "correct": "0.47317", "note": "used '$ 27775' (payments due by period within 1 year) for '$ 144535' (payments due by period total)"}
+{"id": "df4371155f4d", "truth": "false", "mistake": "wrong_row", "correct": "-0.07772", "note": "used '-11.0 ( 11.0 )' (increase ( reduction ) to lifo cost) for '$ 4111.8' (inventories)"}
+{"id": "e0b7d413b527", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "e0e45cbbae99", "truth": "false", "mistake": "wrong_year", "correct": "0.71886", "note": "used '$ 116.01' (january 2 2010) for '$ 97.26' (january 3 2009)"}
+{"id": "e0ff095f0ece", "truth": "false", "mistake": "wrong_row", "correct": "555.3", "note": "used '$ 555.3' (2010 net revenue) for '-0.3 ( 0.3 )' (other)"}
+{"id": "e18ac73aae59", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "e1a2aebb4f3b", "truth": "false", "mistake": "wrong_row", "correct": "0.35099", "note": "used '2328' (lease obligations) for '$ 4134' (long-term debt obligations)"}
+{"id": "e1a804d3a93e", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "e23fd223512c", "truth": "false", "mistake": "wrong_year", "correct": "-0.0263", "note": "used '106.04' (2012) for '97.37' (2011)"}
+{"id": "e36093a0e725", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "e3d472d8730b", "truth": "false", "mistake": "wrong_year", "correct": "0.2933", "note": "used '259' (december 31 , 2017) for '210' (december 31 , 2016)"}
+{"id": "e3da25e023e1", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "e41abdaaca59", "truth": "false", "mistake": "wrong_column", "correct": "0.52772", "note": "used '$ 199.6' (( dollars in millions ) less than 1 year) for '$ 521.3' (( dollars in millions ) total)"}
+{"id": "e4aa610e3e3a", "truth": "false", "mistake": "wrong_row", "correct": "0.10498", "note": "used '127' (2015) for '$ 135' (2014)"}
+{"id": "e4b0b8cd805a", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "e575d59128c1", "truth": "false", "mistake": "wrong_year", "correct": "0.19249", "note": "used '31434' (2018) for '47733' (2017)"}
+{"id": "e654a3605e2d", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "e6c4df9d3ff5", "truth": "false", "mistake": "wrong_row", "correct": "0.24017", "note": "used '1.16' (fourth quarter) for '$ 4.58' (total)"}
+{"id": "e6f59e7acfb2", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "e713d31cdb21", "truth": "false", "mistake": "wrong_year", "correct": "-0.29898", "note": "used '$ 891' (2014) for '$ 1271' (2013)"}
+{"id": "e767b4727d62", "truth": "false", "mistake": "wrong_row", "correct": "0.0611", "note": "used '33.8' (retail electric price) for '$ 1520.5' (2016 net revenue)"}
+{"id": "e7a1c8372954", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "e7ac679cb26c", "truth": "false", "mistake": "wrong_year", "correct": "0.2", "note": "used '27.9% ( 27.9 % )' (2002) for '27.5% ( 27.5 % )' (2003)"}
+{"id": "e8010d513378", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "e840a71fe49b", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "eabc29607622", "truth": "false", "mistake": "wrong_column", "correct": "30", "note": "used '0.09' (2016 dividend) for '27.09' (2016 low)"}
+{"id": "eb554553c0b7", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "eb82aa71d050", "truth": "false", "mistake": "wrong_year", "correct": "0.10745", "note": "used '$ 7385' (2014) for '$ 6823' (2013)"}
+{"id": "ebafccdf3659", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "ebda2bf4c9b9", "truth": "false", "mistake": "wrong_column", "correct": "30.44323", "note": "used '$ 364' (december 31 2013 liabilityfairvalue ( b )) for '$ 1189' (december 31 2013 assetfairvalue ( a ))"}
+{"id": "ec479f4e116c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "ec7ff276a1c7", "truth": "false", "mistake": "wrong_row", "correct": "0.69555", "note": "used '1655' (debt securities and loans) for '5436' (total net revenues)"}
+{"id": "ecaffc153ab8", "truth": "false", "mistake": "wrong_row", "correct": "1.10015", "note": "used '$ 102.30' (jpmorgan chase) for '123.36' (kbw bank index)"}
+{"id": "ed49629f3b69", "truth": "false", "mistake": "wrong_column", "correct": "345", "note": "used '$ -11 ( 11 )' (unamortized discount) for '$ 4939' (carrying value)"}
+{"id": "ee8ae2038af5", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "ef2a197c98fd", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "efb838366f33", "truth": "false", "mistake": "wrong_year", "correct": "6.88702", "note": "used '44.6' (2012) for '65.5' (2013)"}
+{"id": "efdd493c3604", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "f027d722e01f", "truth": "false", "mistake": "wrong_row", "correct": "0.66176", "note": "used '-154 ( 154 )' (expected return on plan assets) for '90' (interest cost)"}
+{"id": "f02a87acb5f4", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "f0e0907cf504", "truth": "false", "mistake": "wrong_row", "correct": "-10.5", "note": "used '$ 65.7' (balance at beginning of year) for '27.3' (additions charged to expense)"}
+{"id": "f1d89fdc3657", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "f22639bf293a", "truth": "false", "mistake": "wrong_row", "correct": "0.25736", "note": "used '542' (brazil sbu) for '2710' (andes sbu)"}
+{"id": "f23f7bad21cb", "truth": "false", "mistake": "wrong_row", "correct": "14759301.12", "note": "used '$ 29.03' (rsus at december 31 2008) for '$ 9.32' (granted)"}
+{"id": "f2954bb83a65", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "f29d2992b80c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "f4626a647692", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "f48165df0f71", "truth": "false", "mistake": "wrong_row", "correct": "-31.86", "note": "used '109.88' (s&p 400 information technology) for '110.78' (nasdaq composite)"}
+{"id": "f5be0e6462be", "truth": "false", "mistake": "wrong_year", "correct": "-10.73", "note": "used '110.41' (december 31 2012) for '89.27' (december 31 2011)"}
+{"id": "f75c9bf98b87", "truth": "false", "mistake": "wrong_row", "correct": "0.09457", "note": "used '$ 3276' (agricultural) for '2077' (automotive)"}
+{"id": "f96938f8ecde", "truth": "false", "mistake": "wrong_row", "correct": "-0.37533", "note": "used '$ 6501' (aggregate unpaid principal balance in excess of fair value) for '$ 16254' (carrying amount reported on the consolidated balance sheet)"}
+{"id": "f9bc5c09b118", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "fa2cef514496", "truth": "false", "mistake": "wrong_column", "correct": "0.10664", "note": "used '$ 3338.4' (payments due by fiscal year 2021 -22) for '$ 1396.3' (payments due by fiscal year 2020)"}
+{"id": "fa38c39aea7b", "truth": "false", "mistake": "wrong_row", "correct": "995365", "note": "used '6399000' (2013) for '6535365' (2014)"}
+{"id": "fadc4304cd95", "truth": "false", "mistake": "wrong_column", "correct": "0.81703", "note": "used '$ 524' (commitment expiration by period 1-3 years ( a )) for '$ 2505' (commitment expiration by period less than 1 year ( a ))"}
+{"id": "fb2e76b02a12", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "fba64af3d4f8", "truth": "false", "mistake": "wrong_row", "correct": "-1", "note": "used '34' (a/a) for '2' (bbb/baa)"}
+{"id": "fc2dd2271060", "truth": "false", "mistake": "wrong_row", "correct": "-73", "note": "used '-325 ( 325 )' (equity in net income ( losses ) of investees net) for '81' (investment income ( loss ) net)"}
+{"id": "fccbb56b1629", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "fd2f2dc37870", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "fdf33adc0dc5", "truth": "false", "mistake": "wrong_row", "correct": "28434", "note": "used '47733' (htm investment securities ( period-end )) for '200247' (afs investment securities ( period-end ))"}
+{"id": "fdf8f91f0c34", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "fe01b6e8497c", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "fe99689113f7", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "fec0c5e013c7", "truth": "false", "mistake": "wrong_row", "correct": "0.07032", "note": "used '640' (other) for '$ 3303' (total accounts payable and othercurrent liabilities)"}
+{"id": "fed660f21017", "truth": "false", "mistake": "wrong_row", "correct": "2057", "note": "used '1290' (extensions discoveries and improved recovery less related costs) for '1251' (development costs incurred during the period)"}
+{"id": "ff3c67e01fe3", "truth": "true", "mistake": null, "correct": "", "note": ""}
+{"id": "fff4c04919a9", "truth": "false", "mistake": "wrong_row", "correct": "0.17091", "note": "used '1' (guarantees) for '$ 524' (total commitments)"}

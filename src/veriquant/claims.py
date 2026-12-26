@@ -345,6 +345,79 @@ def _order(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+# --- checking the labels by hand ----------------------------------------------
+
+SHEET_INTRO = """\
+# Claims to check by hand
+
+Decide for each claim whether the report supports it: true, false or unclear.
+
+- Use only the table and the report text below the claim.
+- A claim about a percentage may be written as a fraction (0.054) or in percent (5.4).
+  Both count as the same number.
+- Numbers are rounded to at most five decimal places.
+- FinQA writes a missing cell as 2013 or 2014, where the report has a dash.
+"""
+
+
+def pick_for_hand_check(
+    claims: Iterable[Claim], labels: Iterable[Label], each: int = 25
+) -> list[Claim]:
+    """Pick `each` true and `each` false claims in hash order, never two about one question.
+
+    Two answers to the same question would tell the judge that at least one is wrong.
+    """
+    truths = {label.id: label.truth for label in labels}
+    left = {Truth.TRUE: each, Truth.FALSE: each}
+    questions: set[str] = set()
+    picked = []
+    for claim in sorted(claims, key=lambda claim: _order(f"hand-check:{claim.id}")):
+        truth = truths[claim.id]
+        if left.get(truth, 0) and claim.source not in questions:
+            left[truth] -= 1
+            questions.add(claim.source)
+            picked.append(claim)
+    if any(left.values()):
+        raise ValueError(f"not enough claims to pick {each} true and {each} false ones")
+    return picked
+
+
+def sheet(claims: Sequence[Claim], examples: Iterable[Example]) -> tuple[str, list[dict[str, Any]]]:
+    """Lay the claims out for a judge, as Markdown and as data. Takes no labels on purpose."""
+    by_id = {example.id: example for example in examples}
+    parts = [SHEET_INTRO]
+    items = []
+    for number, claim in enumerate(claims, 1):
+        example = by_id[claim.source]
+        text = [line for line in (*example.pre_text, *example.post_text) if line.strip()]
+        width = max((len(row) for row in example.table), default=0)
+        rows = [
+            f"| {' | '.join(cell.replace('|', '/') for cell in row)} |" + " |" * (width - len(row))
+            for row in example.table
+        ]
+        rows.insert(1, "|" + "---|" * width)
+        parts.append(
+            f"## {number}. {claim.id}\n\n"
+            f"**Question:** {claim.measure}\n\n"
+            f"**Claimed answer:** {claim.value}\n\n"
+            + "\n".join(rows)
+            + "\n\n<details><summary>Report text</summary>\n\n"
+            + "\n".join(text)
+            + "\n\n</details>\n"
+        )
+        items.append(
+            {
+                "number": number,
+                "id": claim.id,
+                "question": claim.measure,
+                "claimed_answer": claim.value,
+                "table": example.table,
+                "text": text,
+            }
+        )
+    return "\n".join(parts), items
+
+
 # --- files --------------------------------------------------------------------
 
 
