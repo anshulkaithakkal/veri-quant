@@ -1,0 +1,51 @@
+memo.md checked against income.csv
+2 wrong, 2 can't prove, 3 proven. 4 numbers not checked.
+
+WRONG (2): fix these
+
+1. Line 4: "Operating income was $47.4 million"
+   Source gives: $52.6 million
+   Cell:         income > Operating income > 2024 = 52.6 (USD in millions)
+   Likely cause: 47.4 is the 2023 figure for Operating income.
+
+2. Line 4: "net income fell 9.8%"
+   Source gives: a rise of 9.8%
+   Cells:        income > Net income > 2024 = 37.1
+                 income > Net income > 2023 = 33.8
+   Calculation:  (37.1 - 33.8) / 33.8 = 9.76%
+   Likely cause: the size is right, the direction is not.
+
+CAN'T PROVE (2): check these by hand
+
+3. Line 5: "Adjusted EBITDA was $68.0 million"
+   Why:  no row in income is called Adjusted EBITDA.
+   Next: add the table that shows it with --source.
+
+4. Line 5: "operating income was about 13% of revenue"
+   Why:          the source gives 12.2%. Whether that is "about 13%" is your call.
+   Cells:        income > Operating income > 2024 = 52.6
+                 income > Revenue > 2024 = 431.0
+   Calculation:  52.6 / 431.0 = 12.20%
+
+PROVEN (3)
+
+5. Line 3: "Revenue rose 4.5%"
+   Cells:        income > Revenue > 2024 = 431.0
+                 income > Revenue > 2023 = 412.6
+   Calculation:  (431.0 - 412.6) / 412.6 = 4.46%
+
+6. Line 3: "to $431.0 million in 2024"
+   Cell:         income > Revenue > 2024 = 431.0 (USD in millions)
+
+7. Line 3: "Gross margin was 40.0%"
+   Cells:        income > Gross profit > 2024 = 172.4
+                 income > Revenue > 2024 = 431.0
+   Calculation:  172.4 / 431.0 = 40.00%
+
+NOT CHECKED (4)
+   Line 6: "$450 million" is a forecast.
+   Lines 1, 3, 6: 2024, 2024 and 2025 are dates.
+
+Proven means the memo matches the source file. It does not mean the source is right.
+An AI model picked these cells and can pick the wrong one. Compare the cells for any number that matters.
+2 wrong, 2 can't prove, 3 proven. 4 numbers not checked. Cost: $0.00 (sample, saved replies).

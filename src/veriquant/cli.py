@@ -2,16 +2,22 @@
 
 import argparse
 import csv
+import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
+from typing import Any
 
 import anthropic
 
-from veriquant import baseline, claims, data, evaluate
+from veriquant import baseline, check, claims, data, evaluate, report
 from veriquant.generate import generate
-from veriquant.llm import EFFORT, LLM, MODEL
+from veriquant.library import TEXT_TYPES, Library, sources_from
+from veriquant.llm import CACHE_DIR, EFFORT, LLM, MODEL
+from veriquant.source import decode
+from veriquant.units import SCALES
 from veriquant.verify import cross_check, verify
 
 
@@ -74,6 +80,107 @@ def _ask(args: argparse.Namespace) -> int:
         return 0
     print(f"no answer: {verdict.reason} {verdict.detail}".rstrip())
     return 3
+
+
+SAMPLE = Path(__file__).parent / "sample"
+
+
+def _check(args: argparse.Namespace) -> int:
+    memo_path, sources, replies = args.memo, args.source, args.reply
+    if args.example:
+        if memo_path or sources or replies or args.save_request:
+            args.usage_error("--example uses its own files, so give no others")
+        memo_path, sources = SAMPLE / "memo.md", [str(SAMPLE / "income.csv")]
+        replies = [SAMPLE / "reply.json"]
+        print(f"sample files: {memo_path} and {sources[0]}", file=sys.stderr)
+    elif not memo_path or not sources:
+        args.usage_error("give a memo and at least one --source, or use --example")
+    if memo_path.suffix.lower() not in TEXT_TYPES:
+        raise ValueError(f"{memo_path}: a memo must be one of {', '.join(TEXT_TYPES)}")
+    memo_bytes = memo_path.read_bytes()
+    memo = decode(memo_bytes, memo_path)
+    library = sources_from(sources, args.units)
+
+    offline = replies or args.save_request
+    llm = LLM(
+        args.model,
+        args.effort,
+        None if args.no_cache else CACHE_DIR,
+        max_cost=None if offline else args.max_cost,
+    )
+    if args.save_request:
+        return _save_request(args.save_request, memo, library, llm)
+    if replies:
+        answers = check.answers_from([part for path in replies for part in _replies(path)], memo)
+        cost = "Cost: $0.00 (" + (
+            "sample, saved replies)." if args.example else "reply from a file)."
+        )
+        model = "from a file"
+    else:
+        answers = _ask_model(memo, memo_path, library, llm)
+        cost = f"Cost: ${llm.new_cost:.4f}."
+        model = llm.model
+    done = check.judge(memo, library, answers)
+    for notice in done.notices:
+        print(f"note: {notice}", file=sys.stderr)
+
+    if args.json:
+        digest = hashlib.sha256(memo_bytes).hexdigest()
+        result = report.as_json(done, str(memo_path), digest, model, llm.new_cost or 0.0)
+        output = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+    else:
+        output = report.text(done, memo_path.name, cost)
+    # Windows would otherwise use an old code page when the output goes to a file.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(output, end="")
+    return report.exit_code(done)
+
+
+def _ask_model(memo: str, path: Path, library: Library, llm: LLM) -> check.Answers:
+    if check.requests(memo, library, llm):
+        files = ", ".join([path.name, *(Path(source.path).name for source in library.sources)])
+        print(
+            f"Sending {files} to the Claude API. "
+            "Do not use confidential files you are not allowed to share.",
+            file=sys.stderr,
+        )
+    return check.ask(memo, library, llm)
+
+
+def _save_request(path: Path, memo: str, library: Library, llm: LLM) -> int:
+    """Write the body of the API call, or a list of them if the memo needs several."""
+    requests = check.requests(memo, library, llm)
+    if not requests:
+        raise ValueError("the memo has no numbers to check, so there is no request")
+    body = requests[0] if len(requests) == 1 else requests
+    text = json.dumps(body, indent=2, ensure_ascii=False) + "\n"
+    path.write_text(text, encoding="utf-8", newline="\n")
+    calls = "1 request" if len(requests) == 1 else f"{len(requests)} requests"
+    print(f"wrote {calls} to {path}. Nothing was sent.", file=sys.stderr)
+    return 0
+
+
+def _replies(path: Path) -> list[object]:
+    """The replies in a file: one or a list, as JSON, in a code fence or as the API sends it."""
+    text = decode(path.read_bytes(), path).strip()
+    if fenced := re.fullmatch(r"```(?:json)?\s*\n(.*)\n```", text, re.S):
+        text = fenced[1]
+    try:
+        data = json.loads(text)
+        items = data if isinstance(data, list) else [data]
+        return [json.loads(_api_text(item)) if _is_api_reply(item) else item for item in items]
+    except (json.JSONDecodeError, RecursionError) as error:
+        raise ValueError(f"{path} is not valid JSON: {error}") from error
+
+
+def _is_api_reply(item: object) -> bool:
+    return isinstance(item, dict) and isinstance(item.get("content"), list)
+
+
+def _api_text(item: dict[str, Any]) -> str:
+    blocks = [block for block in item["content"] if isinstance(block, dict)]
+    return "".join(str(block.get("text", "")) for block in blocks if block.get("type") == "text")
 
 
 def _eval(args: argparse.Namespace) -> int:
@@ -219,6 +326,13 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _dollars(text: str) -> float:
+    value = float(text)
+    if not 0 < value < 1000:
+        raise ValueError(text)  # argparse turns this into a message; also refuses "nan"
+    return value
+
+
 def _add_model_options(command: argparse.ArgumentParser) -> None:
     command.add_argument("--model", default=MODEL, help="default: %(default)s")
     command.add_argument("--effort", default=EFFORT, help="default: %(default)s")
@@ -243,6 +357,43 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _add_model_options(command)
     command.set_defaults(run=_ask)
+
+    command = commands.add_parser(
+        "check",
+        help="check every number in a memo against its sources",
+        description="Check every number in a memo against its sources. The memo and the sources "
+        "are sent to the Claude API under your key. Replies are saved in ~/.veriquant/cache.",
+        epilog="exit codes: 0 every number is proven, 1 the check did not finish, 2 bad arguments, "
+        "3 nothing is wrong but something is not proven, 4 at least one number is wrong",
+    )
+    command.add_argument("memo", nargs="?", type=Path, help="the memo, a .md or .txt file")
+    command.add_argument(
+        "--source",
+        action="append",
+        default=[],
+        metavar="[NAME=]FILE",
+        help="a .csv table, or a .txt or .md file; repeat it for each source",
+    )
+    command.add_argument("--units", choices=list(SCALES)[:4], help="for tables that state no unit")
+    command.add_argument("--json", action="store_true", help="print JSON instead of a report")
+    command.add_argument("--example", action="store_true", help="check a sample; needs no key")
+    command.add_argument(
+        "--max-cost", type=_dollars, default=0.50, metavar="USD", help="default: %(default)s"
+    )
+    command.add_argument("--no-cache", action="store_true", help="do not save or reuse replies")
+    files = command.add_mutually_exclusive_group()
+    files.add_argument(
+        "--save-request", type=Path, metavar="FILE", help="write the request to a file and stop"
+    )
+    files.add_argument(
+        "--reply",
+        type=Path,
+        action="append",
+        metavar="FILE",
+        help="read the model's reply from a file instead of calling the API; may be repeated",
+    )
+    _add_model_options(command)
+    command.set_defaults(run=_check, usage_error=command.error)
 
     command = commands.add_parser("eval", help="run and score the benchmark (calls the API)")
     command.add_argument("--split", choices=data.SPLITS, default="test")
