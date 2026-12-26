@@ -32,6 +32,7 @@ class NotChecked(StrEnum):
     NUMBERING = "numbering"
     REFERENCE = "reference"
     LINK = "link"
+    CONSTANT = "constant"  # the 1 and the 3 in "divided by 3, minus 1"
 
 
 class Hedge(StrEnum):
@@ -74,6 +75,8 @@ class MemoNumber:
     end: int = 0
     lead: str = ""  # the memo just before it: the nearest year, and what "it" refers to
     after: str = ""  # the rest of its sentence
+    formula: str = ""  # for a figure inside a written calculation: the words next to it
+    in_working: bool = False  # it is in a table column that says how a figure was worked out
     is_level: bool = False  # "rose to $5 million" gives where it ended, not by how much it rose
 
 
@@ -136,6 +139,7 @@ _REFERENCES = [
         r"|FAS|ISO|Topic|Rule|Regulation|Form|Level|Tier|Phase|Basel|Scope|Article|Stage|Series"
         rf"|Type|Version)\s+\d[\d-]*[A-Za-z]?\b{_NOT_A_UNIT}"
     ),
+    re.compile(r"(?<![\w$\u20ac\u00a3\u00a5.,])3M\b(?!\s+(?:shares|units|people|customers))"),
     re.compile(r"\b(?:10-?[KQ]|8-K|20-F|6-K|S-[1-4]|401\(k\)|401k|G7|G20|24/7|[45]G|[23]D)(?!\w)"),
     re.compile(
         rf"\b(?!(?:{CURRENCY})\d)(?:[A-Z]{{2,}}-\d+|[A-Za-z]+\d+[A-Za-z]?)(?:-\d+)?\b{_NOT_A_UNIT}"
@@ -217,24 +221,72 @@ _FRACTIONS = "\u00bc\u00bd\u00be\u2150-\u215e"
 _DIGITS = rf"(?:[\d{_FRACTIONS}](?:[\d.,'\u2019{_FRACTIONS}]*[\d{_FRACTIONS}])?|(?<![\w.])\.\d+)"
 _UNIT = (
     r"(?P<scale>(?:\s{0,4}|-)(?:thousand|million|billion|trillion|mln|bln)\b"
-    r"|(?:k|mn|mm|m|bn|b|tn)(?![\w'])|(?<=\d)\s(?:mn|mm|m|bn)(?![\w']))?"
+    r"|(?:[kK]|[mM][nN]|MM|mm|[mM]|[bB][nN]|[bB]|tn|TN)(?![\w'])"
+    r"|(?<=\d)\s(?:[mM][nN]|MM|mm|[mM]|[bB][nN])(?![\w']))?"
     r"(?P<measure>\s?%[\s-]?(?:points?|pts?)\b|[\s-]?percentage[\s-]points?\b|\s{0,4}%"
     r"|[\s-]?per\s?cent\b|[\s-]?pct\b|\s?ppts?\b|\s?pp\b|\s?pts?\b|[\s-]basis[\s-]points?\b"
     r"|\s?bps?\b|\spoints?\b|x\b|\s?times\b|\scents?\b|\s?\u00a2)?"
 )
-_AMOUNT = re.compile(
+_AMOUNT_START = (
     rf"(?P<open>\()?(?P<sign>(?<![\w)])[-+\u2013\u2014\u00b1])?(?P<money>(?:{CURRENCY})\s?)?"
     rf"(?P<open2>\()?(?P<sign2>(?<![\w)])[-+])?"
     rf"(?P<number>\d{{1,3}}(?:\s\d{{3}})+(?![\d.,]*\d)|{_DIGITS})"
-    # "430-450", "4/5", "3:1", "2-for-1": more than one number, so not one amount.
+)
+# "430-450", "4/5", "3:1", "2-for-1": more than one number, so not one amount.
+_MORE = (
     rf"(?P<more>(?:{_UNIT.replace('?P<scale>', '?:').replace('?P<measure>', '?:')}"
     rf"\s?[-\u2013\u2014]\s?|\s?[/:]\s?|-for-|\s\d+/)(?:(?:{CURRENCY})\s?)?{_DIGITS})*"
+)
+_AMOUNT_END = (
     # "$(94) million"
-    r"(?P<early>\)(?=\s?(?:%|(?:thousand|million|billion|trillion|mln|bln|[mb]n|mm|[kmb])\b)))?"
+    r"(?P<early>\)(?=\s?(?:%|(?:thousand|million|billion|trillion|mln|bln|[mMbB][nN]|mm|MM"
+    r"|[kmbKMB])\b)))?"
     rf"{_UNIT}"
     rf"(?P<money2>\s?(?:{CURRENCY}|dollars\b|euros\b|pounds\b)(?!\s?\.?\d))?(?P<close>\))?(?P<plus>\+)?"
     r"(?P<odd>[A-Za-z]\w*)?"
 )
+_AMOUNT = re.compile(_AMOUNT_START + _MORE + _AMOUNT_END)
+_TERM = re.compile(_AMOUNT_START + _AMOUNT_END)  # one figure of a formula
+_THOUSANDS_AS_M = re.compile(r"\dMM\b")
+
+# --- written calculations -----------------------------------------------------
+
+_WORKING_COLUMN = re.compile(
+    r"\b(?:how|deriv\w*|calculat\w*|comput\w*|formula|workings?|worked|math|arithmetic)\b", re.I
+)
+_PERIOD_COLUMN = re.compile(r"\b(?:periods?|years?|dates?|fiscal|quarters?|as of|when)\b", re.I)
+_ONLY_YEARS = re.compile(rf"\W*(?:FY\s*)?{_YEAR}(?:[^\d]+{_YEAR})*\W*")
+_POWER = r"(?:\^|\bto the power(?:\s+of)?\b|\braised to(?:\s+the)?\b)\s*\(?\s*"
+_CONSTANTS = [
+    re.compile(rf"{_POWER}(\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?)"),
+    re.compile(rf"\b(?:minus|less|plus)\s+(1){_NOT_A_UNIT}(?=\s*(?:[),;.=]|$))", re.I),
+    re.compile(rf"\)\s*[-\u2013+]\s*(1){_NOT_A_UNIT}"),
+    re.compile(
+        rf"\b(?:divided|multiplied)\s+by\s+(\d{{1,3}}){_NOT_A_UNIT}(?=\s*(?:[),;.=]|$))", re.I
+    ),
+    re.compile(rf"\)\s*[/\u00f7]\s*(\d{{1,3}}){_NOT_A_UNIT}(?!\s*[/\u00f7])"),  # an average
+    re.compile(rf"[/\u00f7]\s*(360|365|366){_NOT_A_UNIT}"),
+    re.compile(rf"(?:[\u00d7]|\bx|\btimes)\s+(100|360|365|366)(?:{_NOT_A_UNIT}|(?=\s?%))"),
+]
+_OPERATOR = (
+    r"(?:[-+\u2013\u00d7\u00f7/^=\u2248]|x(?=\s)"
+    r"|(?:minus|plus|times|divided by|multiplied by|to the power(?: of)?)\b)"
+)
+_OPERAND = (
+    rf"(?>(?:{CURRENCY})?\s?{_DIGITS}(?:\s?(?:%|(?:million|billion|thousand|[kmbKMB][nN]?)\b))?)"
+)
+_FORMULA = re.compile(
+    rf"(?:(?<![\w)%])[-+])?\(*{_OPERAND}\)*(?>\s*{_OPERATOR}\s*\(*{_OPERAND}\)*)+"
+)
+_SURE = re.compile(
+    r"[=\u2248^\u00d7\u00f7]|\b(?:divided|multiplied) by\b|to the power|\)\s*[-+/]|[-+/]\s*\("
+    r"|[\d)%A-Za-z]\s+\+\s"
+)
+_LARGE_SHARE = re.compile(
+    r"\d(?:[.,]\d+|\d\d)\)?\s*/|/\s*\(?(?:[$\u20ac\u00a3\u00a5]\s?)?(?:\d+[.,]\d|\d{3})"
+)
+
+
 _PER_SHARE = re.compile(
     r"\s*(?:per|a|/)\s?(?:(?:fully|diluted|basic|common|ordinary)\s)*(?:share|unit)\b", re.I
 )
@@ -445,11 +497,12 @@ class _Span:
     end: int
     skip: NotChecked | None = None
     match: re.Match[str] | None = None
+    in_formula: bool = False
 
 
 def _read_block(text: str, block: _Block) -> list[MemoNumber]:
     words = text[block.start : block.end].replace("\n", " ")
-    spans = _spans(words, block.kind)
+    spans = _spans(words, block)
     amounts = [span for span in spans if span.skip is None]
     numbers = []
     for span in spans:
@@ -465,6 +518,8 @@ def _read_block(text: str, block: _Block) -> list[MemoNumber]:
             start=block.start + span.start,
             end=block.start + span.end,
             labels=block.labels,
+            formula="yes" if span.in_formula else "",
+            in_working=span.in_formula and block.kind == "cell",
         )
         if span.skip is None:
             number = _read_amount(number, words, span, block, amounts)
@@ -477,8 +532,9 @@ def _read_block(text: str, block: _Block) -> list[MemoNumber]:
     return finished
 
 
-def _spans(words: str, kind: str) -> list[_Span]:
+def _spans(words: str, block: _Block) -> list[_Span]:
     """Split a block into found numbers, first match first served, in reading order."""
+    kind = block.kind
     spans: list[_Span] = []
     taken = bytearray(len(words))
 
@@ -504,13 +560,26 @@ def _spans(words: str, kind: str) -> list[_Span]:
         take(pattern, NotChecked.REFERENCE)
     for pattern in _IN_WORDS:
         take(pattern, NotChecked.IN_WORDS)
-    if kind != "cell":  # a table cell holds a figure, even if it is 2024
+    for pattern in _CONSTANTS:
+        for match in pattern.finditer(words):
+            add(*match.span(1), NotChecked.CONSTANT)
+    # A table cell holds a figure, even if it is 2024, unless its column is for periods.
+    is_period = kind == "cell" and _PERIOD_COLUMN.search(block.labels[1]) is not None
+    whole = kind == "cell" and _WORKING_COLUMN.search(block.labels[1]) is not None
+    if kind != "cell" or whole or (is_period and _ONLY_YEARS.fullmatch(words)):
         for match in _BARE_YEAR.finditer(words):
             if not _AMOUNT_BEFORE_YEAR.search(_before(words, match.start())):
                 add(*match.span(), NotChecked.DATE)
     take(_ORDINAL, NotChecked.NUMBERING)
 
+    gaps = []
     for start, end in _gaps(words, spans):
+        formulas = [(start, end)] if whole else _formulas(words, start, end)
+        for first, last in formulas:
+            spans += _terms(words, first, last)
+        edges = [start, *(edge for formula in formulas for edge in formula), end]
+        gaps += list(zip(edges[::2], edges[1::2], strict=True))
+    for start, end in gaps:
         # Cut at the end, so that an amount cannot run into a date, but let it see what is
         # in front: "5" in "Q3-5" is not a negative number.
         for match in _AMOUNT.finditer(words, start, end):
@@ -520,6 +589,41 @@ def _spans(words: str, kind: str) -> list[_Span]:
             first = match.end("open") if opened else match.start()
             spans.append(_Span(first, match.start("close") if closed else match.end(), None, match))
     return sorted(_join_ranges(spans, words), key=lambda span: span.start)
+
+
+def _formulas(words: str, start: int, end: int) -> list[tuple[int, int]]:
+    """Where a calculation is written out: "(5,692 - 5,120) / 5,120 = 11.2%".
+
+    "10-15%", "4/5" and "$430-$450 million" are not enough to be one.
+    """
+    found = []
+    for match in _FORMULA.finditer(words, start, end):
+        if _SURE.search(match[0]) or _LARGE_SHARE.search(match[0]):
+            last = match.end()
+            if equals := match[0].rfind("=") + 1:
+                last = match.start() + equals  # what follows is an ordinary figure
+            found.append((match.start(), last))
+    return found
+
+
+def _terms(words: str, start: int, end: int) -> list[_Span]:
+    """The figures of a formula, one by one."""
+    # An operator must not be read as a sign, a range or a space between thousands.
+    hidden = re.sub(
+        rf"(?<=[\w)%])(\s*)({_OPERATOR})(?=\s*[\d(.]|\s*(?:{CURRENCY}))",
+        lambda match: match[1] + "|" * len(match[2]),
+        words[start:end],
+    )
+    # Lines up with `words` again. What stands before the formula is not looked at.
+    hidden = " " * start + hidden
+    spans = []
+    for match in _TERM.finditer(hidden, start, end):
+        closed = match["close"] and not (match["open"] or match["open2"])
+        opened = match.start("open") >= 0 and match["early"] is None and not match["close"]
+        first = match.end("open") if opened else match.start()
+        last = match.start("close") if closed else match.end()
+        spans.append(_Span(first, last, None, match, in_formula=True))
+    return spans
 
 
 _NEAR = 200  # how far around a number to look for the words that belong to it
@@ -566,31 +670,39 @@ def _read_amount(
     number: MemoNumber, words: str, span: _Span, block: _Block, amounts: list[_Span]
 ) -> MemoNumber:
     before, after = _before(words, span.start), words[span.end : span.end + _NEAR]
-    hedge = _hedge(before, after, span.match)
-    number = replace(number, hedge=hedge, direction=_direction(before, after, span, amounts))
+    if span.in_formula:
+        hedge = None  # "rose (5,692 - 5,120) / 5,120": none of the three rose
+    else:
+        hedge = _hedge(before, after, span.match)
+        number = replace(number, direction=_direction(before, after, span, amounts))
+    number = replace(number, hedge=hedge)
     if hedge is Hedge.AT_MOST and _UP_TO.search(before):
         number = replace(number, hedge=None)
     if _LEVEL.search(before):
         number = replace(number, direction=None, is_level=True)
 
     match = span.match
-    if match is None or match["more"]:
+    if match is None or match.groupdict().get("more"):
         return replace(number, problem="it is a range or more than one number")
     # Part of something longer, such as "4.5.1", is not a number of its own.
     glued = re.search(r"\d[.,]?\Z", before) or re.match(r"[.,]?\d", after)
+    if match["scale"] == "M" and _THOUSANDS_AS_M.search(words):
+        return replace(number, problem="M may mean thousand here, because MM is used as well")
     if glued or match["odd"] or not re.fullmatch(NUMBER, match["number"], re.ASCII):
         return replace(number, problem="its format is unclear")
 
     value = Decimal(match["number"].replace(",", ""))
     decimals = len(match["number"].partition(".")[2])
-    unit, shift = _amount_unit(match, after, block)
+    # In a formula, the row "Revenue growth, %" names the result and not the inputs.
+    unit, shift = _amount_unit(match, after, () if span.in_formula else block.labels)
     signs = [match[name] for name in ("sign", "sign2") if match[name]]
     brackets = bool(match["open"] or match["open2"]) and bool(match["early"] or match["close"])
     if len(signs) + brackets > 1 or "\u00b1" in signs:
         return replace(number, problem="its sign is unclear")
     # In a table, and after "$", brackets mean a negative number. In a sentence they may be
     # an aside: "Revenue rose (4.5%)". A long dash may be a minus or just a dash.
-    alone = block.kind == "cell" or bool(match["open2"])
+    in_cell = block.kind == "cell" and not span.in_formula
+    alone = in_cell or bool(match["open2"])
     if (brackets and alone) or "-" in signs:
         value = -value
     unclear = (brackets and not alone) or bool({"\u2013", "\u2014"} & set(signs))
@@ -603,7 +715,7 @@ def _read_amount(
     )
 
 
-def _amount_unit(match: re.Match[str], after: str, block: _Block) -> tuple[Unit, int]:
+def _amount_unit(match: re.Match[str], after: str, labels: tuple[str, ...]) -> tuple[Unit, int]:
     """The unit of an amount, and by how many places to shift it (cents, basis points)."""
     measure = re.sub(r"[\s-]", "", (match["measure"] or "").lower())
     scale_word = re.sub(r"[\s-]", "", (match["scale"] or "").lower())
@@ -626,8 +738,8 @@ def _amount_unit(match: re.Match[str], after: str, block: _Block) -> tuple[Unit,
     if kind is Kind.PER_SHARE:
         return Unit(kind, currency, scale or 1), shift
 
-    if block.kind == "cell":
-        row, heading, corner = block.labels
+    if labels:
+        row, heading, corner = labels
         kinds = [found for label in (heading, row) if (found := kind_in(label))]
         if kinds and not currency and kinds[0] is not Kind.COUNT:
             return Unit(kinds[0], None, 1), shift
@@ -742,19 +854,32 @@ def _add_context(
     offset = block.start
     sentence = " ".join(words[start:end].split())
     claim = _snippet(number, inside, words, start, end, offset)
+    near = ""
+    if number.formula:
+        near = _between_operators(words, number.start - offset, number.end - offset)
     if block.kind == "cell":
         row, heading, corner = block.labels
         name = ", ".join(label for label in (row, heading) if label)
-        claim = f"{name}: {sentence}" if name else sentence
+        whole = f"{name}: {sentence}" if name else sentence
         prefix = f"{corner}: " if corner else ""
-        sentence = f"{prefix}{claim}"
+        sentence = f"{prefix}{whole}"
+        # In a formula, the words next to a figure say which of several it is.
+        claim = f"{name}: {near}" if number.formula and name else whole
     return replace(
         number,
         sentence=sentence,
         claim=claim,
+        formula=near,
         after=" ".join(words[number.end - offset : end].split()) if block.kind != "cell" else "",
         may_be_forecast=_FORECAST.search(sentence) is not None,
     )
+
+
+def _between_operators(words: str, start: int, end: int) -> str:
+    """The words of a formula next to one figure: "9,402 assets" in "6,129 / 9,402 assets"."""
+    before = re.split(r"[-+/|()=^\u00d7\u00f7\u2013]|\d", _before(words, start))[-1]
+    after = re.split(r"[-+/|()=^\u00d7\u00f7\u2013]|\d", words[end : end + _NEAR])[0]
+    return " ".join(f"{before}{words[start:end]}{after}".split())
 
 
 _JOINING = re.compile(
@@ -792,7 +917,18 @@ _NEXT_BEGINS = re.compile(
 )
 
 
+# "$90 million at the start of 2011 to $71 million": the date belongs to the 90.
+_ITS_DATE = re.compile(
+    r"\s(?:at|in|for|during|as of|on)\s+(?:(?:the|fiscal|year|end|start|beginning|close|of|first"
+    r"|second|third|fourth|quarter|half|three|six|nine|months|ended)\s+){0,7}"
+    rf"(?:{_MONTH}\s+(?:{_DAY},?\s+)?)?{_YEAR}\b",
+    re.I,
+)
+
+
 def _tail(words: str, start: int, next_number: int) -> int:
     """The end of the words that follow one number and still belong to it."""
+    if dated := _ITS_DATE.match(words, start, next_number):
+        start = dated.end()
     cut = _NEXT_BEGINS.search(words, start, next_number)
     return cut.start() if cut else start

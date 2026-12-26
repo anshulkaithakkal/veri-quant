@@ -39,9 +39,15 @@ MARGIN_CHANGE = f"divide({G}.3, {R}.3), divide({G}.2, {R}.2), subtract(#0, #1)"
 @pytest.fixture(scope="module")
 def library(tmp_path_factory: pytest.TempPathFactory) -> Library:
     folder: Path = tmp_path_factory.mktemp("sources")
-    for name, text in (("income.csv", INCOME), ("notes.txt", NOTES), ("plain.csv", UNSTATED)):
+    files = {
+        "income.csv": INCOME,
+        "notes.txt": NOTES,
+        "plain.csv": UNSTATED,
+        "rates.csv": "Item,2024\nGross margin,0.40\n",
+    }
+    for name, text in files.items():
         (folder / name).write_text(text, encoding="utf-8")
-    return sources_from([str(folder / name) for name in ("income.csv", "notes.txt", "plain.csv")])
+    return sources_from([str(folder / name) for name in files])
 
 
 def number(text: str) -> MemoNumber:
@@ -94,6 +100,7 @@ def judge(text: str, calculation: str, library: Library) -> tuple[bool | None, s
         ("Operating income improved 11.0%.", change(OP)),
         ("Sales fell 5%.", "B1.1"),
         ("Margin was 40.0%.", "B1.2"),
+        ("Gross margin was 40.0%.", "C3.2"),
         ("Cash used was $94 million.", "B2.1"),
         ("Revenue rose 4.5%.", change("C1", 2, 1)),  # no unit needed for a ratio
     ],
@@ -141,7 +148,7 @@ def test_does_not_agree(text: str, calculation: str, code: str, library: Library
         ("Revenue was $431.0 million.", "C1.2", "unit_unknown"),
         ("Revenue was $431.0.", f"{R}.3", "unit_unknown"),
         ("Revenue was $431,000.", f"{R}.3", "unit_unknown"),
-        ("Gross margin was 40.0%.", "C3.2", "unit_unknown"),
+        ("Gross margin was 0.4%.", "D1.1", "unit_unknown"),  # or is 0.40 a fraction?
         ("Revenue was EUR 431.0 million.", f"{R}.3", "currency"),
         ("Revenue was 431.0%.", f"{R}.3", "not_comparable"),
         ("The tax rate was $22.5 million.", f"{T}.3", "not_comparable"),

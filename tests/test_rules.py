@@ -403,7 +403,6 @@ def test_the_period_is_in_its_own_clause(tmp_path: Path, memo: str, cell: str) -
     [
         "Revenue was $3,400 million in 2024.",
         "In 2024, revenue was $3,400 million.",
-        "In 2024 costs fell. Revenue was $3,400 million.",
         "# Results for 2024\n\nRevenue was $3,400 million.",
         "Revenue was $3,400 million and strong in 2024.",
         "In 2024, up from 2016, revenue was $3,400 million.",
@@ -411,6 +410,39 @@ def test_the_period_is_in_its_own_clause(tmp_path: Path, memo: str, cell: str) -
 )
 def test_last_years_figure_still_fails(tmp_path: Path, memo: str) -> None:
     result = judge_one(memo, make_library(tmp_path, page=YEARS), "A1.2")
+    assert outcome(result) == ("cant_prove", "wrong_period")
+
+
+@pytest.mark.parametrize(
+    "memo",
+    [
+        "In 2024 costs fell. Revenue was $3,400 million.",
+        "Costs, high in 2024, were stable, and revenue was $3,400 million.",
+    ],
+)
+def test_a_year_in_another_clause_is_only_a_note(tmp_path: Path, memo: str) -> None:
+    result = judge_one(memo, make_library(tmp_path, page=YEARS), "A1.2")
+    assert outcome(result) == PROVEN
+    wanted = "the nearest year in the memo is 2024, the source figure is for 2023."
+    assert result.note == wanted
+
+
+def test_each_end_of_a_move_has_its_own_date(tmp_path: Path) -> None:
+    table = "Loans at December 31 (USD in millions),2010,2012,2013\nLoans,90.0,85.0,71.0\n"
+    library = make_library(tmp_path, page=table)
+    memo = "Loans fell from $90.0 million at the start of 2011 to $71.0 million at the end of 2013."
+    done = judge_all(memo, library, "A1.1", "A1.3")
+    assert [outcome(result) for result in done.results] == [PROVEN, PROVEN]
+    done = judge_all(memo.replace("71.0", "85.0"), library, "A1.1", "A1.2")
+    assert outcome(done.results[0]) == ("cant_prove", "wrong_period")
+
+
+def test_a_year_that_ends_in_january(tmp_path: Path) -> None:
+    table = 'USD in millions,"January 31, 2008","January 31, 2010"\nLoans,90.0,85.0\n'
+    library = make_library(tmp_path, page=table)
+    memo = "Loans were ${} million at the end of 2007."
+    assert outcome(judge_one(memo.format("90.0"), library, "A1.1")) == PROVEN
+    result = judge_one(memo.format("85.0"), library, "A1.2")
     assert outcome(result) == ("cant_prove", "wrong_period")
 
 
@@ -510,3 +542,218 @@ def test_rounded_inputs_leave_the_last_digit_open(tmp_path: Path) -> None:
     share = {"calculation": "divide(A2.1, A1.1)"}
     result = judge_one("Fuel cost was 63.3% of revenue.", library, "A2.1", "A1.1", **share)
     assert outcome(result)[0] == "cant_prove"
+
+
+# --- written calculations in the memo ---------------------------------------------
+
+WORKED = """\
+| Metric | Value | Period | How derived |
+|---|---|---|---|
+| Revenue growth | {growth} | 2024 | ({new} - 3,400) / 3,400 |
+"""
+GROWTH = {"calculation": "subtract(A1.3, A1.2), divide(#0, A1.2)"}
+
+
+def judge_worked(library: Library, growth: str = "5.6%", new: str = "3,592") -> Check:
+    memo = WORKED.format(growth=growth, new=new)
+    evidence = [{"address": cell, "quote": ""} for cell in ("A1.3", "A1.2")]
+    numbers = read_memo(memo).checked
+    figures = [entry(numbers[0].id, growth, evidence=evidence, **GROWTH)]
+    cells = ("A1.3", "A1.2", "A1.2")
+    figures += [entry(n.id, n.text, c) for n, c in zip(numbers[1:], cells, strict=True)]
+    return judge(memo, library, answers_from([{"figures": figures}], memo))
+
+
+def test_figures_inside_a_calculation(tmp_path: Path) -> None:
+    library = make_library(tmp_path, page=YEARS)
+    done = judge_worked(library)
+    # Last year's figure belongs in there, although the period is 2024.
+    assert [outcome(result) for result in done.results] == [PROVEN] * 4
+    text = report.text(done, "memo.md", "")
+    assert "PROVEN (4, 3 of them inside the calculation of another number)" in text
+    assert text.count("\n1. ") == 1
+    assert "\n2. " not in text
+    assert "Its calculation uses 3,592, proven by page > Revenue > 2024 = 3592" in text
+
+
+def test_a_wrong_figure_inside_a_calculation_is_not_hidden(tmp_path: Path) -> None:
+    library = make_library(tmp_path, page=YEARS)
+    done = judge_worked(library, new="3,952")
+    found = {result.number.text: outcome(result)[0] for result in done.results}
+    assert found == {"5.6%": "proven", "3,952": "cant_prove", "3,400": "proven"}
+    assert '"Revenue growth, How derived: 3,952"' in report.text(done, "memo.md", "")
+    done = judge_worked(library, new="3,592,000")
+    assert done.results[0].number.text == "3,592,000"
+    assert done.results[0].status.value == "cant_prove"
+
+
+# --- growth per year ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("memo", "steps", "expected"),
+    [
+        (
+            "Revenue had a compound growth rate of 22.0% from 2016 to 2024.",
+            "growth_rate(A1.1, A1.3, 8)",
+            PROVEN,
+        ),
+        ("The eight-year CAGR of revenue was 22.0%.", "growth_rate(A1.1, A1.3, 8)", PROVEN),
+        (
+            "The five-year CAGR of revenue was 22.0%.",
+            "growth_rate(A1.1, A1.3, 8)",
+            ("cant_prove", "wrong_period_length"),
+        ),
+        # The model cannot choose the number of years to make a rate fit.
+        (
+            "Revenue had a CAGR of 48.8% from 2016 to 2024.",
+            "growth_rate(A1.1, A1.3, 4)",
+            ("cant_prove", "bad_calculation"),
+        ),
+        (
+            "Revenue had a CAGR of 390.0% from 2016 to 2024.",
+            "subtract(A1.3, A1.1), divide(#0, A1.1)",
+            ("cant_prove", "definition"),
+        ),
+        (
+            "Revenue rose 22.0% from 2016 to 2024.",
+            "growth_rate(A1.1, A1.3, 8)",
+            ("cant_prove", "definition"),
+        ),
+        (
+            "Revenue shrank at a CAGR of 22.0% from 2016 to 2024.",
+            "growth_rate(A1.3, A1.1, 8)",
+            ("cant_prove", "bad_calculation"),
+        ),
+    ],
+)
+def test_growth_per_year(
+    tmp_path: Path, memo: str, steps: str, expected: tuple[str, str | None]
+) -> None:
+    library = make_library(tmp_path, page=YEARS)
+    result = judge_one(memo, library, "A1.1", "A1.3", calculation=steps)
+    assert outcome(result) == expected, result.reason
+
+
+# --- background evidence -------------------------------------------------------------
+
+
+def test_a_heading_or_year_may_be_background(tmp_path: Path) -> None:
+    library = make_library(tmp_path, page=YEARS)
+    memo = "Revenue was $3,592 million in 2024."
+    for extra in ("A0.3", "A1.1"):
+        given = {"calculation": "A1.3"}
+        assert outcome(judge_one(memo, library, "A1.3", extra, **given)) == PROVEN
+    result = judge_one(memo, library, "A1.3", "Z1.1", calculation="A1.3")
+    assert outcome(result) == ("cant_prove", "bad_evidence")
+
+
+# --- more units and names -------------------------------------------------------------
+
+
+def test_a_price_in_a_table_without_a_unit(tmp_path: Path) -> None:
+    prices = "Closing share price,2023,2024\nHigh,96.50,101.25\n"
+    money = "USD in millions,2024\nCash,88.0\n"
+    library = make_library(tmp_path, a=prices, b=money)
+    result = judge_one("The share price closed at $101.25 in 2024.", library, "A1.2")
+    assert (outcome(result), result.assumes_unit) == (PROVEN, "")
+    result = judge_one("The share price closed at $101.25 million in 2024.", library, "A1.2")
+    assert result.assumes_unit == "USD millions"  # shown, never silent
+
+
+def test_equal_digits_without_any_unit(tmp_path: Path) -> None:
+    library = make_library(tmp_path, page=BARE)
+    result = judge_one("Net income came to 614 in 2024.", library, "A2.1")
+    assert outcome(result) == PROVEN
+    assert result.note == "neither the memo nor the source states a unit."
+
+
+def test_a_share_across_tables(tmp_path: Path) -> None:
+    library = make_library(tmp_path, a=",2024\nFuel cost,30.0\n", b=",2024\nTotal cost,120.0\n")
+    share = {"calculation": "divide(A1.1, B1.1)"}
+    memo = "Fuel cost was {} of total cost in 2024."
+    assert outcome(judge_one(memo.format("25%"), library, "A1.1", "B1.1", **share)) == PROVEN
+    # A wrong result may come from different units, so it is not called wrong.
+    given = {**share, "verdict": "contradicted"}
+    result = judge_one(memo.format("31%"), library, "A1.1", "B1.1", **given)
+    assert outcome(result) == ("cant_prove", "unit_unknown")
+
+
+def test_amount_times_price(tmp_path: Path) -> None:
+    table = "USD in millions,2024\nBarrels sold,2.0\nAverage price,60.5\nOther cost,3.0\n"
+    library = make_library(tmp_path, page=table)
+    memo = "Barrels sold at the average price brought in $121 million in 2024."
+    steps = {"calculation": "multiply(A1.1, A2.1)"}
+    assert outcome(judge_one(memo, library, "A1.1", "A2.1", **steps)) == PROVEN
+    steps = {"calculation": "multiply(A1.1, A3.1)"}
+    memo = "Barrels sold and other cost came to $6 million in 2024."
+    result = judge_one(memo, library, "A1.1", "A3.1", **steps)
+    assert outcome(result) == ("cant_prove", "not_comparable")
+
+
+def test_weighted_averages_and_gross_titles(tmp_path: Path) -> None:
+    table = (
+        "Gross leased assets (USD in millions),2024\nTrucks,41.0\n"
+        "Weighted average coupon %,4.2\nAdjusted EBITDA,50.0\nNet income,25.0\n"
+        "Adjusted net income,27.0\n"
+    )
+    library = make_library(tmp_path, page=table)
+    for memo, cell in (
+        ("Trucks were $41.0 million in 2024.", "A1.1"),
+        ("The coupon was 4.2% in 2024.", "A2.1"),
+        ("Net income was $25.0 million, half of adjusted EBITDA, in 2024.", "A4.1"),
+    ):
+        assert outcome(judge_one(memo, library, cell)) == PROVEN, memo
+    for memo, cell in (
+        ("Adjusted net income was $25.0 million in 2024.", "A4.1"),
+        ("Net income was $27.0 million in 2024.", "A5.1"),
+    ):
+        assert outcome(judge_one(memo, library, cell)) == ("cant_prove", "wrong_measure"), memo
+
+
+def test_a_balance_is_named_by_its_title(tmp_path: Path) -> None:
+    table = (
+        '"Restructuring reserve (USD in millions)",Amount\n"Liability at December 31, 2006",8.4\n'
+    )
+    library = make_library(tmp_path, page=table)
+    memo = "The restructuring reserve was $8.4 million at the end of 2006."
+    assert outcome(judge_one(memo, library, "A1.1")) == PROVEN
+    memo = "The pension fund was $8.4 million at the end of 2006."
+    assert outcome(judge_one(memo, library, "A1.1")) == ("cant_prove", "wrong_measure")
+
+
+def test_only_inside_a_name_is_not_a_limit(tmp_path: Path) -> None:
+    table = "USD in millions,2024\nInterest-only loans,12.0\nLoans,40.0\n"
+    library = make_library(tmp_path, page=table)
+    memo = "All interest-only loans came to $12.0 million in 2024."
+    assert outcome(judge_one(memo, library, "A1.1")) == PROVEN
+
+
+def test_a_sum_of_a_whole_column(tmp_path: Path) -> None:
+    table = "Square feet in millions,Area\nPort Ellery,1.10\nMill Road,1.28\nEast Quay,0.80\n"
+    library = make_library(tmp_path, page=table)
+    cells = ("A1.1", "A2.1", "A3.1")
+    steps = {"calculation": "add(A1.1, A2.1), add(#0, A3.1)"}
+    memo = "The three warehouses cover about 3.18 million feet."
+    assert outcome(judge_one(memo, library, *cells, **steps)) == PROVEN
+    steps = {"calculation": "add(A1.1, A2.1)"}
+    memo = "The three warehouses cover about 2.38 million feet."
+    result = judge_one(memo, library, *cells[:2], **steps)
+    assert outcome(result) == ("cant_prove", "definition")
+
+
+def test_a_named_row_that_the_calculation_leaves_out(tmp_path: Path) -> None:
+    table = "USD in millions,2024\nFuel cost,30.0\nRevenue,300.0\nLand,120.0\n"
+    library = make_library(tmp_path, page=table)
+    steps = {"calculation": "divide(A1.1, A3.1)"}
+    result = judge_one("Fuel cost was 25% of revenue in 2024.", library, "A1.1", "A3.1", **steps)
+    assert outcome(result) == ("cant_prove", "definition")
+
+
+def test_a_swing_has_only_a_size(tmp_path: Path) -> None:
+    library = make_library(tmp_path, flows=FLOWS)
+    steps = {"calculation": "subtract(A3.1, A3.2)"}
+    memo = "Net income saw a swing of $10.0 million in 2024."
+    assert outcome(judge_one(memo, library, "A3.1", "A3.2", **steps)) == PROVEN
+    memo = "Net income rose $10.0 million in 2024."
+    assert outcome(judge_one(memo, library, "A3.1", "A3.2", **steps))[0] == "cant_prove"

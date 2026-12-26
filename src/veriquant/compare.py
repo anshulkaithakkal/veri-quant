@@ -6,7 +6,7 @@ the answer is that they cannot tell.
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 
 from veriquant.calculate import SAME_UNIT, Result, is_cost
@@ -36,9 +36,12 @@ _NEGATIVE_WORDS = re.compile(
 _LOSS = re.compile(r"\b(?:loss(?:es)?|lost|deficits?|outflows?)\b", re.I)
 _GAIN = re.compile(r"\b(?:gains?|profits?|surplus|inflows?|earned|income)\b", re.I)
 _MORE_THAN = re.compile(r"\b(?:than|above|below|exceed\w*|gap|difference|spread|between)\b", re.I)
-_PER_DOLLAR = re.compile(
-    r"\s*(?:per|on|for|of)\s+(?:the|each|every)?\s*(?:\w+\s+)?(?:dollar\b|\$)", re.I
+_PER_UNIT = re.compile(
+    r"\s*(?:(?:per|an?|each|(?:for|of|on)\s+(?:each|every))\s+(?!(?:day|week|month|quarter|year)\b)\w"
+    r"|(?:on|for|of)\s+(?:the|a|each|every)\s+(?:\w+\s+)?dollar\b)",
+    re.I,
 )
+_SIZE_ONLY = re.compile(r"\b(?:swing|accounted for|accounts for|contributed)\b", re.I)
 _GOOD_WHEN_UP = re.compile(r"\b(?:revenues?|sales|profits?|income|earnings|margin|cash)\b", re.I)
 
 
@@ -50,6 +53,10 @@ def compare(number: MemoNumber, result: Result) -> Outcome:
             None, "approximate", "the words around the number do not give a clear limit."
         )
     memo, term = number.unit, result.term
+    if term.kind is Kind.RATIO and term.unknown:
+        known = compare(number, replace(result, term=replace(term, unknown=None)))
+        reason = "two tables are combined, and at least one of them does not state its unit."
+        return known if known.agrees else Outcome(None, "unit_unknown", reason)
     if memo.kind in (Kind.PERCENT, Kind.PERCENT_UNSTATED):
         return _percent(number, result)
     if memo.kind is Kind.POINTS:
@@ -73,7 +80,7 @@ def compare(number: MemoNumber, result: Result) -> Outcome:
         # "The current ratio was 2.5" has no unit to go by.
         plain = memo.currency is None and memo.scale is None
         # "42 cents of every dollar" is a share.
-        plain = plain or (_PER_DOLLAR.match(number.after) is not None and memo.scale in (None, 1))
+        plain = plain or (_PER_UNIT.match(number.after) is not None and memo.scale in (None, 1))
         if plain and _judge(number, result, Decimal(1)).agrees:
             return AGREES
         return _other_kind("an amount", term.kind)
@@ -101,6 +108,8 @@ def _percent(number: MemoNumber, result: Result) -> Outcome:
     if term.kind is Kind.PERCENT:
         return _judge(number, result, Decimal(1))
     if term.kind is Kind.PERCENT_UNSTATED:
+        if term.value >= 2 and _same_size(number, result, Decimal(1)):
+            return _judge(number, result, Decimal(1))  # a margin of 40.0 can only be 40.0%
         if any(_same_size(number, result, factor) for factor in (Decimal(1), Decimal(100))):
             reason = "the digits match, but the source does not say that this is a percentage."
             return Outcome(None, "unit_unknown", reason)
@@ -135,7 +144,7 @@ def _amount(number: MemoNumber, result: Result) -> Outcome:
         reason = f"the memo is in {number.unit.currency}, the source is in {term.currency}."
         return Outcome(None, "currency", reason)
     memo_scale = number.unit.scale
-    if _same_things(number, result):
+    if _same_things(number, result) or _same_digits(number, result):
         return _judge(number, result, 1 / Decimal(result.scale or 1))
     if term.unknown:
         if term.unknown == SAME_UNIT and _same_size(number, result, 1 / Decimal(memo_scale or 1)):
@@ -165,9 +174,34 @@ def implied_scale(number: MemoNumber, result: Result) -> int | None:
     return None
 
 
+_MONEY = re.compile(
+    r"\b(?:revenues?|sales|income|costs?|expenses?|rents?|profits?|earnings|value|debt|assets"
+    r"|liabilit\w+|payments?|cash|capital)\b"
+)
 _COUNTED = re.compile(
     r"\s*(?!(?:in|for|and|versus|from|as|is|was|were|or|to|of|at)\b)((?:[a-z-]+\s+){0,2}?)([a-z]{3,}s|feet|people|staff|personnel)\b"
 )
+
+
+def _same_digits(number: MemoNumber, result: Result) -> bool:
+    """Whether memo and source write the same digits, and there is no unit to disagree about."""
+    unit = number.unit
+    if not result.is_direct or unit.scale:
+        return False
+    if number.formula:  # "(5,692 - 5,120) / 5,120" is written in the unit of its table
+        return _same_size(number, result, 1 / Decimal(result.scale or 1))
+    if not result.term.unknown or not _same_size(number, result, Decimal(1)):
+        return False
+    if unit.currency:  # "$96.50" with its cents is a price, not $96.50 million
+        return number.decimals == 2 == result.places[0].cell.decimals
+    return not result.term.currency
+
+
+def no_unit_stated(number: MemoNumber, result: Result) -> bool:
+    """Whether only equal digits speak for a match, so that a reader should know."""
+    bare = number.unit.kind is Kind.AMOUNT and not number.unit.currency and not number.unit.scale
+    counted = number.decimals == 0 and _COUNTED.match(number.after)
+    return bool(bare and result.is_direct and result.term.unknown and not counted)
 
 
 def _same_things(number: MemoNumber, result: Result) -> bool:
@@ -183,10 +217,9 @@ def _same_things(number: MemoNumber, result: Result) -> bool:
     if place.unit.scale is None:
         return True
     # The table is in millions of dollars. Only a row that is called "sites" is not.
-    names = (place.name, place.section, place.heading)
-    ends = [re.sub(r"\W+$", "", re.sub(r"\([^)]*\)", "", name)).lower() for name in names]
-    money = place.unit.currency is not None
-    return money and any(end.split()[-1:] == [counted[2]] for end in ends)
+    names = f"{place.name} {place.section} {place.heading}".lower()
+    named = re.search(rf"\b{re.escape(counted[2])}\b", names) is not None
+    return place.unit.currency is not None and named and not _MONEY.search(names)
 
 
 # --- one unit on both sides ---------------------------------------------------
@@ -246,6 +279,8 @@ def _signs(number: MemoNumber, result: Result, value: Decimal) -> Outcome:
     cost = all(is_cost(place) for place in result.places) or (
         value < 0 and any(is_cost(place) for place in result.places)
     )
+    if value < 0 and not _GAIN.search(number.claim) and _SIZE_ONLY.search(number.claim):
+        return AGREES
     # "a gain of $5 million" is not a loss of $5 million, whatever else the sentence speaks of.
     gain = _GAIN.search(number.claim) and not _NEGATIVE_WORDS.search(number.claim)
     if gain and any(_LOSS.search(place.name) for place in result.places):
@@ -301,6 +336,8 @@ def _directions(number: MemoNumber, result: Result, source: Direction) -> Outcom
         else:
             reason = f'the size matches, but whether that is "{said}" is your call.'
             return Outcome(None, "definition", reason)
+    if re.search(r"\bswing\b", number.claim, re.I):
+        return AGREES
     if said in (None, Direction.UNCLEAR):
         same = (number.value < 0) == (source is Direction.DOWN)
         if said is None and same and not number.sign_unclear:

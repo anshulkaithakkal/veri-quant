@@ -369,3 +369,78 @@ def test_a_table_in_the_memo() -> None:
     assert change.unit.kind is Kind.PERCENT
     assert (loss.value, loss.sign_unclear) == (-94, False)
     assert skipped(text) == [("2024", NotChecked.DATE)]
+
+
+@pytest.mark.parametrize(
+    ("text", "value", "scale"),
+    [
+        ("Revenue was $5,692M.", "5692", 10**6),
+        ("Revenue was $3.6B.", "3.6", 10**9),
+        ("We sold 1,400K units.", "1400", 10**3),
+        ("Revenue was +$5,212M.", "5212", 10**6),
+        ("The result was ($5.2MM).", "5.2", 10**6),
+        ("The result was -$5M.", "-5", 10**6),
+    ],
+)
+def test_capital_letters_for_scales(text: str, value: str, scale: int) -> None:
+    number = only(text)
+    assert (str(number.value), number.unit.scale) == (value, scale)
+
+
+def test_m_may_mean_thousand() -> None:
+    million, unclear = read_memo("Revenue was $5.2MM and cost $6M.").checked
+    assert million.unit.scale == 10**6
+    assert unclear.value is None
+    assert read_memo("3M sells tape.").checked == ()
+
+
+@pytest.mark.parametrize(
+    ("text", "checked", "constants"),
+    [
+        ("The share is 6,129 / 9,402.", ["6,129", "9,402"], []),
+        (
+            "Growth was (5,692 - 5,120) / 5,120 = 11.2%.",
+            ["5,692", "5,120", "5,120", "11.2%"],
+            [],
+        ),
+        ("It is (3.6/0.7)^(1/8) - 1.", ["3.6", "0.7"], ["1/8", "1"]),
+        ("Take $5 million to the power 1/2, minus 1.", ["$5 million"], ["1/2", "1"]),
+        ("The mean is (5.1 + 5.3 + 5.4) / 3.", ["5.1", "5.3", "5.4"], ["3"]),
+        ("The sum, $9 million, was divided by 3.", ["$9 million"], ["3"]),
+        ("Costs were $5 million, minus $1 million.", ["$5 million", "$1 million"], []),
+        ("Of 48 sites, divided by 12 owners, some closed.", ["48", "12"], []),
+        ("It is -5.5 + 3.5 = -2.0.", ["-5.5", "3.5", "-2.0"], []),
+    ],
+)
+def test_written_calculations(text: str, checked: list[str], constants: list[str]) -> None:
+    memo = read_memo(text)
+    assert [number.text for number in memo.checked] == checked
+    assert all(number.value is not None for number in memo.checked)
+    skipped = [n.text for n in memo.numbers if n.skip is NotChecked.CONSTANT]
+    assert skipped == constants
+
+
+@pytest.mark.parametrize("text", ["Growth was 10-15%.", "It was $1.2B-$1.4B.", "A 4/5 share."])
+def test_ranges_are_still_not_one_number(text: str) -> None:
+    assert only(text).value is None
+
+
+def test_a_column_for_periods_and_one_for_workings() -> None:
+    table = (
+        "| Metric | Value | Period | How derived |\n|---|---|---|---|\n"
+        "| Mean | 5.3 | 2023 | mean of 2023 (5.1) and 2024 (5.5) |\n| Seats | 2024 | 2023 | |\n"
+    )
+    memo = read_memo(table)
+    assert [(n.text, str(n.value), n.in_working) for n in memo.checked] == [
+        ("5.3", "5.3", False),
+        ("(5.1)", "5.1", True),
+        ("(5.5)", "5.5", True),
+        ("2024", "2024", False),
+    ]
+
+
+def test_a_date_stays_with_its_own_figure() -> None:
+    text = "Loans fell from $90 million at the start of 2011 to $71 million at the end of 2013."
+    first, second = read_memo(text).checked
+    assert first.claim.endswith("$90 million at the start of 2011")
+    assert second.claim == "to $71 million at the end of 2013"

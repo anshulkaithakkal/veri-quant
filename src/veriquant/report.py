@@ -32,6 +32,7 @@ _HEADINGS = {
     Finding.PROVEN: "PROVEN ({})",
 }
 _MOST_NAMED = 5
+_LONGEST_QUOTE = 300
 _NOT_CHECKED = {
     NotChecked.FORECAST: ("a forecast", "forecasts"),
     NotChecked.IN_WORDS: ("an amount in words", "amounts in words"),
@@ -39,6 +40,7 @@ _NOT_CHECKED = {
     NotChecked.NUMBERING: ("a heading or list number", "heading or list numbers"),
     NotChecked.REFERENCE: ("a reference or name", "references or names"),
     NotChecked.LINK: ("a link", "links"),
+    NotChecked.CONSTANT: ("a constant in a formula", "constants in formulas"),
 }
 _ONE_BY_ONE = (NotChecked.FORECAST, NotChecked.IN_WORDS)
 
@@ -95,14 +97,21 @@ def text(check: Check, memo_name: str, cost: str, by_model: bool = True) -> str:
     files = _and([Path(source.path).name for source in check.library.sources])
     lines = [_clean(f"{memo_name} checked against {files}"), summary(check)]
     lines += [_clean(_assumption(assumption)) for assumption in check.assumptions]
+    below = _workings(check.results)
+    inside = {id(result) for results in below.values() for result in results}
     count = 0
     # The results are sorted, so each heading comes up once.
     for heading, results in groupby(check.results, _heading):
         group = list(results)
-        lines += ["", heading.format(len(group))]
+        under = sum(id(result) in inside for result in group)
+        where = f", {under} of them inside the calculation of another number" if under else ""
+        lines += ["", heading.format(f"{len(group)}{where}")]
         for result in group:
-            count += 1
-            lines += ["", *_entry(count, result)]
+            count += 1  # the id in the JSON, so it also counts what is shown elsewhere
+            if id(result) not in inside:
+                lines += ["", *_entry(count, result)]
+                workings = dict.fromkeys(_working(part) for part in below.get(id(result), []))
+                lines += [f"   {_clean(line)}" for line in workings]
     if check.not_checked:
         lines += ["", f"NOT CHECKED ({len(check.not_checked)})"]
         lines += [f"   {_clean(line)}" for line in _skipped(check)]
@@ -112,6 +121,30 @@ def text(check: Check, memo_name: str, cost: str, by_model: bool = True) -> str:
     caution = [CAUTION.format(who)] if check.results else []
     lines += ["", *caution, f"{summary(check)} {cost}"]
     return "\n".join(lines) + "\n"
+
+
+def _workings(results: Sequence[CheckResult]) -> dict[int, list[CheckResult]]:
+    """The proven figures of a "how derived" column, by the result of the row they belong to.
+
+    Only proven ones. A figure that needs attention keeps its own entry.
+    """
+    owners: dict[int, CheckResult] = {}
+    for result in results:
+        if not result.number.in_working:
+            owner = owners.setdefault(result.number.line, result)
+            if result.number.start < owner.number.start:
+                owners[result.number.line] = result
+    below: dict[int, list[CheckResult]] = {}
+    for result in results:
+        proven = result.status is Finding.PROVEN and not result.assumes_unit
+        if result.number.in_working and proven and result.number.line in owners:
+            below.setdefault(id(owners[result.number.line]), []).append(result)
+    return below
+
+
+def _working(result: CheckResult) -> str:
+    figures = ", ".join(_figure(place, with_unit=True) for place in result.places)
+    return f"Its calculation uses {result.number.text}, proven by {figures}"
 
 
 def _heading(result: CheckResult) -> str:
@@ -175,12 +208,21 @@ def _cells(result: CheckResult) -> list[tuple[str, str]]:
     parts = [(label, shown[0]), *(("", line) for line in shown[1:])]
     # The source's own words, so that a reader can see at a glance if they do not fit the memo.
     titles = dict.fromkeys(p.title for p in places if _names(p.title))
-    quotes = dict.fromkeys(p.quote for p in places if p.quote)
+    quotes = dict.fromkeys(_shortened(p.quote, p.cell.raw) for p in places if p.quote)
     parts += [("Table title:", f'"{title}"') for title in titles]
     parts += [("Source says:", f'"{quote}"') for quote in quotes]
     notes = dict.fromkeys(p.note for p in places if p.note)
     parts += [("Footnote:", f'"{note}"') for note in notes]
     return parts
+
+
+def _shortened(quote: str, figure: str) -> str:
+    """The part of a long passage around its figure."""
+    if len(quote) <= _LONGEST_QUOTE:
+        return quote
+    start = max(0, quote.find(figure) - _LONGEST_QUOTE // 2)
+    part = quote[start : start + _LONGEST_QUOTE]
+    return f"{'... ' if start else ''}{part}{' ...' if quote[start:] != part else ''}"
 
 
 def _names(title: str) -> bool:
@@ -293,6 +335,7 @@ def _result(count: int, result: CheckResult) -> dict[str, Any]:
         "line": number.line,
         "number": number.text,
         "claim": number.claim,
+        "in_working": number.in_working,
         "source_value": result.source_value,
         "cells": [
             {

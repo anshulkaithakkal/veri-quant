@@ -244,8 +244,14 @@ class Source:
     def _is_index(self) -> bool:
         """Whether the table follows what 100 became, as stock performance tables do."""
         words = " ".join((self.title, *self.headings, *self._row_names))
-        firsts = [row.cells[0].value for row in self.rows if row.cells]
-        return _INDEX.search(words) is not None and all(value == 100 for value in firsts)
+        column = [row.cells[0].value for row in self.rows if row.cells]
+        row = [cell.value for cell in self.rows[0].cells if not cell.empty]
+        named = _INDEX.search(words) is not None
+        return any(
+            all(value == 100 for value in start) and (named or len(start) > 1)
+            for start in (column, row)
+            if start
+        )
 
     def places(self) -> Iterator[Place]:
         """Every cell that holds a number."""
@@ -311,6 +317,14 @@ _INDEX = re.compile(
     r"\bindex(?:ed)?\b|\$\s?100\b|\b(?:share|stock)holder returns?\b|\bcumulative\b", re.I
 )
 _INDEX_ROW = re.compile(r"\bindex(?:\s*\([^)]*\))?\s*$", re.I)
+
+
+def years_in(text: str) -> set[int]:
+    full = {int(year) for year in re.findall(r"(?<![\d.,$])((?:19|20)\d\d)(?!\d|[.,]\d)", text)}
+    short = re.findall(
+        r"(?:\bFY ?'?|'|\b[1-4]Q ?'?|\bQ[1-4] ?'|\bH[12] ?'|\b[12]H ?'?)(\d\d)\b", text
+    )
+    return full | {2000 + int(year) for year in short}
 
 
 def _one_line(text: str) -> str:

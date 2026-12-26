@@ -12,13 +12,16 @@ from dataclasses import dataclass, replace
 from decimal import Decimal
 
 from veriquant.dsl import DSLError, split_steps
-from veriquant.library import Library
-from veriquant.source import Place
+from veriquant.library import ADDRESS, Library
+from veriquant.source import Place, years_in
 from veriquant.units import SCALE_NAMES, Kind, same_currency
 
-_ADDRESS = re.compile(r"[A-Z][0-9]+\.[0-9]+")
 _REFERENCE = re.compile(r"#([0-9]{1,3})")
 _CONSTANT = re.compile(r"(?:const_)?([0-9]{1,4})")
+_GROWTH = re.compile(
+    r"growth_rate\(\s*([A-Z][0-9]+\.[0-9]+)\s*,\s*([A-Z][0-9]+\.[0-9]+)\s*,\s*([0-9]{1,2})\s*\)"
+)
+_PRICE = re.compile(r"\b(?:price|(?:cost|rate|amount) per)\b", re.I)
 MAX_STEPS = 40
 
 # Rows that tables show in brackets and sentences write without a sign.
@@ -34,7 +37,7 @@ _NOT_COST = re.compile(
 )
 
 
-SAME_UNIT = "same unit"  # for `Term.unknown`: an amount per count, both without a unit
+SAME_UNIT = "same unit"  # for `Term.unknown`: right only if both figures have the same unit
 
 
 class CalculationError(ValueError):
@@ -58,6 +61,8 @@ class Term:
     relative: bool = False  # a change divided by its base
     base: Decimal | None = None  # what a change is measured from
     constant: bool = False
+    price: Decimal | None = None  # the digits of a row called "price", which no scale applies to
+    years: int | None = None  # for a growth rate: the number of years between its two figures
 
 
 @dataclass(frozen=True)
@@ -105,7 +110,7 @@ def calculate(calculation: str, library: Library, losses: bool = False) -> Resul
     `losses` says that the memo speaks of losses, so that negative figures go by their size.
     """
     calculation = calculation.strip()
-    addresses = list(dict.fromkeys(_ADDRESS.findall(calculation)))
+    addresses = list(dict.fromkeys(ADDRESS.findall(calculation)))
     if not addresses:
         raise CalculationError("bad_calculation", "the calculation uses no figure from the sources")
     places: dict[str, Place] = {}
@@ -142,6 +147,10 @@ def _run(
     }
     if calculation in terms:
         return terms[calculation]
+    if growth := _GROWTH.fullmatch(calculation):
+        first, last = growth[1], growth[2]
+        _check_years(places[first], places[last], int(growth[3]))
+        return _growth_rate(terms[first], terms[last], int(growth[3]))
     try:
         steps = split_steps(calculation)
     except DSLError as error:
@@ -181,6 +190,7 @@ def _term(place: Place, shift: Decimal, size_only: bool, name_scale: bool) -> Te
         text,
         place.unit.currency,
         place.unit_key if place.unit.scale is None else None,
+        price=value if _PRICE.search(f"{place.name} {place.heading}") else None,
     )
 
 
@@ -264,6 +274,35 @@ def _subtract(first: Term, second: Term) -> Term:
     )
 
 
+def _check_years(first: Place, last: Place, years: int) -> None:
+    """The model gives the number of years. It counts only if the source's own years confirm it."""
+    found = [
+        years_in(place.heading) or years_in(place.name) or years_in(place.quote)
+        for place in (first, last)
+    ]
+    if any(len(each) != 1 for each in found):
+        raise CalculationError(
+            "bad_calculation", "the source does not give one year for each end of the growth rate"
+        )
+    start, end = (next(iter(each)) for each in found)
+    if years < 1 or end - start != years:
+        raise CalculationError(
+            "bad_calculation", f"the growth rate covers {end - start} years, not {years}"
+        )
+
+
+def _growth_rate(first: Term, last: Term, years: int) -> Term:
+    """Compound growth per year: (last / first)^(1/years) - 1."""
+    _must_fit(first, last)
+    if first.value <= 0 or last.value <= 0:
+        raise CalculationError(
+            "definition", "a growth rate from or to a negative number has no agreed meaning"
+        )
+    rate = (last.value / first.value) ** (1 / Decimal(years)) - 1
+    text = f"({_wrapped(last)} / {_wrapped(first)})^(1/{years}) - 1"
+    return Term(rate, Kind.RATIO, text, is_change=True, relative=True, years=years)
+
+
 def _divide(first: Term, second: Term) -> Term:
     text = f"{_wrapped(first)} / {_wrapped(second)}"
     if second.constant and not first.constant and second.value == first.addends > 1:
@@ -277,12 +316,24 @@ def _divide(first: Term, second: Term) -> Term:
     change = first.is_change and first.base == second.value
     if change and first.kind is Kind.POINTS and second.kind is Kind.PERCENT:
         first = replace(first, kind=Kind.PERCENT)
+    unknown = None
+    if first.kind is second.kind and first.unknown != second.unknown:
+        # A share needs no unit, only the same one in both tables. The comparison confirms that.
+        unknown = SAME_UNIT
+        first, second = replace(first, unknown=None), replace(second, unknown=None)
     _must_fit(first, second)
     if change and second.value <= 0:
         raise CalculationError(
             "definition", "a percent change from zero or a negative number has no agreed meaning"
         )
-    return Term(first.value / second.value, Kind.RATIO, text, is_change=change, relative=change)
+    return Term(
+        first.value / second.value,
+        Kind.RATIO,
+        text,
+        unknown=unknown,
+        is_change=change,
+        relative=change,
+    )
 
 
 def _multiply(first: Term, second: Term) -> Term:
@@ -298,9 +349,13 @@ def _multiply(first: Term, second: Term) -> Term:
             return Term(share * whole.value, whole.kind, text, whole.currency, whole.unknown)
         if part.kind is Kind.COUNT and whole.kind is Kind.PER_SHARE and not part.unknown:
             return Term(part.value * whole.value, Kind.AMOUNT, text, whole.currency)
+        if whole.price is not None and part.price is None and part.kind in _MONEY_OR_COUNT:
+            amount = part.value * whole.price
+            return Term(amount, Kind.AMOUNT, text, whole.currency or part.currency, part.unknown)
     raise CalculationError(
         "not_comparable", f"the calculation multiplies {_what(first)} by {_what(second)}"
     )
 
 
+_MONEY_OR_COUNT = (Kind.AMOUNT, Kind.COUNT)
 _OPERATIONS = {"add": _add, "subtract": _subtract, "multiply": _multiply, "divide": _divide}

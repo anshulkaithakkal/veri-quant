@@ -145,6 +145,7 @@ def _unit_above(lines: tuple[str, ...], line: int, title: str) -> tuple[str, int
 # --- several sources ----------------------------------------------------------
 
 _ADDRESS = re.compile(r"([A-Z])([0-9]{1,6})\.([0-9]{1,4})")
+ADDRESS = re.compile(r"[A-Z][0-9]+\.[0-9]+")  # anywhere in a calculation
 _LINE = re.compile(r"([A-Z])([0-9]{1,6})")
 
 
@@ -167,6 +168,9 @@ class Library:
         source = self._source(match[1]) if match else None
         place = source.at(int(match[2]), int(match[3])) if match and source else None
         return self._with_unit(place) if place else None
+
+    def has_source(self, address: str) -> bool:
+        return re.match(r"[A-Z][0-9]", address) is not None and self._source(address[0]) is not None
 
     def row_of(self, address: str) -> tuple[AnySource, int] | None:
         """The source and the row or line that "B12.1" or "B12" points to."""

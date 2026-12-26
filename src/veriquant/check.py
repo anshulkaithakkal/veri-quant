@@ -14,9 +14,9 @@ from typing import Any
 
 from veriquant.calculate import SAME_UNIT, CalculationError, Result, calculate
 from veriquant.claims import Finding
-from veriquant.compare import Outcome, compare, implied_scale, source_value
-from veriquant.describe import doubt_about, is_named, left_out, words_of
-from veriquant.library import Library, TextSource, holds_figure, plain, quote_in
+from veriquant.compare import Outcome, compare, implied_scale, no_unit_stated, source_value
+from veriquant.describe import doubt_about, is_named, left_out, period_note, words_of
+from veriquant.library import ADDRESS, Library, TextSource, holds_figure, plain, quote_in
 from veriquant.llm import LLM, CostLimitError, Reply
 from veriquant.memo import Memo, MemoNumber, read_memo
 from veriquant.source import Place
@@ -51,7 +51,8 @@ For every figure, in this order:
 - id, number: copied from the list.
 - evidence: every address you rely on. For a figure in a text source, also give `quote`: the \
 words around it, copied exactly from the source, including the figure. For a table cell, \
-leave `quote` empty. Leave the list empty if the sources do not cover the figure.
+leave `quote` empty. Point only at figures, not at years or headings. Leave the list empty if the \
+sources do not cover the figure.
 - memo_measure: what the memo says this figure is, in the memo's own words, without the number \
 ("Operating income"). Copy the words from the memo.
 - source_measure, source_period, source_scope, source_unit: what the source calls the figure you \
@@ -64,7 +65,10 @@ difference. "unsure" if you cannot tell.
 - calculation: one address if the source shows the figure itself. Otherwise steps separated by \
 commas, using add, subtract, multiply or divide, each with exactly two arguments. #0 is the \
 result of the first step. A rise in percent: "subtract(A5.2, A5.1), divide(#0, A5.1)". An \
-average of three: "add(A5.1, A5.2), add(#0, A5.3), divide(#1, 3)". Do not convert units or \
+average of three: "add(A5.1, A5.2), add(#0, A5.3), divide(#1, 3)". Growth per year (CAGR): \
+"growth_rate(A5.1, A5.4, 3)", with the first figure, the last figure and the number of years \
+between them, as a calculation of its own. A figure shown in brackets or with a minus is already \
+negative: cash of 90 less an outflow shown as (30) is add, not subtract. Do not convert units or \
 percentages; code does. Write no other numbers. Leave empty without evidence.
 - reasoning: one plain sentence for the reader of the report.
 - verdict:
@@ -74,6 +78,13 @@ right figure, not the cell that happens to hold the memo's number. Also use it i
 right but its description or direction is wrong.
   unclear: the sources do not cover it, or could be read in more than one way.
   not_a_claim: only for a forecast, a target or a plan.
+
+Some figures stand inside a calculation that the memo writes out, such as "5,120" in \
+"(5,692 - 5,120) / 5,120". Check each of them on its own: point at the cell it was copied from, \
+and use "same" if that cell is the right input for what is being calculated.
+
+A source row can cover more than the memo says: "Port site and other sites" is not the port site \
+alone. Use "other_scope" if the memo calls such a figure single, all, only or the largest.
 
 A figure after "rose to" or "fell to" is supported only if the direction is right too. Words like \
 "about" and "over" are allowed for; code applies the limits. Answer every listed figure \
@@ -450,9 +461,10 @@ def _judge(number: MemoNumber, answer: Answer | Missing, library: Library) -> Ch
     if not answer.evidence:
         return _not_covered(unproven, answer, library)
     try:
-        _check_evidence(answer, library)
+        calculation = answer.calculation or _only_address(answer)
+        _check_evidence(answer, calculation, library)
         losses = re.search(r"\bloss(?:es)?\b", number.claim, re.I) is not None
-        result = calculate(answer.calculation or _only_address(answer), library, losses)
+        result = calculate(calculation, library, losses)
         _check_used(answer, result, library)
     except CalculationError as error:
         return replace(unproven, code=error.code, reason=_sentence(error.reason))
@@ -475,6 +487,10 @@ def _note(number: MemoNumber, answer: Answer, result: Result, library: Library) 
         notes.append(f'the source says "{words}", the memo leaves out "{name}".')
     if (twin := _twin(answer, result, library)) and twin.code is None:
         notes.append(twin.reason)
+    if note := period_note(number, result):
+        notes.append(note)
+    if no_unit_stated(number, result):
+        notes.append("neither the memo nor the source states a unit.")
     return " ".join(notes)
 
 
@@ -506,8 +522,16 @@ def _only_address(answer: Answer) -> str:
     raise CalculationError("bad_calculation", "the model did not say how its figures fit together")
 
 
-def _check_evidence(answer: Answer, library: Library) -> None:
+def _check_evidence(answer: Answer, calculation: str, library: Library) -> None:
+    """Whether the evidence exists. A place that the calculation does not use is background.
+
+    Background may be a heading, a year or a line without a figure, but its quote must be real.
+    """
+    used = set(ADDRESS.findall(calculation))
     for address, quote in answer.evidence:
+        background = address not in used and len(answer.evidence) > 1
+        if background and library.has_source(address) and not quote:
+            continue
         found, place = library.row_of(address), library.find(address)
         if found is None or (place is None and not isinstance(found[0], TextSource)):
             raise CalculationError("bad_evidence", f"the model points to {address}, not a figure")
@@ -518,7 +542,7 @@ def _check_evidence(answer: Answer, library: Library) -> None:
             raise CalculationError(
                 "bad_evidence", f"the model quotes words that are not in {source.name} line {line}"
             )
-        if place and not holds_figure(quote, place.cell.raw):
+        if place and not background and not holds_figure(quote, place.cell.raw):
             raise CalculationError(
                 "bad_evidence", f"the model's quote does not contain {place.cell.raw}"
             )
