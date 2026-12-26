@@ -31,10 +31,14 @@ claude plugin install veriquant --marketplace anshulkaithakkal/veri-quant
 
 Start Claude Code in the folder with your files and ask:
 
-> Check the numbers in report.md against income.csv and notes.txt
+> Check the numbers in report.docx against accounts.xlsx and notes.txt
 
-The report is a `.md` or `.txt` file. Sources are `.csv` tables, with row names in the first column,
-or `.txt` and `.md` text.
+The report is a Word file (`.docx`), or `.md` or `.txt`. For a Word file you also get a copy with a
+comment on every number that is not proven. Your own file is never changed.
+
+Sources are Excel workbooks (`.xlsx`, `.xlsm`) or `.csv` tables,
+with row names in the first column, or `.txt` and `.md` text. For one sheet of a workbook, write
+`accounts.xlsx#Income`. The result names the Excel cell of each figure, such as `Income!C5`.
 
 To see a result without any AI, run `veriquant check --example`. It uses a reply written by hand.
 
@@ -57,11 +61,13 @@ Do not use files you are not allowed to share.
 | **Proven** | The model found the source of the number and says the memo describes it rightly. Code read those cells itself, redid the calculation, and got the memo's number |
 | **Wrong** | The model and code agree that the source shows something else, or describes the number differently. An error only in the last digit is listed separately |
 | **Looks wrong** | The model found a problem that code could not confirm. Look at these first after the wrong ones |
+| **Number matches, wording not confirmed** | The number is in the cell shown, and the model says that it fits. Code could not confirm the words around it. Compare the two, which takes a few seconds |
 | **Can't prove** | Anything else: not in the sources, more than one reading, or a reply that code could not verify. Check these by hand |
 | **Not checked** | Dates, forecasts, page numbers, links and amounts in words such as "doubled". Each is listed |
 
-"Looks wrong" is part of "can't prove" in the counts. Every number in the memo gets one of these
-results, so none is skipped silently. Statements without a number are not listed.
+"Looks wrong" and "number matches" are parts of "can't prove" in the JSON counts. Every number in digits gets one of
+these results. Numbers in words are listed as not checked, except for "one" and words that refer
+back, such as "the two segments". Statements without a number are not listed.
 
 A proven number may carry a **note**, for example that the source's row also covers "other
 locations". If a table states no unit, but all of the memo's figures from it point to the same
@@ -84,7 +90,7 @@ model found 7 of 8 real mistakes and 57 of 60 planted ones. VeriQuant does not c
 more than that. It adds three things:
 
 - **Every number is accounted for.** Code finds the numbers in the memo. One that the model
-  skips is reported as can't prove.
+  skips is reported as can't prove, and one in words, such as "seven sites", as not checked.
 - **Each proven number shows its evidence.** You see the source cell or sentence and the
   calculation, so you can check it yourself.
 - **Code checks the number and the math.** The model only points to cells. Code reads them, does
@@ -110,6 +116,10 @@ same questions that the plugin's agent gets, word for word. With an API key the 
 Haiku 5.5, which has not been measured on this test.
 [How it was measured](results/check/accuracy.md)
 
+These figures are from version 0.2.0. Versions 0.2.1 and 0.2.2 differ
+in some rules. Run on the same saved answers, 0.2.2 proves six more correct numbers in the final test and no wrong one. That is a check for damage and
+not a new accuracy result.
+
 ## Limits
 
 - **Claude picks the cells and can pick the wrong one.** Proven means that the memo matches those
@@ -125,8 +135,18 @@ Haiku 5.5, which has not been measured on this test.
 - **A right description can come out as can't prove.** When code cannot tell which row, column or
   period a figure belongs to, or another figure fits the memo's words better, it does not guess.
 - **An assumed unit can be wrong.** Confirm it before you rely on those numbers.
-- **Sources are CSV and text files only.** PDF, Excel and Word files are not read. A page copied
-  out of a PDF works as a `.txt` file.
+- **Management reports work, but leave a lot to check by hand.** VeriQuant knows columns such as
+  Actual, Budget, Variance, Last year and Year to date. On nine invented reports it had not seen, none
+  of the 45 planted mistakes was proven and no correct number was called wrong, but only 48% of the
+  correct numbers were proven (117 of 244). The target was 80%.
+  [Details](results/check/accuracy.md#management-reports-version-021)
+- **Excel formulas are not calculated.** VeriQuant reads the results that Excel saved. It refuses a
+  workbook with formulas that were never calculated, so open and save it in Excel first. Hidden
+  sheets are not read, and the report says so.
+- **PDF files are not read.** A page copied out of a PDF works as a `.txt` file.
+- **In a Word file, only paragraphs and tables are read.** If a header, footnote, text box, formula
+  or chart has figures, the result says so and does not count as fully proven. A file with tracked changes is
+  refused until you accept or reject them.
 - **English only,** with numbers written like 1,234.5. Ranges such as 10-15% are not read and
   come out as can't prove. The memo and sources together can have 200,000 characters.
 - **Never tested on confidential or live client work.**

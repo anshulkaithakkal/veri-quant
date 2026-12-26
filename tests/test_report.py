@@ -54,7 +54,10 @@ def test_json(capsys: pytest.CaptureFixture[str]) -> None:
     data = json.loads(capsys.readouterr().out)
     assert "written by hand and not by a model" in data["model"]
     assert (data["schema_version"], data["all_proven"], data["cost_usd"]) == (1, False, 0.0)
-    assert data["summary"] == "2 wrong, 2 can't prove, 3 proven. 4 numbers not checked."
+    assert data["summary"] == (
+        "4 of 7 numbers need your eyes: 2 wrong, 2 can't be proven. 3 proven. "
+        "4 numbers not checked."
+    )
     assert data["counts"] == {
         "found": 11,
         "wrong": 2,
@@ -62,6 +65,7 @@ def test_json(capsys: pytest.CaptureFixture[str]) -> None:
         "proven": 3,
         "not_checked": 4,
         "cant_prove_suspected": 0,
+        "cant_prove_only_wording": 0,
         "wrong_minor": 0,
     }
     assert data["sources"][0]["units"] == "millions"
@@ -85,8 +89,10 @@ def test_every_number_proven(folder: Path, capsys: pytest.CaptureFixture[str]) -
     memo = "Revenue was $431.0 million in 2024."
     assert run(folder, memo, entry(1, "$431.0 million", "A1.3")) == 0
     out = capsys.readouterr().out
-    assert out.startswith("memo.md checked against income.csv and notes.txt\n0 wrong, ")
-    assert "0 wrong, 0 can't prove, 1 proven. 1 number not checked." in out
+    assert out.startswith(
+        "memo.md checked against income.csv and notes.txt\nAll numbers checked are proven: "
+    )
+    assert "All numbers checked are proven: 1 proven. 1 number not checked." in out
     assert "   Line 1: 2024 is a date, time or period.\n" in out
     assert "WRONG" not in out
     assert out.endswith("Cost: $0.00 (reply from a file).\n")
@@ -299,8 +305,8 @@ def test_bad_arguments(arguments: list[str]) -> None:
 @pytest.mark.parametrize(
     ("arguments", "message"),
     [
-        (["memo.pdf", "--source", "income.csv"], "must be one of .txt, .md"),
-        (["memo.md", "--source", "income.xlsx"], "must be one of .csv, .txt, .md"),
+        (["memo.pdf", "--source", "income.csv"], "must be one of .txt, .md, .docx"),
+        (["memo.md", "--source", "income.pdf"], "must be one of .csv, .xlsx, .xlsm, .txt, .md"),
         (["missing.md", "--source", "income.csv"], "missing.md"),
         (["memo.md", "--source", "missing.csv"], "missing.csv"),
         (["memo.md", "--source", "a=income.csv", "--source", "a=income.csv"], "NAME=FILE"),

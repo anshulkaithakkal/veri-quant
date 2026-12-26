@@ -1,0 +1,522 @@
+{
+ "figures": [
+  {
+   "id": 2,
+   "number": "£4.47m",
+   "evidence": [
+    {
+     "address": "A4.1",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Revenue for November",
+   "source_measure": "Total revenue",
+   "source_period": "Nov-26 Actual",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A4.1",
+   "reasoning": "Total revenue for November 2026 is shown in the management accounts.",
+   "verdict": "supported"
+  },
+  {
+   "id": 3,
+   "number": "0.4%",
+   "evidence": [
+    {
+     "address": "A4.4",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "ahead of budget",
+   "source_measure": "Total revenue Var %",
+   "source_period": "Nov-26",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "%",
+   "description": "same",
+   "calculation": "A4.4",
+   "reasoning": "The accounts show November total revenue ahead of budget by this percentage.",
+   "verdict": "supported"
+  },
+  {
+   "id": 4,
+   "number": "11.0%",
+   "evidence": [
+    {
+     "address": "A4.1",
+     "quote": ""
+    },
+    {
+     "address": "A4.5",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "up on last year",
+   "source_measure": "Total revenue",
+   "source_period": "Nov-26 Actual and Nov-25 Actual",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "subtract(A4.1, A4.5), divide(#0, A4.5)",
+   "reasoning": "This is the rise in total revenue from November 2025 to November 2026.",
+   "verdict": "supported"
+  },
+  {
+   "id": 5,
+   "number": "£136k",
+   "evidence": [
+    {
+     "address": "A1.3",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Retail was behind budget",
+   "source_measure": "Retail Var",
+   "source_period": "Nov-26",
+   "source_scope": "Retail",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A1.3",
+   "reasoning": "The accounts show Retail revenue below budget for November by this amount.",
+   "verdict": "supported"
+  },
+  {
+   "id": 6,
+   "number": "£2,314k",
+   "evidence": [
+    {
+     "address": "A1.1",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Retail",
+   "source_measure": "Retail revenue",
+   "source_period": "Nov-26 Actual",
+   "source_scope": "Retail",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A1.1",
+   "reasoning": "This matches November Retail revenue.",
+   "verdict": "supported"
+  },
+  {
+   "id": 7,
+   "number": "25%",
+   "evidence": [
+    {
+     "address": "A3.1",
+     "quote": ""
+    },
+    {
+     "address": "A3.5",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Online grew year on year",
+   "source_measure": "Online revenue",
+   "source_period": "Nov-26 Actual and Nov-25 Actual",
+   "source_scope": "Online",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "subtract(A3.1, A3.5), divide(#0, A3.5)",
+   "reasoning": "This is the rise in Online revenue from November 2025 to November 2026.",
+   "verdict": "supported"
+  },
+  {
+   "id": 8,
+   "number": "£946k",
+   "evidence": [
+    {
+     "address": "A3.1",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Online",
+   "source_measure": "Online revenue",
+   "source_period": "Nov-26 Actual",
+   "source_scope": "Online",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A3.1",
+   "reasoning": "November Online revenue is 964.2 thousand pounds, so the memo appears to have transposed digits.",
+   "verdict": "contradicted"
+  },
+  {
+   "id": 9,
+   "number": "44.9%",
+   "evidence": [
+    {
+     "address": "A6.1",
+     "quote": ""
+    },
+    {
+     "address": "A4.1",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Gross margin",
+   "source_measure": "Gross profit and Total revenue",
+   "source_period": "Nov-26 Actual",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "divide(A6.1, A4.1)",
+   "reasoning": "Gross margin is gross profit divided by total revenue for November.",
+   "verdict": "supported"
+  },
+  {
+   "id": 10,
+   "number": "46.0%",
+   "evidence": [
+    {
+     "address": "A6.2",
+     "quote": ""
+    },
+    {
+     "address": "A4.2",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "a budget of",
+   "source_measure": "Gross profit and Total revenue",
+   "source_period": "Nov-26 Budget",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "divide(A6.2, A4.2)",
+   "reasoning": "Budgeted gross margin is budgeted gross profit divided by budgeted total revenue.",
+   "verdict": "supported"
+  },
+  {
+   "id": 12,
+   "number": "4,466",
+   "evidence": [
+    {
+     "address": "A4.1",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Revenue, Actual",
+   "source_measure": "Total revenue",
+   "source_period": "Nov-26 Actual",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A4.1",
+   "reasoning": "This matches actual total revenue for November.",
+   "verdict": "supported"
+  },
+  {
+   "id": 13,
+   "number": "4,450",
+   "evidence": [
+    {
+     "address": "A4.2",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Revenue, Budget",
+   "source_measure": "Total revenue",
+   "source_period": "Nov-26 Budget",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A4.2",
+   "reasoning": "This matches budgeted total revenue for November.",
+   "verdict": "supported"
+  },
+  {
+   "id": 14,
+   "number": "16",
+   "evidence": [
+    {
+     "address": "A4.3",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Revenue, Variance",
+   "source_measure": "Total revenue Var",
+   "source_period": "Nov-26",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A4.3",
+   "reasoning": "This matches the November revenue variance to budget.",
+   "verdict": "supported"
+  },
+  {
+   "id": 15,
+   "number": "2,004",
+   "evidence": [
+    {
+     "address": "A6.1",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Gross profit, Actual",
+   "source_measure": "Gross profit",
+   "source_period": "Nov-26 Actual",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A6.1",
+   "reasoning": "This matches actual gross profit for November.",
+   "verdict": "supported"
+  },
+  {
+   "id": 16,
+   "number": "2,047",
+   "evidence": [
+    {
+     "address": "A6.2",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Gross profit, Budget",
+   "source_measure": "Gross profit",
+   "source_period": "Nov-26 Budget",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A6.2",
+   "reasoning": "This matches budgeted gross profit for November.",
+   "verdict": "supported"
+  },
+  {
+   "id": 17,
+   "number": "(43)",
+   "evidence": [
+    {
+     "address": "A6.3",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Gross profit, Variance",
+   "source_measure": "Gross profit Var",
+   "source_period": "Nov-26",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A6.3",
+   "reasoning": "This matches the adverse gross profit variance for November.",
+   "verdict": "supported"
+  },
+  {
+   "id": 18,
+   "number": "581",
+   "evidence": [
+    {
+     "address": "A10.1",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "EBITDA, Actual",
+   "source_measure": "EBITDA",
+   "source_period": "Nov-26 Actual",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A10.1",
+   "reasoning": "This matches actual EBITDA for November.",
+   "verdict": "supported"
+  },
+  {
+   "id": 19,
+   "number": "685",
+   "evidence": [
+    {
+     "address": "A10.2",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "EBITDA, Budget",
+   "source_measure": "EBITDA",
+   "source_period": "Nov-26 Budget",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A10.2",
+   "reasoning": "This matches budgeted EBITDA for November.",
+   "verdict": "supported"
+  },
+  {
+   "id": 20,
+   "number": "(114)",
+   "evidence": [
+    {
+     "address": "A10.3",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "EBITDA, Variance",
+   "source_measure": "EBITDA Var",
+   "source_period": "Nov-26",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A10.3",
+   "reasoning": "The accounts show an EBITDA variance of -103.7 thousand pounds, not -114.",
+   "verdict": "contradicted"
+  },
+  {
+   "id": 21,
+   "number": "£581k",
+   "evidence": [
+    {
+     "address": "A10.1",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "EBITDA",
+   "source_measure": "EBITDA",
+   "source_period": "Nov-26 Actual",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A10.1",
+   "reasoning": "This matches actual EBITDA for November.",
+   "verdict": "supported"
+  },
+  {
+   "id": 22,
+   "number": "£104k",
+   "evidence": [
+    {
+     "address": "A10.3",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "below budget",
+   "source_measure": "EBITDA Var",
+   "source_period": "Nov-26",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A10.3",
+   "reasoning": "The accounts show EBITDA below budget by this amount.",
+   "verdict": "supported"
+  },
+  {
+   "id": 23,
+   "number": "£48k",
+   "evidence": [
+    {
+     "address": "A9.3",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "marketing overspent by",
+   "source_measure": "Marketing Var",
+   "source_period": "Nov-26",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A9.3",
+   "reasoning": "The marketing overspend matches, although it is less than half of the EBITDA shortfall, so \"mainly because\" is worth rewording.",
+   "verdict": "supported"
+  },
+  {
+   "id": 24,
+   "number": "£45.8m",
+   "evidence": [
+    {
+     "address": "A4.6",
+     "quote": ""
+    },
+    {
+     "address": "A4.7",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Year to date, revenue",
+   "source_measure": "Total revenue YTD Budget",
+   "source_period": "YTD Budget",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "other_measure",
+   "calculation": "A4.6",
+   "reasoning": "The memo's figure is the year-to-date budget, while actual year-to-date revenue is 45,996.8 thousand pounds.",
+   "verdict": "contradicted"
+  },
+  {
+   "id": 25,
+   "number": "£197k",
+   "evidence": [
+    {
+     "address": "A4.8",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "ahead of budget",
+   "source_measure": "Total revenue YTD Var",
+   "source_period": "YTD",
+   "source_scope": "Marlow Outdoor Group",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "A4.8",
+   "reasoning": "This matches the year-to-date revenue variance to budget.",
+   "verdict": "supported"
+  },
+  {
+   "id": 26,
+   "number": "£2.7m",
+   "evidence": [
+    {
+     "address": "B3.1",
+     "quote": ""
+    },
+    {
+     "address": "B3.2",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "Net debt rose to",
+   "source_measure": "Net debt",
+   "source_period": "30 Nov 2026",
+   "source_scope": "",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "B3.1",
+   "reasoning": "Net debt at 30 November matches and was higher than at 31 October.",
+   "verdict": "supported"
+  },
+  {
+   "id": 27,
+   "number": "£2.4m",
+   "evidence": [
+    {
+     "address": "B3.2",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "at the end of October",
+   "source_measure": "Net debt",
+   "source_period": "31 Oct 2026",
+   "source_scope": "",
+   "source_unit": "GBP'000",
+   "description": "same",
+   "calculation": "B3.2",
+   "reasoning": "This matches net debt at 31 October.",
+   "verdict": "supported"
+  },
+  {
+   "id": 28,
+   "number": "212",
+   "evidence": [
+    {
+     "address": "B4.1",
+     "quote": ""
+    }
+   ],
+   "memo_measure": "people",
+   "source_measure": "Headcount (FTE)",
+   "source_period": "30 Nov 2026",
+   "source_scope": "",
+   "source_unit": "FTE",
+   "description": "other_measure",
+   "calculation": "B4.1",
+   "reasoning": "The source gives 212 full-time equivalents, which is not necessarily the number of people.",
+   "verdict": "contradicted"
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 memo.md checked against income.csv
-2 wrong, 2 can't prove, 3 proven. 4 numbers not checked.
+4 of 7 numbers need your eyes: 2 wrong, 2 can't be proven. 3 proven. 4 numbers not checked.
 
 WRONG (2): fix these
 
@@ -48,4 +48,4 @@ NOT CHECKED (4)
 
 Proven means the memo matches the source file. It does not mean the source is right.
 In a real check an AI model picks cells and can pick the wrong one. Compare the cells for any number that matters.
-2 wrong, 2 can't prove, 3 proven. 4 numbers not checked. Cost: $0.00 (sample, with a reply written by hand and not by a model).
+4 of 7 numbers need your eyes: 2 wrong, 2 can't be proven. 3 proven. 4 numbers not checked. Cost: $0.00 (sample, with a reply written by hand and not by a model).

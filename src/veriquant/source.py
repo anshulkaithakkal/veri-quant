@@ -10,12 +10,13 @@ import hashlib
 import io
 import re
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from functools import cached_property
 from pathlib import Path
-from typing import TypeVar
+from typing import Any, TypeVar
 
+from veriquant.excel import Block, Line, Workbook, read_workbook
 from veriquant.units import (
     CURRENCY,
     PERCENT_KINDS,
@@ -191,6 +192,8 @@ class Place:
     headings: tuple[str, ...] = ()
     note: str = ""  # the footnote its label refers to
     unread: str = ""  # why code cannot tell which row or column this is
+    cell_name: str = ""  # in a workbook: "Income!C5"
+    table: "Source | None" = field(default=None, repr=False, compare=False)
 
     @property
     def description(self) -> str:
@@ -230,6 +233,8 @@ class Source:
     rows: tuple[Row, ...]
     default_scale: int | None = None  # used only where the table says nothing
     default_from: str = "from --units"
+    sheet: str = ""
+    letters: tuple[str, ...] = ()  # in a workbook: the letter of each column
 
     @property
     def stated_scale(self) -> int | None:
@@ -266,7 +271,16 @@ class Source:
             headings=self.headings,
             note=found.note,
             unread=self._unread(found, column, heading),
+            cell_name=self._cell_name(found.line, column),
+            table=self,
         )
+
+    def _cell_name(self, line: int, column: int) -> str:
+        if not self.sheet:
+            return ""
+        plain_name = re.fullmatch(r"[^\W\d]\w*", self.sheet)
+        sheet = self.sheet if plain_name else "'" + self.sheet.replace("'", "''") + "'"
+        return f"{sheet}!{self.letters[column - 1]}{line}"
 
     def _unread(self, row: Row, column: int, heading: str) -> str:
         if not re.search(r"[^\W\d_]", f"{row.name}{row.account}{row.section}") and not years_in(
@@ -369,11 +383,14 @@ _INDEX_ROW = re.compile(r"\bindex(?:\s*\([^)]*\))?\s*$", re.I)
 
 
 def years_in(text: str) -> set[int]:
+    months = re.findall(
+        r"\b(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec)(?:-| ?')(\d\d)\b", text, re.I
+    )
     full = {int(year) for year in re.findall(r"(?<![\d.,$])((?:19|20)\d\d)(?!\d|[.,]\d)", text)}
     short = re.findall(
         r"(?:\bFY ?'?|'|\b[1-4]Q ?'?|\bQ[1-4] ?'|\bH[12] ?'|\b[12]H ?'?)(\d\d)\b", text
     )
-    return full | {2000 + int(year) for year in short}
+    return full | {2000 + int(year) for year in (*short, *months)}
 
 
 def _one_line(text: str) -> str:
@@ -388,6 +405,35 @@ def read_source(path: Path, name: str | None = None, units: str | None = None) -
     """Read a CSV table. `units` is used only where the table states no unit."""
     data = path.read_bytes()
     lines = _lines(decode(data, path), path)
+    return _table(lines, path, hashlib.sha256(data).hexdigest(), name or path.stem, units)
+
+
+def read_sheets(
+    path: Path, name: str, sheet: str | None = None, units: str | None = None
+) -> tuple[list[Source], tuple[str, ...]]:
+    """The tables of an Excel workbook, and the hidden sheets that were not read."""
+    data = path.read_bytes()
+    book: Workbook = read_workbook(data, path, sheet)
+    digest = hashlib.sha256(data).hexdigest()
+    several = {block.sheet for block in book.blocks if block.number > 1}
+    tables = []
+    for block in book.blocks:
+        full = name if len(book.blocks) == 1 else f"{name}/{block.sheet}"
+        if block.sheet in several:
+            full += f" table {block.number}"
+        table = _table(block.lines, path, digest, full, units)
+        tables.append(replace(table, **_from_sheet(table, block)))
+    return tables, book.hidden
+
+
+def _from_sheet(table: Source, block: Block) -> dict[str, Any]:
+    """What a sheet adds. Its name often says the segment or the period, as a title does."""
+    says = "" if re.fullmatch(r"(?:sheet|table)\s*\d*", block.sheet, re.I) else block.sheet
+    title = ": ".join(part for part in (says, table.title) if part)
+    return {"title": title, "sheet": block.sheet, "letters": block.columns[1:]}
+
+
+def _table(lines: list[Line], path: Path, digest: str, name: str, units: str | None) -> Source:
     title, headings, body = _split(lines, path)
     rows = []
     notes: dict[str, str] = {}
@@ -408,9 +454,9 @@ def read_source(path: Path, name: str | None = None, units: str | None = None) -
     if not rows:
         raise ValueError(f"{path}: found no rows with figures")
     return Source(
-        name or path.stem,
+        name,
         str(path),
-        hashlib.sha256(data).hexdigest(),
+        digest,
         title,
         headings,
         tuple(replace(row, note=footnote_of(row.name, notes)) for row in rows),

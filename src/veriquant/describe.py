@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from veriquant.calculate import Result
+from veriquant.columns import is_report, read_column, without_year_to_date
 from veriquant.memo import MemoNumber
 from veriquant.periods import when, without_base, years_back
 from veriquant.source import Place, years_in
@@ -49,10 +50,12 @@ _SAME = {
     "revenue": "revenue sales turnover",
     "income": "income profit earnings loss margin eps",
     "cost": "cost expense spending spend",
-    "staff": "staff employee headcount people workforce worker",
+    "staff": "staff employee headcount heads people workforce worker",
     "store": "store shop outlet",
     "dividend": "dividend payout",
     "tax": "tax taxes",
+    "capex": "capex expenditure",
+    "research": "research r&d",
     "equity": "equity shareholder stockholder",
     "share": "share per-share eps",
     "repurchase": "repurchase bought buyback repurchased",
@@ -124,7 +127,9 @@ def _sentences(text: str) -> list[str]:
 _OPENING = re.compile(
     r"\s*(?:in|for|during|at|as of|by)\b[^,.;:]{0,40}?\b(?:19|20)\d\d\b", re.I
 )  # "In 2024, revenue was $5 million and costs were $3 million"
-_CONTRAST = re.compile(rf"{_ELSEWHERE.pattern}|\b(?:since|on the)\b", re.I)
+_CONTRAST = re.compile(
+    rf"{_ELSEWHERE.pattern}|\b(?:since|on the|behind|ahead of|up on|down on)\b", re.I
+)
 
 
 def plain_years(text: str) -> set[int]:
@@ -261,12 +266,14 @@ def _list(years: set[int]) -> str:
 
 def _lengths(number: MemoNumber, result: Result) -> Doubt | None:
     def lengths(text: str) -> set[str]:
-        text = _FRACTION.sub(" ", text)
+        text = without_year_to_date(_FRACTION.sub(" ", text))
         return {name for name, pattern in _LENGTHS.items() if _has(pattern, text)}
 
     said = lengths(number.claim) or lengths(number.sentence)
     found = set()
     for place in result.places:
+        if not place.prose and read_column(place.heading).year_to_date:
+            continue  # `match` compares these
         # Prose first says it next to the figure, a table in the heading and then the title.
         texts = (place.heading, place.name, place.quote, place.title)
         found |= next((names for text in texts if (names := lengths(text))), set())
@@ -384,6 +391,7 @@ _COLUMN_KINDS = frozenset(
         "fair",
         "carrying",
     }
+    | {"jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec"}
     | {"cost", "budget", "plan", "high", "book", "notional", "gross", "adjustment", "share"}
 )
 
@@ -445,6 +453,15 @@ def _part(number: MemoNumber, result: Result) -> Doubt | None:
     """A column for one part, next to a column for the whole, that the memo does not name."""
     memo = f"{number.sentence} {number.heading} {_sentence_before(number)}"
     for place in result.places:
+        if is_report(place):
+            # "Nov-26 Actual" is a version of the whole, "Europe Actual" is a part.
+            parts = {read_column(heading).part for heading in place.headings}
+            part = read_column(place.heading).part
+            if words_of(part) and len(parts) > 1 and not is_named(part, memo):
+                return Doubt("wrong_scope", f'the source gives it only for "{place.heading}".')
+            continue
+        if not place.prose and place.heading and not read_column(place.heading).part:
+            continue  # "YTD" next to "Jan" and "Feb"
         others = [heading for heading in place.headings if heading != place.heading]
         named = words_of(place.heading) - _COLUMN_KINDS
         # Columns for Europe and Asia, and a memo that names neither.
@@ -494,7 +511,8 @@ def _qualifiers(number: MemoNumber, result: Result) -> Doubt | None:
         if name == "average":
             titles += " average" * any(_title_averages(place, around) for place in places)
         said = "average|averaged?|avg|mean|typical(?:ly)?" if name == "average" else pattern
-        if _has(pattern, titles) and not _has(said, around):
+        spelled = any(says_initials(place.name, around) for place in places)
+        if _has(pattern, titles) and not _has(said, around) and not spelled:
             return Doubt("wrong_measure", f'the source says "{name}", the memo does not.')
     return _net(around, result)
 
@@ -624,6 +642,13 @@ def _name_words(name: str) -> set[str]:
     return set() if _BALANCE_AT.match(name) else words_of(name)
 
 
+def says_initials(name: str, text: str) -> bool:
+    """Whether a text says "GOP" or "F&B" for "Gross operating profit" or "Food and beverage"."""
+    words = re.findall(r"[A-Za-z]+", re.sub(r"\([^)]*\)", " ", name))
+    short = "".join("&" if word.lower() == "and" else word[0].upper() for word in words)
+    return len(short) > 2 and re.search(rf"(?<![\w&]){re.escape(short)}(?![\w&])", text) is not None
+
+
 def _said_names(number: MemoNumber, result: Result) -> set[str]:
     """The words the memo uses for what it measures.
 
@@ -662,7 +687,11 @@ def _names(number: MemoNumber, result: Result) -> Doubt | None:
     if _whole_column(result):
         return None
     margin = re.search(r"\bmargins?\b", number.sentence, re.I)
-    strange = [name for name in names if not words_of(name) & said]
+    strange = [
+        name
+        for name in names
+        if not words_of(name) & said and not says_initials(name, number.sentence)
+    ]
     if margin and len(names) > 1:
         strange = [name for name in strange if "revenue" not in words_of(name)]
     if not strange:

@@ -90,7 +90,10 @@ def test_a_check_over_stdio(folder: Path) -> None:
         assert json.loads(result.content[0].text) == data
         assert list(data)[:3] == ["all_proven", "summary", "rule"]
         assert data["all_proven"] is False
-        assert data["summary"] == "1 wrong, 1 can't prove, 1 proven. 1 number not checked."
+        assert data["summary"] == (
+            "2 of 3 numbers need your eyes: 1 wrong, 1 can't be proven. 1 proven. "
+            "1 number not checked."
+        )
         assert [found["status"] for found in data["results"]] == ["wrong", "cant_prove", "proven"]
         assert [source["name"] for source in data["sources"]] == ["income", "notes"]
 

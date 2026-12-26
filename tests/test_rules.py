@@ -502,7 +502,7 @@ def test_what_looks_wrong_comes_before_what_is_only_unproven(tmp_path: Path) -> 
         (5, True),
         (1, False),
     ]
-    wanted = "3 can't prove (2 look wrong: $3,400 million on line 3 and $9 million on line 5)"
+    wanted = "2 look wrong ($3,400 million on line 3 and $9 million on line 5), 1 can't be proven."
     assert wanted in report.summary(done)
     text = report.text(done, "memo.md", "")
     first = text.index("LOOKS WRONG (2): the AI found a problem that code could not confirm")

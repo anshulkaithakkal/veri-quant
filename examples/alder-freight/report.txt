@@ -1,5 +1,5 @@
 memo.md checked against income.csv, segments.csv and page.txt
-2 wrong, 1 can't prove (1 looks wrong: $101.7 million on line 6), 6 proven. 1 number not checked.
+3 of 9 numbers need your eyes: 2 wrong, 1 looks wrong ($101.7 million on line 6). 6 proven. 1 number not checked.
 
 WRONG (2): fix these
 
@@ -62,4 +62,4 @@ NOT CHECKED (1)
 
 Proven means the memo matches the source file. It does not mean the source is right.
 An AI model picked these cells and can pick the wrong one. Compare the cells for any number that matters.
-2 wrong, 1 can't prove (1 looks wrong: $101.7 million on line 6), 6 proven. 1 number not checked. Cost: $0.00 (reply from a file).
+3 of 9 numbers need your eyes: 2 wrong, 1 looks wrong ($101.7 million on line 6). 6 proven. 1 number not checked. Cost: $0.00 (reply from a file).

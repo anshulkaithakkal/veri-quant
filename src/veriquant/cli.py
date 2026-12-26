@@ -14,11 +14,12 @@ import anthropic
 
 from veriquant import baseline, check, claims, data, evaluate, handoff, report
 from veriquant.generate import generate
-from veriquant.library import TEXT_TYPES, Library, sources_from
+from veriquant.library import Library, sources_from
 from veriquant.llm import CACHE_DIR, EFFORT, LLM, MODEL
 from veriquant.source import decode
 from veriquant.units import SCALES
 from veriquant.verify import cross_check, verify
+from veriquant.word import read_document, refuse_other_types, with_comments
 
 
 def _data(args: argparse.Namespace) -> int:
@@ -101,10 +102,10 @@ def _check(args: argparse.Namespace) -> int:
         print(f"sample files: {memo_path} and {sources[0]}", file=sys.stderr)
     elif not memo_path or not sources:
         args.usage_error("give a memo and at least one --source, or use --example")
-    if memo_path.suffix.lower() not in TEXT_TYPES:
-        raise ValueError(f"{memo_path}: a memo must be one of {', '.join(TEXT_TYPES)}")
+    refuse_other_types(memo_path)
     memo_bytes = memo_path.read_bytes()
-    memo = decode(memo_bytes, memo_path)
+    document = read_document(memo_bytes, memo_path)
+    memo = document.text
     digest = hashlib.sha256(memo_bytes).hexdigest()
     library = sources_from(sources, args.units)
     check.refuse_memo_as_source(digest, library)
@@ -129,7 +130,7 @@ def _check(args: argparse.Namespace) -> int:
         answers = _ask_model(memo, memo_path, library, llm)
         cost = f"Cost: ${llm.new_cost:.4f}."
         model = llm.model
-    done = check.judge(memo, library, answers)
+    done = check.judge(document, library, answers)
     if args.json:
         result = report.as_json(done, str(memo_path), digest, model, llm.new_cost or 0.0)
         return _show(done, json.dumps(result, indent=2, ensure_ascii=False) + "\n")
@@ -167,11 +168,17 @@ def _finish(args: argparse.Namespace) -> int:
     if missing:
         print(f"note: no {', '.join(missing)}, so its numbers can't be proven", file=sys.stderr)
     given = [part for path in job.replies if path.is_file() for part in _replies(path)]
-    done = check.judge(job.memo, job.library, check.answers_from(given, job.memo))
+    done = check.judge(job.memo, job.library, check.answers_from(given, job.memo.text))
     output = report.text(done, job.memo_path.name, "Answered without an API call.")
     # A long report is easier to read from a file, for a person and for an AI tool.
     job.report.write_text(output, encoding="utf-8", newline="\n")
     print(f"saved the report as {job.report}", file=sys.stderr)
+    if job.memo_path.suffix.lower() == ".docx":
+        marked = args.finish / f"{job.memo_path.stem}-checked.docx"
+        found = report.word_comments(done)
+        summary = report.word_summary(done)
+        marked.write_bytes(with_comments(job.memo_data, job.memo_path, summary, found))
+        print(f"saved a copy of your report with comments as {marked}", file=sys.stderr)
     if args.json:
         model = "not recorded: another AI tool answered"
         result = report.as_json(done, str(job.memo_path), job.memo_sha256, model, 0.0)
@@ -425,13 +432,13 @@ def build_parser() -> argparse.ArgumentParser:
         epilog="exit codes: 0 every number is proven, 1 the check did not finish, 2 bad arguments, "
         "3 nothing is wrong but something is not proven, 4 at least one number is wrong",
     )
-    command.add_argument("memo", nargs="?", type=Path, help="the memo, a .md or .txt file")
+    command.add_argument("memo", nargs="?", type=Path, help="the memo, a .docx, .md or .txt file")
     command.add_argument(
         "--source",
         action="append",
         default=[],
-        metavar="[NAME=]FILE",
-        help="a .csv table, or a .txt or .md file; repeat it for each source",
+        metavar="[NAME=]FILE[#SHEET]",
+        help="an .xlsx or .csv table, or a .txt or .md file; repeat it for each source",
     )
     command.add_argument("--units", choices=list(SCALES)[:4], help="for tables that state no unit")
     command.add_argument("--json", action="store_true", help="print JSON instead of a report")

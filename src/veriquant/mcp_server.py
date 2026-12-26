@@ -18,9 +18,9 @@ from typing import Annotated, Any, Literal
 import anthropic
 
 from veriquant import check, report
-from veriquant.library import TEXT_TYPES, read_sources
+from veriquant.library import parse_spec, read_sources
 from veriquant.llm import LLM
-from veriquant.source import decode
+from veriquant.word import Document, read_document, refuse_other_types
 
 DESCRIPTION = (
     "Checks every number in a finance memo against source files on this computer. Returns each as "
@@ -59,20 +59,22 @@ class Checker:
             raise ValueError("give at least one file in source_paths")
         if memo_path is not None:
             path = _full_path(memo_path)
-            if path.suffix.lower() not in TEXT_TYPES:
-                raise ValueError(f"{path}: a memo must be one of {', '.join(TEXT_TYPES)}")
+            refuse_other_types(path)
             data = path.read_bytes()
-            memo = decode(data, path)
+            memo = read_document(data, path)
         else:
-            memo = memo_text or ""
-            data = memo.encode("utf-8", "replace")
-        library = read_sources([(_full_path(source), None) for source in source_paths], units)
+            memo = Document(memo_text or "")
+            data = memo.text.encode("utf-8", "replace")
+        files = [parse_spec(source) for source in source_paths]
+        for file in files:
+            _full_path(str(file.path))
+        library = read_sources(files, units)
         digest = hashlib.sha256(data).hexdigest()
         check.refuse_memo_as_source(digest, library)
 
         with self._one_at_a_time:
             before = self.llm.new_cost or 0.0
-            done = check.judge(memo, library, check.ask(memo, library, self.llm))
+            done = check.judge(memo, library, check.ask(memo.text, library, self.llm))
             cost = (self.llm.new_cost or 0.0) - before
         result = report.as_json(done, memo_path, digest, self.llm.model, cost)
         if any(found.code == "cost_limit" for found in done.results):
@@ -130,7 +132,11 @@ def build(llm: LLM) -> Any:
 
     def check_numbers(
         source_paths: Annotated[
-            list[str], Field(description="Full paths of the sources: .csv tables, .txt or .md text")
+            list[str],
+            Field(
+                description="Full paths of the sources: .xlsx or .csv tables, .txt or .md text. "
+                "For one sheet of a workbook, add # and its name"
+            ),
         ],
         memo_path: Annotated[
             str | None, Field(description="Full path of the memo, .md or .txt. Or use memo_text")

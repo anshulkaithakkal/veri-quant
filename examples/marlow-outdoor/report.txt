@@ -1,0 +1,139 @@
+report.md checked against accounts.xlsx
+4 of 26 numbers need your eyes: 3 wrong, 1 looks wrong (£45.8m on line 17). 22 proven (2 with an assumed unit). 2 numbers not checked.
+accounts.xlsx states no unit. 2 figures assume GBP thousands. Confirm with --units thousands.
+
+WRONG (3): fix these
+
+1. Line 5: "to £946k"
+   Source gives: £964.2 thousand
+   Cell:         accounts/P&L > Revenue > Online > Nov-26 Actual = 964.2 (in thousands) ['P&L'!B10]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+2. Line 13: "EBITDA, Variance: (114)"
+   Source gives: -£103.7 thousand
+   Cell:         accounts/P&L > Revenue > EBITDA > Nov-26 Var = -103.7 (in thousands) ['P&L'!D17]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+3. Line 19: "We ended the month with 212 people"
+   Why:          the number is in the source, but the source calls it "Headcount (FTE)". The model's reason: The source gives 212 full-time equivalents, which is not necessarily the number of people.
+   Cell:         accounts/Cash > Headcount (FTE) > 30 Nov 2026 = 212 [Cash!B6]
+   Table title:  "Cash: Cash and debt"
+
+LOOKS WRONG (1): the AI found a problem that code could not confirm
+
+4. Line 17: "Year to date, revenue is £45.8m"
+   Why:          the source gives £45,996.8 thousand, but that may not be the figure the memo means. The model's reason: The memo's figure is the year-to-date budget, while actual year-to-date revenue is 45,996.8 thousand pounds.
+   Cell:         accounts/P&L > Revenue > Total revenue > YTD Actual = 45,996.8 (in thousands) ['P&L'!G11]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+PROVEN (22)
+
+5. Line 3: "Revenue for November was £4.47m"
+   Cell:         accounts/P&L > Revenue > Total revenue > Nov-26 Actual = 4,466.2 (in thousands) ['P&L'!B11]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+6. Line 3: "0.4% ahead of budget"
+   Cell:         accounts/P&L > Revenue > Total revenue > Nov-26 Var % = 0.4% ['P&L'!E11]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+7. Line 3: "11.0% up on last year"
+   Cells:        accounts/P&L > Revenue > Total revenue > Nov-26 Actual = 4,466.2 ['P&L'!B11]
+                 accounts/P&L > Revenue > Total revenue > Nov-25 Actual = 4,022.3 ['P&L'!F11]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+   Calculation:  (4,466.2 - 4,022.3) / 4,022.3 = 11.04%
+
+8. Line 5: "Retail was £136k behind budget"
+   Cell:         accounts/P&L > Revenue > Retail > Nov-26 Var = -135.6 (in thousands) ['P&L'!D8]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+   Note:         another number in this sentence is flagged.
+
+9. Line 5: "at £2,314k"
+   Cell:         accounts/P&L > Revenue > Retail > Nov-26 Actual = 2,314.4 (in thousands) ['P&L'!B8]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+   Note:         another number in this sentence is flagged.
+
+10. Line 5: "Online grew 25% year on year"
+   Cells:        accounts/P&L > Revenue > Online > Nov-26 Actual = 964.2 ['P&L'!B10]
+                 accounts/P&L > Revenue > Online > Nov-25 Actual = 771.3 ['P&L'!F10]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+   Calculation:  (964.2 - 771.3) / 771.3 = 25.01%
+   Note:         another number in this sentence is flagged.
+
+11. Line 7: "Gross margin was 44.9%"
+   Cells:        accounts/P&L > Revenue > Gross profit > Nov-26 Actual = 2,004.3 ['P&L'!B13]
+                 accounts/P&L > Revenue > Total revenue > Nov-26 Actual = 4,466.2 ['P&L'!B11]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+   Calculation:  2,004.3 / 4,466.2 = 44.88%
+
+12. Line 7: "against a budget of 46.0%"
+   Cells:        accounts/P&L > Revenue > Gross profit > Nov-26 Budget = 2,047.0 ['P&L'!C13]
+                 accounts/P&L > Revenue > Total revenue > Nov-26 Budget = 4,450.0 ['P&L'!C11]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+   Calculation:  2,047.0 / 4,450.0 = 46.00%
+
+13. Line 11: "Revenue, Actual: 4,466"
+   Cell:         accounts/P&L > Revenue > Total revenue > Nov-26 Actual = 4,466.2 (in thousands) ['P&L'!B11]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+14. Line 11: "Revenue, Budget: 4,450"
+   Cell:         accounts/P&L > Revenue > Total revenue > Nov-26 Budget = 4,450.0 (in thousands) ['P&L'!C11]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+15. Line 11: "Revenue, Variance: 16"
+   Cell:         accounts/P&L > Revenue > Total revenue > Nov-26 Var = 16.2 (in thousands) ['P&L'!D11]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+16. Line 12: "Gross profit, Actual: 2,004"
+   Cell:         accounts/P&L > Revenue > Gross profit > Nov-26 Actual = 2,004.3 (in thousands) ['P&L'!B13]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+17. Line 12: "Gross profit, Budget: 2,047"
+   Cell:         accounts/P&L > Revenue > Gross profit > Nov-26 Budget = 2,047.0 (in thousands) ['P&L'!C13]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+18. Line 12: "Gross profit, Variance: (43)"
+   Cell:         accounts/P&L > Revenue > Gross profit > Nov-26 Var = -42.7 (in thousands) ['P&L'!D13]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+19. Line 13: "EBITDA, Actual: 581"
+   Cell:         accounts/P&L > Revenue > EBITDA > Nov-26 Actual = 581.3 (in thousands) ['P&L'!B17]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+20. Line 13: "EBITDA, Budget: 685"
+   Cell:         accounts/P&L > Revenue > EBITDA > Nov-26 Budget = 685.0 (in thousands) ['P&L'!C17]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+21. Line 15: "EBITDA was £581k"
+   Cell:         accounts/P&L > Revenue > EBITDA > Nov-26 Actual = 581.3 (in thousands) ['P&L'!B17]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+22. Line 15: "£104k below budget"
+   Cell:         accounts/P&L > Revenue > EBITDA > Nov-26 Var = -103.7 (in thousands) ['P&L'!D17]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+23. Line 15: "mainly because marketing overspent by £48k"
+   Cell:         accounts/P&L > Revenue > Marketing > Nov-26 Var = -48.3 (in thousands) ['P&L'!D16]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+
+24. Line 17: "£197k ahead of budget"
+   Cell:         accounts/P&L > Revenue > Total revenue > YTD Var = 196.8 (in thousands) ['P&L'!I11]
+   Table title:  "P&L: Marlow Outdoor Group Management accounts - November 2026 GBP'000"
+   Note:         another number in this sentence is flagged.
+
+25. Line 19: "Net debt rose to £2.7m"
+   Cell:         accounts/Cash > Net debt > 30 Nov 2026 = -2,658 (in thousands, assumed) [Cash!B4]
+   Table title:  "Cash: Cash and debt"
+   Note:         the source does not say that it is in GBP.
+
+26. Line 19: "from £2.4m at the end of October"
+   Cell:         accounts/Cash > Net debt > 31 Oct 2026 = -2,385 (in thousands, assumed) [Cash!C4]
+   Table title:  "Cash: Cash and debt"
+   Note:         the source does not say that it is in GBP.
+
+NOT CHECKED (2)
+   Line 1: November 2026 is a date, time or period.
+   Line 9: '000 is a unit.
+
+Proven means the memo matches the source file. It does not mean the source is right.
+An AI model picked these cells and can pick the wrong one. Compare the cells for any number that matters.
+4 of 26 numbers need your eyes: 3 wrong, 1 looks wrong (£45.8m on line 17). 22 proven (2 with an assumed unit). 2 numbers not checked. Cost: $0.00 (reply from a file).

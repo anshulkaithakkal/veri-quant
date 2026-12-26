@@ -33,6 +33,7 @@ from veriquant.memo import Memo, MemoNumber, read_memo, without_comments
 from veriquant.periods import differ, period_in, when, years_back
 from veriquant.source import Place, years_in
 from veriquant.units import SCALE_NAMES, SCALES, TIME_KINDS, Kind
+from veriquant.word import Document
 
 FIGURES_PER_CALL = 15  # more would not leave room for the answers
 MAX_TOKENS = 16_000
@@ -319,6 +320,12 @@ class CheckResult:
         return unproven and self.answer.verdict == "contradicted"
 
     @property
+    def only_wording(self) -> bool:
+        """The number is in the cell that the model points to, and only the words are in doubt."""
+        unproven = self.status is Finding.CANT_PROVE and self.answer is not None
+        return unproven and self.answer.verdict == "supported" and self.value == "agrees"
+
+    @property
     def guesses_unit(self) -> bool:
         """It is right only if two tables without a unit use the same one."""
         return self.result is not None and self.result.term.unknown == SAME_UNIT
@@ -356,6 +363,7 @@ class Check:
     forecasts: tuple[MemoNumber, ...]  # not checked, because the model says they look ahead
     notices: tuple[str, ...] = ()
     assumptions: tuple[Assumption, ...] = ()
+    document: Document = field(default_factory=lambda: Document(""))
 
     @property
     def not_checked(self) -> tuple[MemoNumber, ...]:
@@ -366,9 +374,10 @@ class Check:
         return tuple(result for result in self.results if result.status is status)
 
 
-def judge(memo_text: str, library: Library, answers: Answers) -> Check:
+def judge(memo: str | Document, library: Library, answers: Answers) -> Check:
     """Turn the model's answers into findings. No model is involved from here on."""
-    memo = read_memo(memo_text)
+    document = memo if isinstance(memo, Document) else Document(memo)
+    memo = read_memo(document.text)
     results, forecasts = [], []
     latest = _latest_year(library)
     for number in memo.checked:
@@ -384,14 +393,19 @@ def judge(memo_text: str, library: Library, answers: Answers) -> Check:
     results, assumptions = _with_assumed_units(results, answers, library)
     results = _beside_flagged(_two_ends(results))
     results.sort(key=lambda result: (_urgency(result), result.number.id))
-    notices = []
+    notices = list(library.notices)
     if answers.unknown:
         many = "answer" if answers.unknown == 1 else "answers"
         notices.append(f"ignored {answers.unknown} {many} about numbers not in the memo")
     for hidden in memo.hidden:
         shown = hidden if len(hidden) <= 80 else f"{hidden[:80]} ..."
         notices.append(f"the memo has hidden text with a number, which was not checked: {shown}")
-    return Check(memo, library, tuple(results), tuple(forecasts), tuple(notices), assumptions)
+    if document.unread:
+        parts = " and ".join(document.unread)
+        notices.append(f"{parts} of the report may hold figures, which were not checked")
+    return Check(
+        memo, library, tuple(results), tuple(forecasts), tuple(notices), assumptions, document
+    )
 
 
 def _two_ends(results: list[CheckResult]) -> list[CheckResult]:
@@ -490,8 +504,8 @@ def _urgency(result: CheckResult) -> int:
     if result.status is Finding.WRONG:
         return 1 if result.minor else 0
     if result.status is Finding.CANT_PROVE:
-        return 2 if result.suspected else 3
-    return 4
+        return 2 if result.suspected else 4 if result.only_wording else 3
+    return 5
 
 
 # --- units that no source states ----------------------------------------------

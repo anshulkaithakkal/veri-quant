@@ -13,6 +13,7 @@ from veriquant.compare import calculation_text
 from veriquant.memo import MemoNumber, NotChecked
 from veriquant.source import Place
 from veriquant.units import CURRENCY, SCALE_NAMES
+from veriquant.word import Comment, Document
 
 RULE = (
     "Show the user the summary. Call a number verified only if its status is proven. List every "
@@ -26,6 +27,10 @@ CAUTION = (
 )
 _LAST_DIGIT = "LAST DIGIT ({}): wrong, but only in the last digit"
 _LOOKS_WRONG = "LOOKS WRONG ({}): the AI found a problem that code could not confirm"
+_ONLY_WORDING = (
+    "NUMBER MATCHES, WORDING NOT CONFIRMED ({}): the number is in the cell shown. Code could not "
+    "confirm that the words fit, so compare them"
+)
 _HEADINGS = {
     Finding.WRONG: "WRONG ({}): fix these",
     Finding.CANT_PROVE: "CAN'T PROVE ({}): check these by hand",
@@ -46,6 +51,7 @@ _NOT_CHECKED = {
     NotChecked.REFERENCE: ("a reference or name", "references or names"),
     NotChecked.LINK: ("a link, address or file name", "links, addresses or file names"),
     NotChecked.CONSTANT: ("a constant in a formula", "constants in formulas"),
+    NotChecked.UNIT: ("a unit", "units"),
 }
 # Numbers that claim nothing. A forecast or "one billion dollars" may be wrong all the same.
 _NO_CLAIM = (
@@ -55,6 +61,7 @@ _NO_CLAIM = (
     NotChecked.REFERENCE,
     NotChecked.LINK,
     NotChecked.CONSTANT,
+    NotChecked.UNIT,
 )
 _ONE_BY_ONE = (NotChecked.FORECAST, NotChecked.IN_WORDS)
 
@@ -70,35 +77,94 @@ def all_proven(check: Check) -> bool:
     proven = len(check.with_status(Finding.PROVEN)) == len(check.results)
     open_ones = any(_why_skipped(number) not in _NO_CLAIM for number in check.not_checked)
     guessed = any(result.guesses_unit for result in check.results)
-    clean = not (check.assumptions or check.memo.hidden or open_ones or guessed)
+    unread = check.memo.hidden or check.document.unread
+    clean = not (check.assumptions or unread or open_ones or guessed)
     return bool(check.results) and proven and clean
 
 
 def summary(check: Check) -> str:
+    """What needs a reader comes first: "0 wrong" at the start would read as "all is well"."""
     skipped = len(check.not_checked)
-    counts = [len(check.with_status(status)) for status in Finding]
-    names = dict(zip(Finding, counts, strict=True))
-    minor = sum(result.minor for result in check.results)
+    end = f"{skipped} number{'' if skipped == 1 else 's'} not checked."
+    total = len(check.results)
+    if not total:
+        return f"No numbers to check. {end}"
+    left = [result for result in check.results if result.status is not Finding.PROVEN]
     assumed = sum(assumption.figures for assumption in check.assumptions)
-    found = (
-        f"{names[Finding.WRONG]} wrong{f' ({minor} only in the last digit)' if minor else ''}, "
-        f"{names[Finding.CANT_PROVE]} can't prove{_suspects(check)}, "
-        f"{names[Finding.PROVEN]} proven{f' ({assumed} with an assumed unit)' if assumed else ''}."
-        if check.results
-        else "No numbers to check."
-    )
-    return f"{found} {skipped} number{'' if skipped == 1 else 's'} not checked."
+    proven = f"{total - len(left)} proven{f' ({assumed} with an assumed unit)' if assumed else ''}."
+    if not left:
+        return f"All numbers checked are proven: {proven} {end}"
+    minor = sum(result.minor for result in left)
+    counts = [
+        (
+            check.with_status(Finding.WRONG),
+            f"wrong ({minor} only in the last digit)" if minor else "wrong",
+        ),
+        (
+            _looking_wrong(left),
+            f"look{'s' * (len(_looking_wrong(left)) == 1)} wrong{_suspects(check)}",
+        ),
+        ([r for r in left if r.only_wording], "right in value but not confirmed in wording"),
+        ([r for r in left if _is_plainly_open(r)], "can't be proven"),
+    ]
+    kinds = ", ".join(f"{len(results)} {what}" for results, what in counts if results)
+    needs = "needs" if len(left) == 1 else "need"
+    return f"{len(left)} of {total} numbers {needs} your eyes: {kinds}. {proven} {end}"
+
+
+def _looking_wrong(results: Iterable[CheckResult]) -> list[CheckResult]:
+    return [result for result in results if result.suspected]
+
+
+def _is_plainly_open(result: CheckResult) -> bool:
+    unproven = result.status is Finding.CANT_PROVE
+    return unproven and not result.suspected and not result.only_wording
 
 
 def _suspects(check: Check) -> str:
     """The unproven numbers that look wrong, by name: they are the first thing to look at."""
     found = [result.number for result in check.results if result.suspected]
-    if not found:
-        return ""
-    named = [f"{_clean(number.text)} on line {number.line}" for number in found[:_MOST_NAMED]]
+    named = [
+        f"{_clean(number.text)} {_on(number.line, check.document)}"
+        for number in found[:_MOST_NAMED]
+    ]
     if len(found) > _MOST_NAMED:
         named.append(f"{len(found) - _MOST_NAMED} more")
-    return f" ({len(found)} look{'s' if len(found) == 1 else ''} wrong: {_and(named)})"
+    return f" ({_and(named)})" if found else ""
+
+
+def _at(line: int, document: Document) -> str:
+    return document.places.get(line, f"Line {line}")
+
+
+def _on(line: int, document: Document) -> str:
+    place = document.places.get(line, "")
+    return f"in {place[0].lower()}{place[1:]}" if place else f"on line {line}"
+
+
+def word_summary(check: Check) -> str:
+    """The first comment in a Word file."""
+    lines = [
+        f"Checked with VeriQuant. {summary(check)}",
+        *(_assumption(assumption) for assumption in check.assumptions),
+        *(f"Note: {notice}." for notice in check.notices),
+        "Every number without a comment was proven or is listed as not checked in report.txt. "
+        "Proven means that the report matches the source file, not that the source is right.",
+    ]
+    return "\n".join(map(_clean, lines))
+
+
+def word_comments(check: Check) -> list[Comment]:
+    """A comment for every number that is not proven, on the number itself."""
+    found = []
+    for result in sorted(check.results, key=lambda result: result.number.start):
+        if result.status is Finding.PROVEN:
+            continue
+        title = _heading(result).partition(" (")[0]
+        lines = [title, *(f"{label} {value}".strip() for label, value in _parts(result))]
+        text = "\n".join(map(_clean, lines))
+        found.append(Comment(result.number.start, result.number.end, text))
+    return found
 
 
 def _clean(text: str) -> str:
@@ -111,7 +177,7 @@ def _clean(text: str) -> str:
 
 def text(check: Check, memo_name: str, cost: str, by_model: bool = True) -> str:
     """The report. `by_model` is False for a sample that no model has answered."""
-    files = _and([Path(source.path).name for source in check.library.sources])
+    files = _and(list(dict.fromkeys(Path(file.path).name for file in check.library.files)))
     lines = [_clean(f"{memo_name} checked against {files}"), summary(check)]
     lines += [_clean(_assumption(assumption)) for assumption in check.assumptions]
     below = _workings(check.results)
@@ -126,7 +192,8 @@ def text(check: Check, memo_name: str, cost: str, by_model: bool = True) -> str:
         for result in group:
             count += 1  # the id in the JSON, so it also counts what is shown elsewhere
             if id(result) not in inside:
-                lines += ["", *_entry(count, result)]
+                where = _at(result.number.line, check.document)
+                lines += ["", *_entry(count, result, where)]
                 workings = dict.fromkeys(_working(part) for part in below.get(id(result), []))
                 lines += [f"   {_clean(line)}" for line in workings]
     if check.not_checked:
@@ -167,6 +234,8 @@ def _working(result: CheckResult) -> str:
 def _heading(result: CheckResult) -> str:
     if result.minor:
         return _LAST_DIGIT
+    if result.only_wording:
+        return _ONLY_WORDING
     return _LOOKS_WRONG if result.suspected else _HEADINGS[result.status]
 
 
@@ -178,11 +247,11 @@ def _assumption(assumption: Assumption) -> str:
     )
 
 
-def _entry(count: int, result: CheckResult) -> list[str]:
+def _entry(count: int, result: CheckResult, where: str) -> list[str]:
     number = result.number
     parts = _parts(result)
     width = 14 if any(label not in ("Why:", "Next:") for label, _ in parts) else 6
-    lines = [f'{count}. Line {number.line}: "{_clean(number.claim)}"']
+    lines = [f'{count}. {where}: "{_clean(number.claim)}"']
     for label, value in parts:
         lines.append(f"   {label:<{width}}{_clean(value)}")
     return lines
@@ -260,7 +329,8 @@ def _figure(place: Place, with_unit: bool) -> str:
         stated = f"in {SCALE_NAMES[place.unit.scale]}" if place.unit.scale else ""
         stated += ", assumed" if place.unit.text.endswith(", assumed") else ""
     unit = f" ({stated})" if with_unit and stated else ""
-    return f"{place.source}{line} > {place.full_name}{heading} = {raw}{unit}"
+    cell = f" [{place.cell_name}]" if place.cell_name else ""
+    return f"{place.source}{line} > {place.full_name}{heading} = {raw}{unit}{cell}"
 
 
 def _skipped(check: Check) -> Iterable[str]:
@@ -270,9 +340,14 @@ def _skipped(check: Check) -> Iterable[str]:
     for reason, numbers in groups.items():
         one, several = _NOT_CHECKED[reason]
         if reason in _ONE_BY_ONE:
-            yield from (f'Line {number.line}: "{number.text}" is {one}.' for number in numbers)
+            for number in numbers:
+                yield f'{_at(number.line, check.document)}: "{number.text}" is {one}.'
         elif len(numbers) == 1:
-            yield f"Line {numbers[0].line}: {numbers[0].text} is {one}."
+            where = _at(numbers[0].line, check.document)
+            yield f"{where}: {numbers[0].text} is {one}."
+        elif numbers and check.document.places:
+            where = "; ".join(dict.fromkeys(_at(n.line, check.document) for n in numbers))
+            yield f"{where}: {_and([n.text for n in numbers])} are {several}."
         elif numbers:
             lines = ", ".join(str(line) for line in dict.fromkeys(n.line for n in numbers))
             many = "s" if "," in lines else ""
@@ -309,6 +384,7 @@ def as_json(
             "not_checked": len(check.not_checked),
             # Parts of the counts above, not further numbers.
             "cant_prove_suspected": sum(result.suspected for result in check.results),
+            "cant_prove_only_wording": sum(result.only_wording for result in check.results),
             "wrong_minor": sum(result.minor for result in check.results),
         },
         "assumptions": [
@@ -330,7 +406,11 @@ def as_json(
             }
             for source in check.library.sources
         ],
-        "results": [_result(count, result) for count, result in enumerate(check.results, 1)],
+        "results": [
+            _result(count, result) | {"place": _at(result.number.line, check.document)}
+            for count, result in enumerate(check.results, 1)
+        ],
+        "not_read": list(check.document.unread),
         "not_checked": [
             {
                 "line": number.line,
@@ -363,6 +443,7 @@ def _result(count: int, result: CheckResult) -> dict[str, Any]:
                 "column": place.heading,
                 "raw": place.cell.raw,
                 "file_line": place.line,
+                "cell": place.cell_name or None,
                 "quote": place.quote or None,
             }
             for place in result.places
@@ -371,6 +452,7 @@ def _result(count: int, result: CheckResult) -> dict[str, Any]:
         "reason_code": result.code,
         "reason": result.reason or None,
         "suspected": result.suspected,
+        "only_wording": result.only_wording,
         "minor": result.minor,
         "assumes_unit": result.assumes_unit or None,
         "note": result.note or None,

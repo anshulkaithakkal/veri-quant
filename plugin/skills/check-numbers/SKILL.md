@@ -1,6 +1,6 @@
 ---
 name: check-numbers
-description: Check every number in a report, memo or summary against the CSV tables and text files it came from, with the VeriQuant command. Use when the user asks to check, verify or prove the numbers in a document.
+description: Check every number in a report, memo or summary against the Excel workbooks, CSV tables and text files it came from, with the VeriQuant command. Use when the user asks to check, verify or prove the numbers in a document.
 allowed-tools: Bash(veriquant check --prepare *) Bash(veriquant check --finish *) PowerShell(veriquant check --prepare *) PowerShell(veriquant check --finish *)
 ---
 
@@ -10,15 +10,16 @@ VeriQuant writes questions about each number, a fresh agent answers them, and Ve
 checks the answers. You run the steps and pass on the result. You do not answer the questions
 yourself, because you may have written the report.
 
-1. **Find the files.** You need the report (`.md` or `.txt`) and the files its numbers came from
-   (`.csv`, `.txt` or `.md`). If the sources are not clear, ask the user. Never write a source file
-   yourself from memory or from the report: that would prove your own mistakes. If a source is an
-   Excel or PDF file, ask the user for a CSV or text copy of it.
+1. **Find the files.** You need the report (`.docx`, `.md` or `.txt`) and the files its numbers came from
+   (`.xlsx`, `.xlsm`, `.csv`, `.txt` or `.md`). If the sources are not clear, ask the user. Never write a source file
+   yourself from memory or from the report: that would prove your own mistakes. If a source is a
+   PDF or Word file, ask the user for a text copy of it. Do not convert the report yourself. If only one sheet of a workbook belongs to
+   the report, name it as `accounts.xlsx#Income`.
 
 2. **Write the questions** into a new folder in the current directory. Keep `--prepare` first:
 
    ```
-   veriquant check --prepare veriquant-check-1 report.md --source income.csv --source notes.txt
+   veriquant check --prepare veriquant-check-1 report.md --source accounts.xlsx --source notes.txt
    ```
 
    Run this and the command in step 4 on their own, not joined with other commands. If that folder
@@ -36,7 +37,8 @@ yourself, because you may have written the report.
    veriquant check --finish veriquant-check-1
    ```
 
-   It prints the report and saves it as `report.txt` in that folder. If the output is cut off, read
+   It prints the report and saves it as `report.txt` in that folder. For a Word report it also saves a
+   copy with comments, named like `report-checked.docx`. If the output is cut off, read
    that file. Do not redirect the output yourself.
 
    Exit code 0 means every number is proven, 3 that some are not, and 4 that at least one is wrong.
@@ -45,7 +47,9 @@ yourself, because you may have written the report.
    request. Never write or edit a reply yourself.
 
 5. **Report the result.** Show the user the summary. Call a number verified only if its status is
-   proven. List every wrong and can't-prove number with its reason, those that look wrong first.
+   proven. List every wrong number, every one that looks wrong and every one that can't be proven,
+   with its reason. For those under "number matches, wording not confirmed", say how many there are and that
+   the user should compare the words with the cell. If there is a commented Word copy, give its path.
    Numbers under "not checked" were not checked. If a unit was assumed, name it and ask the user to
    confirm it. Do not soften or overrule a result.
 
