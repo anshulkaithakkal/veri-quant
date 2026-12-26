@@ -384,7 +384,7 @@ def judge(memo_text: str, library: Library, answers: Answers) -> Check:
     results, assumptions = _with_assumed_units(results, answers, library)
     results = _beside_flagged(_two_ends(results))
     results.sort(key=lambda result: (_urgency(result), result.number.id))
-    notices = []
+    notices = list(library.notices)
     if answers.unknown:
         many = "answer" if answers.unknown == 1 else "answers"
         notices.append(f"ignored {answers.unknown} {many} about numbers not in the memo")

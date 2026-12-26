@@ -26,7 +26,7 @@ def test_the_commands_in_the_skill_exist() -> None:
     prepare, finish = (build_parser().parse_args(words[1:]) for words in lines)
     assert prepare.prepare == finish.finish == Path("veriquant-check-1")
     assert prepare.memo == Path("report.md")
-    assert prepare.source == ["income.csv", "notes.txt"]
+    assert prepare.source == ["accounts.xlsx", "notes.txt"]
 
 
 def test_only_the_steps_without_an_api_call_are_allowed_in_advance() -> None:

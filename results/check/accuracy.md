@@ -90,6 +90,29 @@ right for the end of 2015. It was marked proven, with a note that another number
 The rules were tuned on these briefs, so this shows that the plugin works and not how accurate it is
 on new ones.
 
+## Management reports, version 0.2.1
+
+An AI agent that had not seen VeriQuant invented six companies, each with an Excel workbook and a
+one-page report, and planted five mistakes in every report. Real plugin sessions on Sonnet 5.6 checked
+them. The pass marks were written down first: at least 80% of the correct numbers proven for each
+company, no planted mistake proven, no correct number called wrong.
+
+| | First three | Next three | Met |
+|---|---|---|---|
+| Planted mistakes with the number marked proven | 0 of 15 | 0 of 15 | yes |
+| Planted mistakes marked wrong or "looks wrong" | 15 of 15 | 14 of 15 | |
+| Correct numbers called wrong | 0 of 88 | 0 of 79 | yes |
+| Correct numbers proven | 46 of 88 (52%) | 34 of 79 (43%) | **no** |
+
+The rules were changed after the first three, and frozen before the next three were checked. The first
+three then reached 84 of 88, the next three only 43%. So the changes helped with reports like those
+they were made for, and much less with new ones. A few more rules were added after the second three,
+and have not been tested on new reports.
+
+Most of the correct numbers that were left had the right value in the right cell, and code could not
+confirm that the words fit: "the forecast we shared with you in June", or "GOP" for gross operating
+profit. One invented author and one page each make this an easy sample, if anything.
+
 ## Careless answers
 
 To test the code alone, 131 small cases were written, most with a wrong claim and an answer that calls

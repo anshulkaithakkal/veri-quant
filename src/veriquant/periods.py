@@ -20,7 +20,7 @@ _ISO = re.compile(r"\b(?:19|20)\d\d-(\d\d)(?:-\d\d)?\b")
 _ORDINALS = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3}
 _ORDINALS |= {"fourth": 4, "4th": 4, "final": 4, "last": 4}
 _QUARTER = re.compile(
-    r"(?<![\w-])(?:q([1-4])|([1-4])q)(?![1-9]?[a-z])"
+    r"(?<![\w-])(?:(?:q|quarter )([1-4])|([1-4])q)(?![1-9]?[a-z])"
     r"|\b(first|second|third|fourth|1st|2nd|3rd|4th|final)[- ](?:fiscal[- ])?quarter\b",
     re.I,
 )
@@ -32,7 +32,7 @@ _LENGTHS = {
     6: r"six[- ]months?|6[- ]months?|half[- ]year(?:ly)?",
     9: r"nine[- ]months?|9[- ]months?",
     12: r"years? end(?:ed|ing)|twelve[- ]months?|12[- ]months?|full[- ]year|annual(?:ly)?"
-    r"|for the year",
+    r"|for the year(?! to date)",
 }
 _FISCAL_YEAR = re.compile(r"(?<![\w-])(?:fy ?'?\d*|fiscal(?: year)? (?:19|20)\d\d)(?![\w-])", re.I)
 _A_FRACTION = re.compile(r"\b(?:a|one|three|nearly|about|almost)[ -]quarters?\s+of\b", re.I)
@@ -58,8 +58,9 @@ class Period:
     @property
     def last_month(self) -> int | None:
         """Where in the year it ends, if it names one place."""
-        ends = self.ends or {q * 3 for q in self.quarters} or {h * 6 for h in self.halves}
-        return next(iter(ends)) if len(ends) == 1 else None
+        # "Quarter 3 (July to September)" names two months and one quarter.
+        ways = (self.ends, {q * 3 for q in self.quarters}, {h * 6 for h in self.halves})
+        return next((next(iter(ends)) for ends in ways if len(ends) == 1), None)
 
 
 _BASE_YEAR = re.compile(
@@ -67,6 +68,27 @@ _BASE_YEAR = re.compile(
     r"(?:fiscal\s+)?(?:19|20)\d\d\b",
     re.I,
 )
+
+
+_PART = (
+    r"(?:the\s+)?(?:end\s+of\s+|end-)?(?:the\s+)?"
+    r"(?:Q[1-4]|[1-4]Q|(?:first|second|third|fourth) quarter"
+    r"|Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?"
+    r"|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\b(?!\s*\d{1,2}\b)"
+    r"(?:\s+(?:of\s+)?(?:(?:19|20)\d\d|last year|(?:a|the) year (?:earlier|before|ago)))?"
+)
+_BASE_PART = re.compile(
+    r"\b(?:than|versus|vs\.?|behind|ahead of|up on|down on|since|compared (?:with|to)|against"
+    r"|after|following|into|until"
+    r"|(?:up|down|higher|lower|(?:up|down) \S*\d\S*) from|\d%? (?:above|below|over|on))"
+    rf"\s+(?:in\s+)?{_PART}",
+    re.I,
+)
+
+
+def without_base_part(text: str) -> str:
+    """Leave out the month or quarter that a change is measured from: "9.1% behind Q3 2025"."""
+    return _BASE_PART.sub(" ", text)
 
 
 def without_base(text: str) -> str:
@@ -126,6 +148,8 @@ def differ(memo: Period, source: Period) -> bool:
 def of_place(place: Place) -> Period:
     """The period of a figure in a source: its heading, or its row, or the title of its table."""
     texts = (place.name, place.quote) if place.prose else (place.heading, place.name, place.title)
+    if not place.prose and re.search(r"\bf?ytd\b|\byear[- ]to[- ]date\b", place.heading, re.I):
+        texts = texts[:2]  # the title may say "Quarter 3"
     return next((found for text in texts if (found := period_in(text)).is_known), Period())
 
 

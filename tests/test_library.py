@@ -177,9 +177,9 @@ def test_a_file_name_may_contain_an_equals_sign(tmp_path: Path) -> None:
     assert names(write(tmp_path, "a=b.csv", TABLE)) == ["a=b"]
 
 
-@pytest.mark.parametrize("name", ["a.pdf", "a.xlsx", "a"])
+@pytest.mark.parametrize("name", ["a.pdf", "a.xls", "a"])
 def test_other_file_types_are_refused(tmp_path: Path, name: str) -> None:
-    with pytest.raises(ValueError, match=r"must be one of \.csv, \.txt, \.md"):
+    with pytest.raises(ValueError, match=r"must be one of \.csv, \.xlsx, \.xlsm, \.txt, \.md"):
         sources_from([write(tmp_path, name, "x")])
 
 

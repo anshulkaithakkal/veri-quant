@@ -300,7 +300,7 @@ def test_bad_arguments(arguments: list[str]) -> None:
     ("arguments", "message"),
     [
         (["memo.pdf", "--source", "income.csv"], "must be one of .txt, .md"),
-        (["memo.md", "--source", "income.xlsx"], "must be one of .csv, .txt, .md"),
+        (["memo.md", "--source", "income.pdf"], "must be one of .csv, .xlsx, .xlsm, .txt, .md"),
         (["missing.md", "--source", "income.csv"], "missing.md"),
         (["memo.md", "--source", "missing.csv"], "missing.csv"),
         (["memo.md", "--source", "a=income.csv", "--source", "a=income.csv"], "NAME=FILE"),

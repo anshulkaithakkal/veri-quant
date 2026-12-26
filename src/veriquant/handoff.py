@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from veriquant import check
-from veriquant.library import Library, read_sources
+from veriquant.library import Library, SourceFile, read_sources
 from veriquant.llm import LLM
 from veriquant.source import decode
 
@@ -100,16 +100,18 @@ def prepare(
         # Replies to an older version of the memo must not be taken for new ones.
         raise ValueError(f"{folder} is not empty: give a new folder")
     asked = questions(requests)
+    digests = {source.path: source.sha256 for source in library.sources}
     record = {
         "version": VERSION,
         "memo": {"path": str(memo_path.resolve()), "sha256": memo_sha256},
         "sources": [
             {
-                "path": str(Path(source.path).resolve()),
-                "name": source.name,
-                "sha256": source.sha256,
+                "path": str(file.path.resolve()),
+                "name": file.name,
+                "sheet": file.sheet,
+                "sha256": digests[str(file.path)],
             }
-            for source in library.sources
+            for file in library.files
         ],
         "units": units,
         "questions_sha256": _digest(asked),
@@ -132,20 +134,20 @@ def load(folder: Path) -> Job:
         if record["version"] != VERSION:
             raise ValueError("it is from another version")
         memo_path, memo_sha256 = Path(record["memo"]["path"]), record["memo"]["sha256"]
-        files = [(Path(source["path"]), source["name"]) for source in record["sources"]]
-        digests = [source["sha256"] for source in record["sources"]]
+        files = [
+            SourceFile(Path(source["path"]), source["name"], source["sheet"])
+            for source in record["sources"]
+        ]
+        before = {Path(source["path"]): source["sha256"] for source in record["sources"]}
         units, asked = record["units"], record["questions_sha256"]
     except (ValueError, KeyError, TypeError) as error:
         raise ValueError(f"{path} cannot be used, prepare the check again: {error}") from error
 
     data = memo_path.read_bytes()
-    library = read_sources(files, units)
-    now = [hashlib.sha256(data).hexdigest(), *(source.sha256 for source in library.sources)]
-    for name, old, new in zip(
-        [memo_path, *(file for file, _ in files)], [memo_sha256, *digests], now, strict=True
-    ):
-        if old != new:
+    for name, digest in {memo_path: memo_sha256, **before}.items():
+        if hashlib.sha256(name.read_bytes()).hexdigest() != digest:
             raise ValueError(f"{name} has changed since the questions were written: prepare again")
+    library = read_sources(files, units)
     check.refuse_memo_as_source(memo_sha256, library)
     memo = decode(data, memo_path)
     requests = _requests(memo, library)

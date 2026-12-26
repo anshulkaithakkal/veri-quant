@@ -430,8 +430,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--source",
         action="append",
         default=[],
-        metavar="[NAME=]FILE",
-        help="a .csv table, or a .txt or .md file; repeat it for each source",
+        metavar="[NAME=]FILE[#SHEET]",
+        help="an .xlsx or .csv table, or a .txt or .md file; repeat it for each source",
     )
     command.add_argument("--units", choices=list(SCALES)[:4], help="for tables that state no unit")
     command.add_argument("--json", action="store_true", help="print JSON instead of a report")

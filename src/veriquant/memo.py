@@ -39,6 +39,7 @@ class NotChecked(StrEnum):
     PERIOD = "period"  # "the 12 months ended", "10-year notes"
     RANK = "rank"  # "the 3rd largest"
     CONSTANT = "constant"  # the 1 and the 3 in "divided by 3, minus 1"
+    UNIT = "unit"  # the 000 in "\u00a3'000"
 
 
 class Hedge(StrEnum):
@@ -351,6 +352,7 @@ _WORKING_COLUMN = re.compile(
 _PERIOD_COLUMN = re.compile(r"\b(?:periods?|years?|dates?|fiscal|quarters?|as of|when)\b", re.I)
 _ONLY_YEARS = re.compile(rf"\W*(?:FY\s*)?{_YEAR}(?:[^\d]+{_YEAR})*\W*")
 _POWER = r"(?:\^|\bto the power(?:\s+of)?\b|\braised to(?:\s+the)?\b)\s*\(?\s*"
+_THOUSANDS = re.compile(r"(?<![\d,.])['\u2018\u2019]?000s?\b(?![\d,.]\d)")
 _CONSTANTS = [
     re.compile(rf"{_POWER}(\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?)"),
     re.compile(rf"\b(?:minus|less|plus)\s+(1){_NOT_A_UNIT}(?=\s*(?:[),;.=]|$))", re.I),
@@ -501,6 +503,7 @@ def read_memo(text: str) -> Memo:
             heading = " ".join(clean[block.start : block.end].replace("#", " ").split())
 
     numbers += _unread(clean, numbers)
+    numbers += _counted_in_words(clean, numbers)
     return Memo(
         clean,
         tuple(
@@ -509,6 +512,40 @@ def read_memo(text: str) -> Memo:
         ),
         _hidden(text),
     )
+
+
+_COUNTED = re.compile(
+    rf"(?<![\w-])(?<!the )(?<!these )(?<!those )(?<!last )(?<!past )(?<!next )(?<!first )(?<!of )"
+    rf"(?!one\b){_NUMBER_WORD}(?:[- ](?:and )?{_NUMBER_WORD})*(?![\w-])"
+    r"(?!\s+(?:years?|months?|quarters?|weeks?|days?|hours?|minutes?|halves|decades?|times"
+    r"|of\s+(?:the|these|those|them|its|our|their|which|whom))\b)"
+    r"(?=\s+[a-z])",
+    re.I,
+)
+
+
+def _counted_in_words(text: str, numbers: list[MemoNumber]) -> list[MemoNumber]:
+    """ "Seven stocks" and "three new customers". Code cannot check them, so it lists them.
+
+    They come after all other numbers, which keep their places. "The two segments" only refers back.
+    """
+    covered = bytearray(len(text))
+    for number in numbers:
+        covered[number.start : number.end] = b"\1" * (number.end - number.start)
+    return [
+        MemoNumber(
+            id=0,
+            line=text.count("\n", 0, match.start()) + 1,
+            text=match[0],
+            claim="",
+            sentence="",
+            skip=NotChecked.IN_WORDS,
+            start=match.start(),
+            end=match.end(),
+        )
+        for match in _COUNTED.finditer(text)
+        if not any(covered[match.start() : match.end()])
+    ]
 
 
 def _unread(text: str, numbers: list[MemoNumber]) -> list[MemoNumber]:
@@ -695,6 +732,7 @@ def _spans(words: str, block: _Block) -> list[_Span]:
         for match in pattern.finditer(words):
             add(*match.span(), skip)
 
+    take(_THOUSANDS, NotChecked.UNIT)
     for match in _LINK.finditer(words):
         if re.search(r"\d", match[0]):
             add(*match.span(), NotChecked.LINK)
@@ -848,7 +886,9 @@ def _read_amount(
     unit, shift = _amount_unit(match, after, () if span.in_formula else block.labels)
     signs = [match[name] for name in ("sign", "sign2") if match[name]]
     brackets = bool(match["open"] or match["open2"]) and bool(match["early"] or match["close"])
-    if len(signs) + brackets > 1 or "\u00b1" in signs:
+    # In a sentence, "(+4.0%)" has one sign, and the brackets are an aside.
+    aside = brackets and len(signs) == 1 and block.kind != "cell" and not match["open2"]
+    if len(signs) + (brackets and not aside) > 1 or "\u00b1" in signs:
         return replace(number, problem="its sign is unclear")
     # In a table, and after "$", brackets mean a negative number. In a sentence they may be
     # an aside: "Revenue rose (4.5%)". A long dash may be a minus or just a dash.
@@ -856,7 +896,7 @@ def _read_amount(
     alone = in_cell or bool(match["open2"])
     if (brackets and alone) or "-" in signs:
         value = -value
-    unclear = (brackets and not alone) or bool({"\u2013", "\u2014"} & set(signs))
+    unclear = (brackets and not alone and not aside) or bool({"\u2013", "\u2014"} & set(signs))
     return replace(
         number,
         value=value.scaleb(-shift),
@@ -864,6 +904,9 @@ def _read_amount(
         unit=unit,
         sign_unclear=unclear,
     )
+
+
+_HEADS = re.compile(r"\b(?:heads|headcount|employees|ftes?|customers|people)\b(?!\s+\w)", re.I)
 
 
 def _amount_unit(match: re.Match[str], after: str, labels: tuple[str, ...]) -> tuple[Unit, int]:
@@ -893,6 +936,7 @@ def _amount_unit(match: re.Match[str], after: str, labels: tuple[str, ...]) -> t
 
     if labels:
         row, heading, corner = labels
+        corner = "" if _HEADS.search(row) else corner  # "Average heads" are not in £000
         kinds = [found for label in (heading, row) if (found := kind_in(label))]
         if kinds and not currency and kinds[0] is not Kind.COUNT:
             return Unit(kinds[0], None, 1), shift
