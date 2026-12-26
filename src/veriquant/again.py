@@ -13,7 +13,7 @@ from veriquant.check import Answer, Answers, judge
 from veriquant.claims import Finding
 from veriquant.library import ADDRESS, AnySource, Library, TextSource, plain
 from veriquant.match import terms
-from veriquant.memo import contexts, read_memo
+from veriquant.memo import Context, contexts, read_memo
 from veriquant.source import Row
 
 # A figure anywhere in the sources can break a record or a streak, so no cell settles these.
@@ -41,7 +41,7 @@ def still_valid(
     reshaped = {new.name for old, new in pairs if _shape(old) != _shape(new)}
     # A new row or title in one table may fit a number that was found in another.
     added = [_labels(new) - _labels(old) for old, new in pairs]
-    new_words = terms(" ".join(label for labels in added for label in labels))
+    new_words = _words(" ".join(label for labels in added for label in labels))
     same_sources = [s.sha256 for s in old_library.sources] == [s.sha256 for s in library.sources]
     moved = _changed_rows(old_library, library)
     proven = {
@@ -49,7 +49,8 @@ def still_valid(
         for result in judge(old_memo, old_library, answers).results
         if result.status is Finding.PROVEN
     }
-    kept = {}
+    named = [_words(name) for name in moved] + _changed_lines(old_library, library)
+    kept, reopened = {}, set()
     old_ids, new_ids = _by_context(before), _by_context(now)
     for context, ids in new_ids.items():
         earlier = old_ids.get(context, [])
@@ -62,12 +63,26 @@ def still_valid(
             # What was not proven may be right with the new figures, wherever they are.
             if not same_sources and old not in proven:
                 continue
-            around = " ".join((now[new].sentence, *now[new].labels, *now[new].headings))
-            if new_words & terms(around):
+            said = _words(" ".join((now[new].sentence, *now[new].labels)))
+            if new_words & (said | _words(" ".join(now[new].headings))):
                 continue
-            if _same_figures(answer, old_library, library, reshaped, moved):
-                kept[new] = answer
-    return kept
+            if any(name and name <= said for name in named) or not _same_figures(
+                answer, old_library, library, reshaped, moved
+            ):
+                reopened.add(_place(now[new]))
+                continue
+            kept[new] = answer
+    # "Wages were 14.7k over and took 38.6% of sales": new wages change both.
+    return {new: answer for new, answer in kept.items() if _place(now[new]) not in reopened}
+
+
+def _place(context: Context) -> Hashable:
+    return context.headings, context.beside, context.sentence
+
+
+def _words(text: str) -> frozenset[str]:
+    """As `terms`, but "legacies" and "legacy" are one word."""
+    return frozenset(re.sub(r"ie$", "y", word) for word in terms(text))
 
 
 def _by_context(contexts: dict[int, Hashable]) -> dict[Hashable, list[int]]:
@@ -109,6 +124,18 @@ def _changed_rows(old: Library, new: Library) -> set[str]:
 
     before, now = rows(old), rows(new)
     return {name for name in before.keys() | now.keys() if before.get(name) != now.get(name)}
+
+
+def _changed_lines(old: Library, new: Library) -> list[frozenset[str]]:
+    """Each word of the text lines with another figure. A memo rarely repeats a whole line."""
+    return [
+        frozenset({word})
+        for before, now in zip(old.sources, new.sources, strict=True)
+        if isinstance(before, TextSource) and isinstance(now, TextSource)
+        for line, other in zip(before.lines, now.lines, strict=True)
+        if line != other
+        for word in _words(other)
+    ]
 
 
 def _name(row: Row) -> str:

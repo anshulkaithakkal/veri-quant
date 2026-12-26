@@ -1278,8 +1278,9 @@ _LIMITS = (
     r"|unless|otherwise|throughout|everything|elsewhere|restat\w*|reclass\w*|basis|defin\w*"
     r"|currency|provisional|unaudited|in (?:thousands|millions)"
     r"|th(?:is|e) (?:report|note|memo|paper|update|review|pack|summary|commentary|document)"
-    r"|(?:all|every|each|any|these|those|our|the) (?:\w+ )?"
-    r"(?:figures?|amounts?|numbers?|comparisons?|variances?|percentages?|totals?|lines?)"
+    r"|(?:every|each|any) (?:\w+ )?(?:figure|amount|number|comparison|variance|total|line)"
+    r"|(?:all|any|these|those|our|the) (?:\w+ )?"
+    r"(?:figures|amounts|numbers|comparisons|variances|percentages|totals|lines)"
 )
 _LIMITS_ALL = re.compile(rf"\b(?:{_LIMITS})\b", re.I)
 _MAY_LIMIT_ALL = re.compile(
@@ -1356,10 +1357,10 @@ def contexts(memo: Memo) -> dict[int, Context]:
             text=number.text,
             position=sum(start <= other < number.start for other in starts),
             sentence=words(start, end),
-            beside=beside,
+            beside=(beside[0].casefold(), beside[1].casefold()),
             labels=number.labels,
-            headings=headings[section],
-            section=without_figures(opened[section], ends[section]),
-            whole=tuple(whole),
+            headings=tuple(name.casefold() for name in headings[section]),
+            section=without_figures(opened[section], ends[section]).casefold(),
+            whole=tuple(sentence.casefold() for sentence in whole),
         )
     return found

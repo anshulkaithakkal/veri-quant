@@ -49,12 +49,19 @@ Do not use files you are not allowed to share.
 ## After an edit
 
 Change the report or the workbook as you like, then ask Claude to check it again. Only the numbers that
-the edit may have changed go back to the AI: those in the edited sentence and the ones next to it, under
-a changed heading, in a changed table, or taken from a changed cell. The result starts with them.
+the edit may have changed go back to the AI, and the result starts with them:
 
-Every other number keeps its earlier answer, and code compares it with the files again. If a row, column
-or title of a source changes, everything is asked again. Rankings such as "the highest" are always asked again.
-Without Claude Code, run `veriquant check --again FOLDER` with the folder of the last check.
+| You change | Asked again |
+|---|---|
+| Only a figure in the report | Numbers in that sentence and the ones next to it |
+| Words, a heading or a table label | Everything under the same heading |
+| The title, the opening, or a sentence that may be about other figures ("excluding the Leeds shop") | Everything |
+| A figure in a source | Numbers taken from rows with that name |
+| A row name, title or note in a source | Numbers from that table, and those that share a word with the change |
+
+Every other number keeps its earlier answer, and code compares it with the files again. Rankings such as
+"the highest" are always asked again. Without Claude Code, run `veriquant check --again FOLDER` with the
+folder of the last check.
 
 ## How it works
 

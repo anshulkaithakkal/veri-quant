@@ -9,7 +9,7 @@ import pytest
 
 from test_check import entry
 from veriquant import cli
-from veriquant.memo import read_memo
+from veriquant.memo import contexts, read_memo
 
 MEMO = """# Marlow Outdoor: November 2026
 
@@ -320,3 +320,54 @@ def test_a_hundred_sentences(
     ids = [n.id for n in read_memo(memo(said)).checked]
     affected = {11, 12, 13, 56, 57, 58, 89, 90, 91, 33}
     assert {ids.index(i) for i in asked_in(tmp_path / "job-2")} == affected
+
+
+REASONS = """# November
+
+Income was £645k, helped by strong legacy income.
+
+Wages were £15k over budget and took 38% of sales.
+
+Rent was £140k.
+"""
+LEDGER = """Item (£000),Actual,Budget,Variance
+Income,645,580,65
+Legacies,138,60,78
+Wages,412,397,15
+Rent,140,140,0
+"""
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "asked"),
+    [
+        # the sentence names the row, though the answer points to another one
+        ("Legacies,138,60,78", "Legacies,38,60,-22", {"£645k"}),
+        # both numbers of the sentence, though the ratio sheet was not updated
+        ("Wages,412,397,15", "Wages,440,397,43", {"£15k", "38%"}),
+        ("Rent,140,140,0", "Rent,140,141,-1", {"£140k"}),
+    ],
+)
+def test_a_row_that_the_sentence_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, old: str, new: str, asked: set[str]
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    write(tmp_path / "memo.md", REASONS)
+    write(tmp_path / "ledger.csv", LEDGER)
+    write(tmp_path / "ratios.csv", "Ratio,Nov 2026\nWages as % of sales,38\n")
+    base = ["memo.md", "--source", "ledger.csv", "--source", "ratios.csv"]
+    assert cli.main(["check", "--prepare", "job-1", *base]) == 0
+    cells = {"£645k": "A1.1", "£15k": "A3.3", "38%": "B1.1", "£140k": "A4.1"}
+    answer(tmp_path / "job-1", REASONS, cells)
+    assert LEDGER.count(old) == 1
+    write(tmp_path / "ledger.csv", LEDGER.replace(old, new))
+    assert cli.main(["check", "--again", "job-1"]) == 0
+    found = set(asked_in(tmp_path / "job-2"))
+    assert {n.text for n in read_memo(REASONS).checked if n.id in found} == asked
+
+
+def test_a_deleted_paragraph_reopens_only_its_section(folder: Path) -> None:
+    text = "\n\nThe amount owed for rent was £140k."
+    memo = MEMO.rstrip() + "\n\n## Debts\n\nThe amount owed for rent was £140k.\n"
+    before, after = contexts(read_memo(memo)), contexts(read_memo(memo.replace(text, "")))
+    assert set(after.values()) <= set(before.values())
