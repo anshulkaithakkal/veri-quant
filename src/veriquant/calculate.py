@@ -80,7 +80,8 @@ class Result:
 
 
 def is_cost(place: Place) -> bool:
-    return bool(_COST.search(place.name)) and not _NOT_COST.search(place.name)
+    name = re.sub(r"\bincome tax", "tax", place.name, flags=re.I)
+    return bool(_COST.search(name)) and not _NOT_COST.search(name)
 
 
 def calculate(calculation: str, library: Library) -> Result:

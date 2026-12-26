@@ -122,7 +122,9 @@ def test_a_table_title_is_shown(folder: Path, capsys: pytest.CaptureFixture[str]
     title = "Average balances (USD in millions)\nItem,2023,2024\n"
     (folder / "income.csv").write_text(title + "Cash,10.0,12.0\n", encoding="utf-8")
     assert run(folder, "Average cash was $12.0 million.", entry(1, "$12.0 million", "A1.2")) == 0
-    assert "income > Cash > 2024 = 12.0 (Average balances" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "income > Cash > 2024 = 12.0 (in millions)\n" in out
+    assert '   Table title:  "Average balances (USD in millions) Item"\n' in out
     steps = {"calculation": "subtract(A1.2, A1.1), divide(#0, A1.1)"}
     assert run(folder, "Average cash rose 20.0%.", entry(1, "20.0%", "A1.2", "A1.1", **steps)) == 0
     assert '   Table title:  "Average balances (USD in millions) Item"\n' in capsys.readouterr().out

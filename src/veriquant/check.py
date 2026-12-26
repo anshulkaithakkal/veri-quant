@@ -15,7 +15,7 @@ from typing import Any
 from veriquant.calculate import CalculationError, Result, calculate
 from veriquant.claims import Finding
 from veriquant.compare import Outcome, compare, source_value
-from veriquant.describe import doubt_about, words_of
+from veriquant.describe import doubt_about, is_named, words_of
 from veriquant.library import Library, TextSource, plain, quote_in
 from veriquant.llm import LLM, CostLimitError, Reply
 from veriquant.memo import Memo, MemoNumber, read_memo
@@ -479,7 +479,8 @@ def _decide(
     if answer.description != "same":
         code = DIFFERENCES.get(answer.description, "definition")
         if words := _other_words(number, answer, result):
-            reason = f'the number is in the source, but the source calls it "{words}".{says}'
+            calls = "calls it" if code == "wrong_measure" else "gives it for"
+            reason = f'the number is in the source, but the source {calls} "{words}".{says}'
             confirmed = answer.verdict == "contradicted"
             status = Finding.WRONG if confirmed else Finding.CANT_PROVE
             return replace(found, status=status, code=code, reason=reason)
@@ -515,11 +516,10 @@ def _quoted(reasoning: str) -> str:
 
 def _rival(number: MemoNumber, result: Result, library: Library) -> Outcome | None:
     """Another figure with the same name and heading but a different value."""
-    memo = words_of(f"{number.sentence} {number.heading}")
     for used in result.places:
         if used.prose or not words_of(used.name):
             continue  # "Total" and "Other" appear in every table
-        if used.section and words_of(used.section) & memo:
+        if used.section and is_named(used.section, f"{number.sentence} {number.heading}"):
             continue  # the memo says which one it means
         for other in library.places():
             if other.prose or (other.source == used.source and other.section == used.section):

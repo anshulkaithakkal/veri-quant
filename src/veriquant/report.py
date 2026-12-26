@@ -11,7 +11,7 @@ from veriquant.claims import Finding
 from veriquant.compare import calculation_text
 from veriquant.memo import MemoNumber, NotChecked
 from veriquant.source import Place
-from veriquant.units import CURRENCY
+from veriquant.units import CURRENCY, SCALE_NAMES
 
 RULE = (
     "Show the user the summary. Call a number verified only if its status is proven. List every "
@@ -130,8 +130,7 @@ def _cells(result: CheckResult) -> list[tuple[str, str]]:
         label = "Cell:" if len(shown) == 1 else "Cells:"
     parts = [(label, shown[0]), *(("", line) for line in shown[1:])]
     # The source's own words, so that a reader can see at a glance if they do not fit the memo.
-    in_brackets = places[0].unit.text if len(places) == 1 else ""
-    titles = dict.fromkeys(p.title for p in places if p.title != in_brackets and _names(p.title))
+    titles = dict.fromkeys(p.title for p in places if _names(p.title))
     quotes = dict.fromkeys(p.quote for p in places if p.quote)
     parts += [("Table title:", f'"{title}"') for title in titles]
     parts += [("Source says:", f'"{quote}"') for quote in quotes]
@@ -150,7 +149,11 @@ def _figure(place: Place, with_unit: bool) -> str:
         return f"{place.source} line {place.line} = {raw}"
     heading = f" > {place.full_heading}" if place.heading or not place.quote else ""
     line = f" line {place.line}" if place.quote else ""
-    unit = f" ({place.unit.text})" if with_unit and place.unit.text else ""
+    # A long title gets its own line, so only its unit goes here.
+    stated = place.unit.text
+    if _names(stated.removesuffix(", from --units")):
+        stated = f"in {SCALE_NAMES[place.unit.scale]}" if place.unit.scale else ""
+    unit = f" ({stated})" if with_unit and stated else ""
     return f"{place.source}{line} > {place.full_name}{heading} = {raw}{unit}"
 
 

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from veriquant.calculate import Result
 from veriquant.memo import MemoNumber
 from veriquant.source import Place
+from veriquant.units import Kind
 
 
 @dataclass(frozen=True)
@@ -87,7 +88,7 @@ def _has(pattern: str, text: str) -> bool:
 
 
 def years_in(text: str) -> set[int]:
-    full = {int(year) for year in re.findall(r"(?<![\d.,$])((?:19|20)\d\d)(?![\d,]|\.\d)", text)}
+    full = {int(year) for year in re.findall(r"(?<![\d.,$])((?:19|20)\d\d)(?!\d|[.,]\d)", text)}
     short = re.findall(
         r"(?:\bFY ?'?|'|\b[1-4]Q ?'?|\bQ[1-4] ?'|\bH[12] ?'|\b[12]H ?'?)(\d\d)\b", text
     )
@@ -138,7 +139,6 @@ def _lengths(number: MemoNumber, result: Result) -> Doubt | None:
 
 def _qualifiers(number: MemoNumber, result: Result) -> Doubt | None:
     everything = " ".join(place.description for place in result.places)
-    labels = " ".join(_label(place) for place in result.places)
     # Checked against the words next to the number, because a sentence may cover two measures.
     for name, pattern in _QUALIFIERS.items():
         if _has(pattern, number.claim) and not _has(pattern, everything):
@@ -148,7 +148,9 @@ def _qualifiers(number: MemoNumber, result: Result) -> Doubt | None:
     around = f"{number.sentence} {number.heading}"
     for name in _MUST_BE_SAID:
         pattern = _QUALIFIERS[name]
-        titles = labels + " " + " ".join(p.title for p in result.places if name == "average")
+        # "at an average price of $84.10" is how prices are given, not another measure.
+        places = [p for p in result.places if p.unit.kind is not Kind.PER_SHARE]
+        titles = " ".join(f"{_label(p)} {p.title if name == 'average' else ''}" for p in places)
         if _has(pattern, titles) and not _has(pattern, around):
             return Doubt("wrong_measure", f'the source says "{name}", the memo does not.')
     return None
@@ -165,6 +167,15 @@ def words_of(text: str) -> set[str]:
         elif word not in _COMMON and single not in _COMMON:
             found.add(single)
     return found
+
+
+def is_named(name: str, text: str) -> bool:
+    """Whether a text mentions a name, also as "European" for "Europe"."""
+    said = words_of(text)
+    return any(
+        word in said or (len(word) > 4 and any(other.startswith(word[:5]) for other in said))
+        for word in words_of(name)
+    )
 
 
 def _names(number: MemoNumber, result: Result) -> Doubt | None:

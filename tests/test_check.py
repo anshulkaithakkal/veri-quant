@@ -331,7 +331,8 @@ def test_the_right_number_under_the_wrong_name(
     result = judge_one(memo, library, **given, verdict="contradicted")
     assert outcome(result) == ("wrong", code)
     assert (result.value, result.description) == ("agrees", "differs")
-    assert f'the source calls it "{words}"' in result.reason
+    calls = "calls it" if code == "wrong_measure" else "gives it for"
+    assert f'the source {calls} "{words}"' in result.reason
     # If the model calls it supported all the same, the two do not agree.
     assert outcome(judge_one(memo, library, **given)) == ("cant_prove", code)
 
@@ -405,6 +406,39 @@ def test_code_doubts_a_description_the_model_calls_the_same(
 )
 def test_other_words_for_the_same_thing(library: Library, memo: str, cell: str) -> None:
     assert outcome(judge_one(memo, library, cell)) == ("proven", None)
+
+
+def test_a_section_may_be_named_in_another_form(tmp_path: Path) -> None:
+    table = "USD in millions,2024\nEurope,\nSales,10.0\nAsia,\nSales,20.0\n"
+    library = make_library(tmp_path, income=table)
+    result = judge_one("European sales were $10.0 million in 2024.", library, "A1.1")
+    assert outcome(result) == ("proven", None)
+
+
+def test_a_tax_rate_from_taxes_in_brackets(tmp_path: Path) -> None:
+    table = "USD in millions,2024\nIncome before taxes,200.4\nIncome taxes,(42.1)\n"
+    library = make_library(tmp_path, income=table)
+    memo = "The effective tax rate was 21.0% on income before taxes."
+    result = judge_one(memo, library, "A2.1", "A1.1", calculation="divide(A2.1, A1.1)")
+    assert outcome(result) == ("proven", None)
+
+
+def test_a_price_may_be_an_average(tmp_path: Path) -> None:
+    notes = "# Shares\n\nWe bought 1.2 million shares at an average price of $84.10 per share.\n"
+    library = make_library(tmp_path, notes=notes)
+    quote = notes.splitlines()[2]
+    evidence = [{"address": f"A3.{n}", "quote": quote} for n in (1, 2)]
+    steps = "multiply(A3.1, A3.2)"
+    memo = "Share purchases cost about $101 million."
+    result = judge_one(memo, library, evidence=evidence, calculation=steps)
+    assert outcome(result) == ("proven", None)
+
+
+def test_a_date_before_a_comma_counts(tmp_path: Path) -> None:
+    notes = "# Cash\n\nCash was $5.0 million at June 30, 2024, up from December 31, 2023.\n"
+    library = make_library(tmp_path, notes=notes)
+    given = quoted("A3.1", "Cash was $5.0 million at June 30, 2024")
+    assert outcome(judge_one("Cash was $5.0 million in 2024.", library, **given))[0] == "proven"
 
 
 # --- text sources -------------------------------------------------------------
