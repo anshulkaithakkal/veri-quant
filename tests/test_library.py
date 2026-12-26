@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from veriquant.library import Library, holds_figure, load_source, quote_in, sources_from
+from veriquant.library import Library, holds_figure, quote_in, sources_from
 
 TABLE = "USD in millions,2023,2024\nRevenue,412.6,431.0\nEurope,,\nRevenue,10.5,n/a\n"
 NOTES = """\
@@ -82,9 +82,9 @@ def test_tables_in_text(library: Library) -> None:
 
 def test_units_fill_in_only_what_is_not_stated(tmp_path: Path) -> None:
     text = "a | 2024\ncash | 5.1\n\nCash was $6 or $7 million.\n"
-    source = load_source(write(tmp_path, "a.txt", text), "billions")
+    source = sources_from([write(tmp_path, "a.txt", text)], "billions")
     assert [place.unit.scale for place in source.places()] == [10**9, 1, 10**6]
-    without = load_source(write(tmp_path, "a.txt", text))
+    without = sources_from([write(tmp_path, "a.txt", text)])
     assert [place.unit.scale for place in without.places()] == [None, 1, 10**6]
 
 
@@ -135,30 +135,56 @@ def test_an_address_may_be_a_whole_line(library: Library) -> None:
     assert library.row_of("nothing") is None
 
 
-def test_names(tmp_path: Path) -> None:
+def names(*specs: str) -> list[str]:
+    return [source.name for source in sources_from(specs).sources]
+
+
+def test_given_names(tmp_path: Path) -> None:
     file = write(tmp_path, "income.csv", TABLE)
-    assert load_source(f"q2={file}").name == "q2"
-    with pytest.raises(ValueError, match="two sources are called income"):
-        sources_from([file, file])
-    assert len(sources_from([file, f"other={file}"]).sources) == 2
+    assert names(f"q2={file}", file) == ["q2", "income"]
+    with pytest.raises(ValueError, match="two sources are called q2"):
+        names(f"q2={file}", f"q2={file}")
     with pytest.raises(ValueError, match="name before = is empty"):
-        load_source(f"={file}")
+        names(f"={file}")
     with pytest.raises(ValueError, match="the most is 26"):
-        sources_from([f"n{i}={file}" for i in range(27)])
+        names(*[f"n{i}={file}" for i in range(27)])
+
+
+def test_files_that_share_a_name(tmp_path: Path) -> None:
+    for folder in ("a", "b"):
+        (tmp_path / folder).mkdir()
+    table, text = write(tmp_path, "2014.csv", TABLE), write(tmp_path, "2014.txt", NOTES)
+    other = write(tmp_path, "2015.csv", TABLE)
+    assert names(table, text, other) == ["2014.csv", "2014.txt", "2015"]
+    first, second = (write(tmp_path / folder, "2014.csv", TABLE) for folder in ("a", "b"))
+    assert names(first, second) == ["a/2014.csv", "b/2014.csv"]
+    assert names(first, second, text) == ["a/2014.csv", "b/2014.csv", "2014.txt"]
+    # The figures carry the same name as their source.
+    assert next(sources_from([table, text]).places()).source == "2014.csv"
+
+
+def test_a_file_gives_way_to_a_name_the_user_typed(tmp_path: Path) -> None:
+    table, other = write(tmp_path, "income.csv", TABLE), write(tmp_path, "x.csv", TABLE)
+    assert names(f"income={other}", table) == ["income", "income.csv"]
+
+
+def test_the_same_file_twice_is_read_once(tmp_path: Path) -> None:
+    file = write(tmp_path, "income.csv", TABLE)
+    assert names(file, file, str(tmp_path / "." / "income.csv")) == ["income"]
 
 
 def test_a_file_name_may_contain_an_equals_sign(tmp_path: Path) -> None:
-    assert load_source(write(tmp_path, "a=b.csv", TABLE)).name == "a=b"
+    assert names(write(tmp_path, "a=b.csv", TABLE)) == ["a=b"]
 
 
 @pytest.mark.parametrize("name", ["a.pdf", "a.xlsx", "a"])
 def test_other_file_types_are_refused(tmp_path: Path, name: str) -> None:
     with pytest.raises(ValueError, match=r"must be one of \.csv, \.txt, \.md"):
-        load_source(write(tmp_path, name, "x"))
+        sources_from([write(tmp_path, name, "x")])
 
 
 def test_empty_and_missing_text(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="is empty"):
-        load_source(write(tmp_path, "a.txt", " \n"))
+        sources_from([write(tmp_path, "a.txt", " \n")])
     with pytest.raises(OSError):
-        load_source(str(tmp_path / "missing.txt"))
+        sources_from([str(tmp_path / "missing.txt")])

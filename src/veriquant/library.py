@@ -156,7 +156,7 @@ class Library:
     def __post_init__(self) -> None:
         names = [source.name for source in self.sources]
         if twice := sorted({name for name in names if names.count(name) > 1}):
-            raise ValueError(f"two sources are called {twice[0]}: name them with NAME=FILE")
+            raise ValueError(f"two sources are called {twice[0]}: give each its own NAME=FILE")
         if len(names) > MAX_SOURCES:
             raise ValueError(f"{len(names)} sources given, the most is {MAX_SOURCES}")
 
@@ -191,20 +191,58 @@ class Library:
         return "\n\n".join(parts)
 
 
-def load_source(spec: str, units: str | None = None) -> AnySource:
-    """Read "file.csv" or "name=file.csv"."""
+def _parse(spec: str) -> tuple[Path, str | None]:
+    """Split "name=file.csv" into the file and the name, if the user gave one."""
     name, equals, file = spec.partition("=")
-    # "C:\a=b.csv" and "a=b.csv" can both be files; an existing file wins.
-    path, given = (Path(spec), None) if not equals or Path(spec).exists() else (Path(file), name)
-    if given is not None and not given.strip():
+    # "a=b.csv" can itself be a file; an existing file wins.
+    if not equals or Path(spec).exists():
+        return Path(spec), None
+    if not name.strip():
         raise ValueError(f"{spec}: the name before = is empty")
+    return Path(file), name.strip()
+
+
+def _load(path: Path, name: str, units: str | None) -> AnySource:
     kind = path.suffix.lower()
     if kind in TABLE_TYPES:
-        return read_source(path, given, units)
+        return read_source(path, name, units)
     if kind in TEXT_TYPES:
-        return read_text(path, given, units)
+        return read_text(path, name, units)
     accepted = ", ".join((*TABLE_TYPES, *TEXT_TYPES))
     raise ValueError(f"{path}: a source must be one of {accepted}")
+
+
+def sources_from(specs: Sequence[str], units: str | None = None) -> Library:
+    """Read files given as "file.csv" or "name=file.csv".
+
+    The same file given twice without a name is read once.
+    """
+    files: dict[Path, Path] = {}
+    parsed = []
+    for path, given in map(_parse, specs):
+        if given is None and files.setdefault(path.resolve(), path) is not path:
+            continue
+        parsed.append((path, given))
+    names = _names(parsed)
+    return Library(
+        tuple(_load(path, name, units) for (path, _), name in zip(parsed, names, strict=True))
+    )
+
+
+def _names(files: Sequence[tuple[Path, str | None]]) -> list[str]:
+    """A different name for every file: its stem, or as much more of its path as it takes.
+
+    "2014.csv" next to "2014.txt" is a table and the text around it, not a mistake. Only two
+    equal names that the user typed are one, and `Library` refuses those.
+    """
+    names = [given or path.stem for path, given in files]
+    longest = max((len(path.resolve().parts) for path, _ in files), default=0)
+    for parts in range(1, longest + 1):
+        repeated = {name for name in names if names.count(name) > 1}
+        for index, (path, given) in enumerate(files):
+            if given is None and names[index] in repeated:
+                names[index] = "/".join(path.resolve().parts[-parts:])
+    return names
 
 
 _QUOTE_REACH = 10  # lines above and below an address that its quote may cover
@@ -235,7 +273,3 @@ _PLAIN = str.maketrans(
 
 def plain(text: str) -> str:
     return " ".join(text.translate(_PLAIN).split()).lower()
-
-
-def sources_from(specs: Sequence[str], units: str | None = None) -> Library:
-    return Library(tuple(load_source(spec, units) for spec in specs))

@@ -244,7 +244,7 @@ def test_bad_arguments(arguments: list[str]) -> None:
         (["memo.md", "--source", "income.xlsx"], "must be one of .csv, .txt, .md"),
         (["missing.md", "--source", "income.csv"], "missing.md"),
         (["memo.md", "--source", "missing.csv"], "missing.csv"),
-        (["memo.md", "--source", "income.csv", "--source", "income.csv"], "NAME=FILE"),
+        (["memo.md", "--source", "a=income.csv", "--source", "a=income.csv"], "NAME=FILE"),
         (["memo.md", "--source", "income.csv", "--model", "other"], "no known price"),
     ],
 )
