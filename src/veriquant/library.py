@@ -8,7 +8,7 @@ figure it relies on is always one that code read from the file.
 import hashlib
 import re
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from veriquant.memo import MemoNumber, read_memo
@@ -78,7 +78,10 @@ def read_text(path: Path, name: str | None = None, units: str | None = None) -> 
         if number.value is None:
             continue
         column = 1 + sum(figure.row == number.line for figure in figures[-50:])
-        figures.append(_place(number, column, name or path.stem, lines, default))
+        place = _place(number, column, name or path.stem, lines, default)
+        if re.search(r"\bto\s+(?:\w+\s+)?$", memo.text[max(0, number.start - 30) : number.start]):
+            place = replace(place, direction=None)  # 40% in "fell to 40%" is a level
+        figures.append(place)
     return TextSource(
         name or path.stem, str(path), hashlib.sha256(data).hexdigest(), lines, tuple(figures)
     )
@@ -90,7 +93,8 @@ def _place(
     assert number.value is not None
     line = lines[number.line - 1]
     value, unit = number.value, number.unit
-    row_name, heading, corner = number.labels or ("", "", "")
+    # In prose the words around a figure are its name; `quote` keeps the whole sentence.
+    row_name, heading, corner = number.labels or (number.claim, "", "")
     quote, title = number.sentence, corner
     in_columns = not number.labels and _COLUMNS.search(line) is not None
     if number.labels:
