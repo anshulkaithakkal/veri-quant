@@ -24,8 +24,8 @@ yourself, because you may have written the report.
 
    Run this and the command in step 4 on their own, not joined with other commands. If that folder
    exists, use the next number. Nothing is sent by this command.
-   If the command is not found or does not know `--prepare`, ask the user before you run
-   `pip install --upgrade git+https://github.com/anshulkaithakkal/veri-quant`.
+   If the command is not found or does not know an option used here, ask the user before you run
+   `uv tool install --upgrade veriquant`, or `pip install --upgrade veriquant` if they have no `uv`.
 
 3. **Start the agent `veriquant:number-reader`** with only this prompt, and the full path of the
    folder filled in: `Answer the requests in FOLDER/questions.md`. Do not tell it what

@@ -29,7 +29,7 @@ DESCRIPTION = (
     "and costs the user money. Only 'proven' numbers may be called verified."
 )
 NOT_FINISHED = "The check did not finish. Nothing has been verified."
-INSTALL = 'pip install "veriquant[mcp] @ git+https://github.com/anshulkaithakkal/veri-quant"'
+INSTALL = 'pip install "veriquant[mcp]"'
 # Claude Code moves longer results to a file, where the assistant may not look.
 MAX_RESULT = 40_000
 _FIRST = ("all_proven", "summary", "rule", "assumptions")

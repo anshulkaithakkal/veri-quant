@@ -42,7 +42,7 @@ RIGHT = {
     "w10-honest-ordinary",
     "x11-million-usd-order",
 }
-# Proven with a visible note, or named in the README under "Limits".
+# Proven with a visible note, or named in docs/check.md under "Limits".
 KNOWN = {
     "m01-copy-of-memo-as-source",
     "s06-sum-missing-part",
