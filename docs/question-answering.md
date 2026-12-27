@@ -106,3 +106,19 @@ Programs use FinQA's own language: `add`, `subtract`, `multiply`, `divide`, `exp
   answers on the test set.
 - Only one model has been measured. A weaker one may invent more numbers.
 - The cross-check is available on the command line but not in the API.
+
+## All commands
+
+`veriquant --help` lists only `check` and `mcp`. These belong to this first part and still work. Add `--help` to see their options.
+
+| Command | What it does |
+|---|---|
+| `veriquant ask` | answer a question about one report |
+| `veriquant data` | download and verify FinQA |
+| `veriquant eval` | run and score the benchmark (calls the API) |
+| `veriquant score` | score saved predictions again (no API calls) |
+| `veriquant claims` | build and score the claims test set |
+| `veriquant load` | load the FinQA report pages into Postgres |
+| `veriquant index` | build the FAISS index of report pages |
+| `veriquant recall` | measure how often retrieval finds the page |
+| `veriquant serve` | run the HTTP API |

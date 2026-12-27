@@ -8,6 +8,7 @@ import os
 import re
 import sys
 from dataclasses import replace
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -451,13 +452,19 @@ def _add_model_options(command: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="veriquant")
-    commands = parser.add_subparsers(dest="command", required=True)
+    parser = argparse.ArgumentParser(
+        prog="veriquant",
+        description="Checks every number in a report against the tables and text it came from.",
+        epilog="See a result now, without any AI: veriquant check --example",
+    )
+    parser.add_argument("--version", action="version", version=f"veriquant {version('veriquant')}")
+    # The commands without `help` are not listed. They are in docs/question-answering.md.
+    commands = parser.add_subparsers(dest="command", required=True, metavar="{check,mcp}")
 
-    command = commands.add_parser("data", help="download and verify FinQA")
+    command = commands.add_parser("data", description="download and verify FinQA")
     command.set_defaults(run=_data)
 
-    command = commands.add_parser("ask", help="answer a question about one report")
+    command = commands.add_parser("ask", description="answer a question about one report")
     command.add_argument("question")
     command.add_argument("--page", help="a FinQA page, e.g. ETR/2016/page_23.pdf")
     command.add_argument("--table", type=Path, help="CSV file, row names in the first column")
@@ -531,7 +538,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_model_options(command)
     command.set_defaults(run=_check, usage_error=command.error)
 
-    command = commands.add_parser("eval", help="run and score the benchmark (calls the API)")
+    command = commands.add_parser("eval", description="run and score the benchmark (calls the API)")
     command.add_argument("--split", choices=data.SPLITS, default="test")
     command.add_argument("--limit", type=int, help="use a seeded sample instead of every question")
     command.add_argument("--seed", type=int, default=0)
@@ -540,11 +547,13 @@ def build_parser() -> argparse.ArgumentParser:
     _add_model_options(command)
     command.set_defaults(run=_eval)
 
-    command = commands.add_parser("score", help="score saved predictions again (no API calls)")
+    command = commands.add_parser(
+        "score", description="score saved predictions again (no API calls)"
+    )
     command.add_argument("--out", type=Path, default=Path("results"))
     command.set_defaults(run=_score)
 
-    group = commands.add_parser("claims", help="build and score the claims test set")
+    group = commands.add_parser("claims", description="build and score the claims test set")
     claims_commands = group.add_subparsers(dest="claims_command", required=True)
 
     command = claims_commands.add_parser("build", help="make true and false claims from FinQA")
@@ -571,17 +580,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     command.set_defaults(run=_claims_score)
 
-    command = commands.add_parser("load", help="load the FinQA report pages into Postgres")
+    command = commands.add_parser("load", description="load the FinQA report pages into Postgres")
     command.set_defaults(run=_load)
 
-    command = commands.add_parser("index", help="build the FAISS index of report pages")
+    command = commands.add_parser("index", description="build the FAISS index of report pages")
     command.set_defaults(run=_index)
 
-    command = commands.add_parser("recall", help="measure how often retrieval finds the page")
+    command = commands.add_parser(
+        "recall", description="measure how often retrieval finds the page"
+    )
     command.add_argument("--out", type=Path, default=Path("results"))
     command.set_defaults(run=_recall)
 
-    command = commands.add_parser("serve", help="run the HTTP API")
+    command = commands.add_parser("serve", description="run the HTTP API")
     command.add_argument("--host", default="127.0.0.1", help="default: %(default)s")
     command.add_argument("--port", type=int, default=8000, help="default: %(default)s")
     command.set_defaults(run=_serve)
