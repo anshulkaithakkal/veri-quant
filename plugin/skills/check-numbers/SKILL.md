@@ -61,7 +61,9 @@ yourself, because you may have written the report.
    Tell the user that the folder holds a copy of the report and its sources. It can be deleted once
    they need no further check of this report.
 
-7. **After an edit, check again.** With the folder of the last finished check:
+7. **After an edit, check again.** In a new message, first load this skill again with the Skill tool:
+   permission for its commands ends with the message that loaded it. Then, with the folder of the last
+   finished check:
 
    ```
    veriquant check --again veriquant-check-1

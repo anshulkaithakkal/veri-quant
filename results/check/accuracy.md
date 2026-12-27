@@ -148,6 +148,26 @@ were written for, they raise it from 37 to 54 of 77.
 The tests for the new rules also found two gaps in 0.2.2 that a careless answer could slip through: a figure from a
 separate plan sheet passed as the actual one, and "$18.10k" matched a price of $18.10 per tonne. Both are closed.
 
+## Checking again after an edit
+
+`--again` keeps the earlier answer for a number that an edit cannot have affected. The danger is a number that the
+edit made false and that still says "proven". An agent that had not seen the code edited six checked reports and their
+workbooks, as someone does with a second draft. Each edit made at least one proven number false or unsupported.
+After each round with a slip the rules were changed, and a new agent wrote new edits.
+
+| Round | Edits | Still "proven" | What got through |
+|---|---|---|---|
+| 1 | 20 | 1 | "every comparison is with the same period last year", added in another paragraph |
+| 2 | 25 | 2 | New figures in a row that the sentence names, while the answer cites another cell |
+| 3 | 30 | 3 | The same for a reason or comparison in other words. The three numbers themselves were still right |
+| 4, workbook edits only | 20 | **0** | |
+
+Only round 4 was run on the final rules. No slips in 20 edits does not mean never. One gap is known: a reason
+that rests on another table, in other words than its row.
+
+"Not kept" means that the number is asked again, not that the new answer is right. The cost was measured on 24 harmless
+edits, such as a typo or one corrected figure: 350 of 456 proven answers (77%) were kept.
+
 ## Careless answers
 
 To test the code alone, 131 small cases were written, most with a wrong claim and an answer that calls

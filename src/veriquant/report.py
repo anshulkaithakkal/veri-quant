@@ -232,6 +232,8 @@ def _state(result: CheckResult) -> str:
         return "is proven"
     if result.status is Finding.WRONG:
         return "is wrong"
+    if result.only_wording:
+        return "matches a number, but its wording is not confirmed"
     return "looks wrong" if result.suspected else "can't be proven"
 
 

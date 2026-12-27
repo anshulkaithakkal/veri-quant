@@ -4,11 +4,13 @@ import json
 import re
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from test_check import entry
-from veriquant import cli
+from veriquant import cli, report
+from veriquant.claims import Finding
 from veriquant.memo import contexts, read_memo
 
 MEMO = """# Marlow Outdoor: November 2026
@@ -367,6 +369,18 @@ def test_a_row_that_the_sentence_names(
     assert cli.main(["check", "--again", "job-1"]) == 0
     found = set(asked_in(tmp_path / "job-2"))
     assert {n.text for n in read_memo(REASONS).checked if n.id in found} == asked
+
+
+def test_the_list_of_new_results_names_each_kind() -> None:
+    number = read_memo("Rent was £140k.\n").checked[0]
+
+    def state(**kind: object) -> str:
+        return report._state(SimpleNamespace(number=number, **kind))  # type: ignore[arg-type]
+
+    unproven = {"status": Finding.CANT_PROVE, "suspected": False, "only_wording": False}
+    assert state(**unproven) == "can't be proven"
+    assert state(**unproven | {"suspected": True}) == "looks wrong"
+    assert "wording is not confirmed" in state(**unproven | {"only_wording": True})
 
 
 def test_a_deleted_paragraph_reopens_only_its_section(folder: Path) -> None:
