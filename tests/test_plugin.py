@@ -22,15 +22,15 @@ def test_the_plugin_has_the_version_of_the_package() -> None:
 
 def test_the_commands_in_the_skill_exist() -> None:
     lines = [line.split() for line in SKILL.splitlines() if line.startswith("   veriquant ")]
-    assert len(lines) == 2
-    prepare, finish = (build_parser().parse_args(words[1:]) for words in lines)
-    assert prepare.prepare == finish.finish == Path("veriquant-check-1")
+    assert len(lines) == 3
+    prepare, finish, again = (build_parser().parse_args(words[1:]) for words in lines)
+    assert prepare.prepare == finish.finish == again.again == Path("veriquant-check-1")
     assert prepare.memo == Path("report.md")
     assert prepare.source == ["accounts.xlsx", "notes.txt"]
 
 
 def test_only_the_steps_without_an_api_call_are_allowed_in_advance() -> None:
     (allowed,) = [line for line in SKILL.splitlines() if line.startswith("allowed-tools:")]
-    assert allowed.count("(") == allowed.count("(veriquant check --prepare *)") + allowed.count(
-        "(veriquant check --finish *)"
-    )
+    steps = ("--prepare", "--finish", "--again")
+    assert allowed.count("(") == 6
+    assert all(allowed.count(f"(veriquant check {step} *)") == 2 for step in steps)

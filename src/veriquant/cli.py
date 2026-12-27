@@ -7,15 +7,18 @@ import json
 import os
 import re
 import sys
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import anthropic
 
 from veriquant import baseline, check, claims, data, evaluate, handoff, report
+from veriquant.again import still_valid
 from veriquant.generate import generate
-from veriquant.library import Library, sources_from
+from veriquant.library import Library, read_sources, sources_from
 from veriquant.llm import CACHE_DIR, EFFORT, LLM, MODEL
+from veriquant.memo import read_memo
 from veriquant.source import decode
 from veriquant.units import SCALES
 from veriquant.verify import cross_check, verify
@@ -90,6 +93,10 @@ MAX_COST = 0.50  # USD
 
 def _check(args: argparse.Namespace) -> int:
     memo_path, sources, replies = args.memo, args.source, args.reply
+    if args.again:
+        if args.units or args.example:
+            args.usage_error("--again takes a changed memo or --source, and nothing else")
+        return _again(args.again, memo_path, sources)
     if args.finish:
         if memo_path or sources or args.units or args.example:
             args.usage_error("--finish knows the files already, so give no others")
@@ -160,15 +167,55 @@ def _prepare(
     return 0
 
 
-def _finish(args: argparse.Namespace) -> int:
-    job = handoff.load(args.finish)
+def _again(folder: Path, memo_path: Path | None, sources: list[str]) -> int:
+    """Prepare a check of the edited files that asks only about what the edit may have changed."""
+    old = handoff.load(folder, before=True)
+    answers = _answers(old, folder)
+    now_path, files, units = handoff.files_of(folder)
+    memo_path = memo_path or now_path
+    refuse_other_types(memo_path)
+    data = memo_path.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    memo = read_document(data, memo_path).text
+    library = sources_from(sources, units) if sources else read_sources(files, units)
+    check.refuse_memo_as_source(digest, library)
+    was = [old.memo_sha256, *(source.sha256 for source in old.library.sources)]
+    if was == [digest, *(source.sha256 for source in library.sources)]:
+        print(f"Nothing has changed since {folder}, so its report still holds.")
+        return 0
+    kept = still_valid(old.memo.text, old.library, answers, memo, library)
+    new = handoff.next_folder(folder)
+    count = handoff.prepare(
+        new, memo_path, digest, memo, library, units, kept, str(folder.resolve())
+    )
+    asked = sum(number.value is not None for number in read_memo(memo).checked) - len(kept)
+    many = "1 number is" if asked == 1 else f"{asked} numbers are"
+    print(f"{many} asked again and {len(kept)} keep their earlier answer. Nothing was sent.")
+    if count:
+        replies = "reply-1.json" if count == 1 else f"reply-1.json to reply-{count}.json"
+        print(
+            f"Next, have an AI follow {new / handoff.QUESTIONS}. It should write {replies} into "
+            "the same folder."
+        )
+    print(f'Then run: veriquant check --finish "{new}"')
+    return 0
+
+
+def _answers(job: handoff.Job, folder: Path) -> check.Answers:
     missing = [path.name for path in job.replies if not path.is_file()]
-    if len(missing) == len(job.replies):
-        raise ValueError(f"{args.finish} has no {job.replies[0].name}: nothing has been answered")
+    if missing and len(missing) == len(job.replies):
+        raise ValueError(f"{folder} has no {job.replies[0].name}: nothing has been answered")
     if missing:
         print(f"note: no {', '.join(missing)}, so its numbers can't be proven", file=sys.stderr)
     given = [part for path in job.replies if path.is_file() for part in _replies(path)]
-    done = check.judge(job.memo, job.library, check.answers_from(given, job.memo.text))
+    return check.answers_from([job.kept, *given], job.memo.text)
+
+
+def _finish(args: argparse.Namespace) -> int:
+    job = handoff.load(args.finish)
+    done = check.judge(job.memo, job.library, _answers(job, args.finish))
+    kept = frozenset(figure["id"] for figure in job.kept["figures"])
+    done = replace(done, kept=kept, after=Path(job.after).name)
     output = report.text(done, job.memo_path.name, "Answered without an API call.")
     # A long report is easier to read from a file, for a person and for an AI tool.
     job.report.write_text(output, encoding="utf-8", newline="\n")
@@ -467,6 +514,13 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         metavar="FOLDER",
         help="no key needed: write the questions to a new folder, for another AI to answer",
+    )
+    files.add_argument(
+        "--again",
+        type=Path,
+        metavar="FOLDER",
+        help="after an edit: prepare a new check that asks only about the numbers that the edit "
+        "may have changed. Name the memo or the sources only if they are other files now",
     )
     files.add_argument(
         "--finish",

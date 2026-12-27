@@ -8,8 +8,8 @@ model and the code to agree. Anything missing, invented or unclear is "can't pro
 
 import itertools
 import re
-from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field, replace
+from collections.abc import Collection, Iterable, Mapping, Sequence
+from dataclasses import asdict, dataclass, field, replace
 from decimal import Decimal
 from string import ascii_uppercase
 from typing import Any
@@ -183,8 +183,13 @@ def _question(numbers: Sequence[MemoNumber]) -> str:
     return f"Figures to check (id | memo line | number | words around it):\n{listed}"
 
 
-def requests(memo_text: str, library: Library, llm: LLM) -> list[dict[str, Any]]:
-    """The exact requests a check sends. There are several only if the memo is long."""
+def requests(
+    memo_text: str, library: Library, llm: LLM, answered: Collection[int] = ()
+) -> list[dict[str, Any]]:
+    """The exact requests a check sends. There are several only if the memo is long.
+
+    Numbers in `answered` have an answer from an earlier check, so they are not asked again.
+    """
     memo = read_memo(memo_text)
     material = _material(memo, memo_text, library)
     if len(material) > MAX_CHARACTERS:
@@ -192,7 +197,7 @@ def requests(memo_text: str, library: Library, llm: LLM) -> list[dict[str, Any]]
             f"the memo and its sources have {len(material):,} characters, the most is "
             f"{MAX_CHARACTERS:,}: check a part of the memo with the sources it needs"
         )
-    numbers = [number for number in memo.checked if number.value is not None]
+    numbers = [n for n in memo.checked if n.value is not None and n.id not in answered]
     parts = [
         numbers[start : start + FIGURES_PER_CALL]
         for start in range(0, len(numbers), FIGURES_PER_CALL)
@@ -295,6 +300,15 @@ def _answer(entry: dict[str, Any], number: MemoNumber) -> Answer | Missing:
     )
 
 
+def as_reply(answers: Iterable[Answer]) -> dict[str, Any]:
+    """Answers in the form in which a model gives them."""
+    figures = []
+    for answer in answers:
+        evidence = [{"address": address, "quote": quote} for address, quote in answer.evidence]
+        figures.append(asdict(answer) | {"evidence": evidence})
+    return {"figures": figures}
+
+
 # --- the findings -------------------------------------------------------------
 
 
@@ -364,6 +378,8 @@ class Check:
     notices: tuple[str, ...] = ()
     assumptions: tuple[Assumption, ...] = ()
     document: Document = field(default_factory=lambda: Document(""))
+    kept: frozenset[int] = frozenset()  # numbers whose answer comes from an earlier check
+    after: str = ""  # the folder of that check
 
     @property
     def not_checked(self) -> tuple[MemoNumber, ...]:
