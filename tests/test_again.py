@@ -178,7 +178,7 @@ TWO = """# Notes
 
 Rent was £140k.
 
-The team has 212 people.
+There were 212 people.
 """
 
 
@@ -335,6 +335,7 @@ Income,645,580,65
 Legacies,138,60,78
 Wages,412,397,15
 Rent,140,140,0
+Repairs,20,20,0
 """
 
 
@@ -342,10 +343,12 @@ Rent,140,140,0
     ("old", "new", "asked"),
     [
         # the sentence names the row, though the answer points to another one
-        ("Legacies,138,60,78", "Legacies,38,60,-22", {"£645k"}),
+        ("Legacies,138,60,78", "Legacies,38,60,-22", {"£645k", "£15k", "38%"}),
         # both numbers of the sentence, though the ratio sheet was not updated
-        ("Wages,412,397,15", "Wages,440,397,43", {"£15k", "38%"}),
-        ("Rent,140,140,0", "Rent,140,141,-1", {"£140k"}),
+        ("Wages,412,397,15", "Wages,440,397,43", {"£645k", "£15k", "38%"}),
+        # and the reasons and comparisons taken from the same table, whatever row they rest on
+        ("Rent,140,140,0", "Rent,140,141,-1", {"£645k", "£15k", "38%", "£140k"}),
+        ("Repairs,20,20,0", "Repairs,21,20,1", {"£645k", "£15k", "38%"}),
     ],
 )
 def test_a_row_that_the_sentence_names(

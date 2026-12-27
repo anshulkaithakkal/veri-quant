@@ -50,6 +50,7 @@ def still_valid(
         if result.status is Finding.PROVEN
     }
     named = [_words(name) for name in moved] + _changed_lines(old_library, library)
+    changed = {new.name for old, new in pairs if _raw(old) != _raw(new)}
     kept, reopened = {}, set()
     old_ids, new_ids = _by_context(before), _by_context(now)
     for context, ids in new_ids.items():
@@ -66,14 +67,55 @@ def still_valid(
             said = _words(" ".join((now[new].sentence, *now[new].labels)))
             if new_words & (said | _words(" ".join(now[new].headings))):
                 continue
-            if any(name and name <= said for name in named) or not _same_figures(
-                answer, old_library, library, reshaped, moved
+            if (
+                any(name and name <= said for name in named)
+                or _says_more(answer, said, library, changed)
+                or not _same_figures(answer, old_library, library, reshaped, moved)
             ):
                 reopened.add(_place(now[new]))
                 continue
             kept[new] = answer
     # "Wages were 14.7k over and took 38.6% of sales": new wages change both.
     return {new: answer for new, answer in kept.items() if _place(now[new]) not in reopened}
+
+
+# Words that add no claim to a figure and the names of its cells.
+_PLAIN = frozenset(
+    {"stand", "stood", "come", "came", "amount", "amounted", "total", "reach", "reached", "hold"}
+    | {"held", "end", "ended", "month", "year", "quarter", "period", "date", "there", "had"}
+)
+
+
+def _says_more(answer: Answer, said: frozenset[str], library: Library, changed: set[str]) -> bool:
+    """Whether the sentence claims more than its cells say, when a table it uses has new figures.
+
+    A reason or a comparison ("helped by lower ingredient costs", "the furthest ahead") can rest
+    on any row, and can name it in any words. One that rests on another table is not noticed,
+    unless the sentence names the row.
+    """
+    names, uses_changed = [], False
+    for address in _cited(answer):
+        found = library.row_of(address)
+        if found is None:
+            return True
+        source, line = found
+        uses_changed |= source.name in changed
+        if isinstance(source, TextSource):
+            names.append(source.lines[line - 1])
+        elif 1 <= line <= len(source.rows):
+            row = source.rows[line - 1]
+            names += [source.title, *source.headings, row.name, row.section, row.account]
+    return uses_changed and not said <= _words(" ".join(names)) | _PLAIN
+
+
+def _cited(answer: Answer) -> set[str]:
+    return {address for address, _ in answer.evidence} | set(ADDRESS.findall(answer.calculation))
+
+
+def _raw(source: AnySource) -> Hashable:
+    if isinstance(source, TextSource):
+        return tuple(source.lines)
+    return tuple(tuple(cell.raw for cell in row.cells) for row in source.rows)
 
 
 def _place(context: Context) -> Hashable:
@@ -145,8 +187,7 @@ def _name(row: Row) -> str:
 def _same_figures(
     answer: Answer, old: Library, new: Library, reshaped: set[str], changed_rows: set[str]
 ) -> bool:
-    cited = {address for address, _ in answer.evidence} | set(ADDRESS.findall(answer.calculation))
-    for address in cited:
+    for address in _cited(answer):
         before, now = old.row_of(address), new.row_of(address)
         if before is None or now is None:
             return False

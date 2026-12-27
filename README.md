@@ -56,11 +56,12 @@ the edit may have changed go back to the AI, and the result starts with them:
 | Only a figure in the report | Numbers in that sentence and the ones next to it |
 | Words, a heading or a table label | Everything under the same heading |
 | The title, the opening, or a sentence that may be about other figures ("excluding the Leeds shop") | Everything |
-| A figure in a source | Numbers taken from rows with that name |
+| A figure in a source | Numbers taken from a row with that name, or whose sentence names it. Also numbers from the same table, if their sentence says more than the row and column do, such as a reason or a comparison |
 | A row name, title or note in a source | Numbers from that table, and those that share a word with the change |
 
 Every other number keeps its earlier answer, and code compares it with the files again. Rankings such as
-"the highest" are always asked again. Without Claude Code, run `veriquant check --again FOLDER` with the
+"the highest" are always asked again. One gap is known: a reason that rests on another table, in other
+words than its row, can keep its earlier answer after that table changes. Without Claude Code, run `veriquant check --again FOLDER` with the
 folder of the last check.
 
 ## How it works
